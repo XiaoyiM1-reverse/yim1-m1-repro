@@ -95,8 +95,29 @@ static int32_t g_cpu2_patch_rc;
 
 /* ----------------------------------------------------------- \MTA.LOG (SD root) */
 static void log_ch(char c) {
-    if (g_log_len + 1 < MTA_LOG_MAX)
+    if (g_log_len + 1 < MTA_LOG_MAX) {
         ((volatile char *)MTA_LOG_BUF)[g_log_len++] = c;
+        ((volatile char *)MTA_LOG_BUF)[g_log_len] = 0;
+    }
+}
+
+static void mta_log_wrap_if_needed(void) {
+    if (g_log_len < MTA_LOG_MAX - 512u) return;
+    volatile char *buf = (volatile char *)MTA_LOG_BUF;
+    uint32_t total = g_log_len;
+    uint32_t cut = total >> 1;
+    while (cut < total && buf[cut] != '\n') cut++;
+    if (cut < total) cut++;
+    else cut = total >> 1;
+    static const char WRAP_HDR[] = "--- WRAP ---\r\n";
+    uint32_t hlen = sizeof(WRAP_HDR) - 1u;
+    uint32_t keep = total - cut;
+    for (uint32_t i = 0u; i < keep; i++) buf[hlen + i] = buf[cut + i];
+    for (uint32_t i = 0u; i < hlen; i++) buf[i] = WRAP_HDR[i];
+    g_log_len = hlen + keep;
+    buf[g_log_len] = 0;
+    if (g_mta_flushed >= cut) g_mta_flushed = hlen + (g_mta_flushed - cut);
+    else g_mta_flushed = hlen;
 }
 static void log_raw(const char *s) { while (*s) log_ch(*s++); }
 static void log_nl(void) { log_ch('\r'); log_ch('\n'); }
@@ -129,6 +150,7 @@ static void mta_log_flush_sync(void) {
     }
 }
 static void log_env_header(const char *title) {
+    mta_log_wrap_if_needed();
     char mac[18];
     m1_wifi_get_mac_str(mac);
     log_raw("=== "); log_raw(title); log_raw(" ==="); log_nl();
@@ -448,7 +470,6 @@ void mta_start_scan(void) {
     g_stop = 0;
     g_scan_only = 1;
     g_skip_ble_scan = 0;
-    g_log_len = 0;
     mta_st.err = 0;
     mta_st.state = 1;
     log_env_header("YI M1 MTA SCAN START");
@@ -462,7 +483,6 @@ void mta_start_send(uint32_t mode, uint32_t dev_idx) {
     g_skip_ble_scan = 0;
     g_mode = mode;
     g_dev_idx = dev_idx;
-    g_log_len = 0;
     g_saw_ap_up = 0;
     g_last_wst = 0;
     g_handshake_done = 0;
@@ -487,7 +507,6 @@ void mta_start_send_dev(uint32_t mode, uint32_t dev_idx) {
     g_skip_ble_scan = 1;
     g_mode = mode;
     g_dev_idx = dev_idx;
-    g_log_len = 0;
     g_saw_ap_up = 0;
     g_last_wst = 0;
     g_handshake_done = 0;
@@ -699,6 +718,14 @@ void mta_step(void) {
             log_nl();
             mta_log_flush_sync();
         }
+        {
+            int vrc = m1_wifi_inject_p2p_ie();
+            log_raw("Direct P2P+WPS vndr_ie rc="); log_sdec(vrc); log_nl();
+            dev_log_begin("WIFI");
+            dev_log_str("P2P+WPS vndr_ie rc="); dev_log_s32(vrc);
+            dev_log_end(1);
+            mta_log_flush_sync();
+        }
         if (g_skip_ble_scan && g_dev_idx < mta_st.dev_count && g_devs[g_dev_idx].is_mta) {
             uint32_t i = g_dev_idx;
             log_raw("GATT handshake (selected) DEV#"); log_dec(i);
@@ -720,6 +747,7 @@ void mta_step(void) {
             }
             if ((hrc == -12 || hrc == -16) && !g_stop) {
                 mta_log("GATT RPA refresh rescan (2.5s)");
+                dly_tsk(500);
                 mta_scan_diag diag;
                 int rn = m1_ble_scan(g_devs, MTA_BLE_MAX_DEVS, 2500, &g_stop,
                                      g_raw_evs, &diag, mta_log);
@@ -742,11 +770,6 @@ void mta_step(void) {
             }
         } else {
             int tries = 0;
-            int vrc = m1_wifi_inject_p2p_ie();
-            log_raw("Direct P2P+WPS vndr_ie rc="); log_sdec(vrc); log_nl();
-            dev_log_begin("WIFI");
-            dev_log_str("P2P+WPS vndr_ie rc="); dev_log_s32(vrc);
-            dev_log_end(1);
             for (uint32_t i = 0; i < mta_st.dev_count && tries < 4 && !g_stop; i++) {
                 if (!g_devs[i].is_mta) continue;
                 tries++;
