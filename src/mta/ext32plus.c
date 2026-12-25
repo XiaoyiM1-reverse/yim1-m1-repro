@@ -137,6 +137,7 @@ static u32 g_pb_mode;      /* 0 none, 1 chooser, 2 MTA picker, 3 author AirDrop 
 static u32 g_pb_mode_t0;
 static u32 g_pb_last_pid;
 static u32 g_pb_last_dev;
+static u32 g_drawn_pct;
 static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
 static s32 g_pb_down_x;
@@ -558,9 +559,20 @@ static void draw_pb_chooser(void) {
     FW_OSD_FLUSH(0u, 0xFu);
 }
 
+static u32 mta_pct(void) {
+    u32 s = mta_st.sent_bytes, tot = mta_st.total_bytes;
+    if (!tot || !s) return 0u;
+    if (s >= tot) return 100u;
+    if (tot > 0x01000000u) { s >>= 8; tot >>= 8; }
+    u32 p = (s * 100u) / tot;
+    return (p > 100u) ? 100u : p;
+}
+
 static void draw_pb_mta_picker(void) {
     g_drawn_mta_st = mta_st.state;
     g_drawn_devs = mta_st.dev_count;
+    u32 pct = mta_pct();
+    g_drawn_pct = pct;
     AUTHOR_PB_OSD_PREP();
     FW_OSD_FLUSH(1u, 0xFu);
     FW_OSD_PLANE_SHOW(2u, 0u);
@@ -599,15 +611,38 @@ static void draw_pb_mta_picker(void) {
     }
 
     ext_fill_rect(30, 290, 660, 78, C_HDR_BG);
-    const char *hint = "安卓互传";
-    if (mta_st.state == 1u) hint = "扫描中";
-    else if (mta_st.state == 2u || mta_st.state == 3u) hint = "连接中";
-    else if (mta_st.state == 4u) hint = (mta_st.sent_bytes > 0u) ? "发送中" : "等待接收";
-    else if (mta_st.state == 5u && mta_st.sent_bytes > 0u) hint = "发送完成";
-    else if (mta_st.state == 6u) hint = "重试 >";
-    int hw = ext_measure_utf8(hint);
-    int hx = 30 + (660 - hw) / 2;
-    ext_draw_utf8(hx, 316, hint, k_ramp_amber, 680);
+    if ((mta_st.state == 4u || mta_st.state == 5u) && mta_st.sent_bytes > 0u) {
+        u32 show_pct = (mta_st.state == 5u) ? 100u : pct;
+        char buf[24];
+        const char *pfx = (mta_st.state == 5u) ? "发送完成 " : "发送中 ";
+        int p = 0;
+        while (pfx[p]) { buf[p] = pfx[p]; p++; }
+        if (show_pct >= 100u) {
+            buf[p++] = '1'; buf[p++] = '0'; buf[p++] = '0';
+        } else if (show_pct >= 10u) {
+            buf[p++] = (char)('0' + (show_pct / 10u));
+            buf[p++] = (char)('0' + (show_pct % 10u));
+        } else {
+            buf[p++] = (char)('0' + show_pct);
+        }
+        buf[p++] = '%';
+        buf[p] = 0;
+        int hw = ext_measure_utf8(buf);
+        int hx = 30 + (660 - hw) / 2;
+        ext_draw_utf8(hx, 308, buf, k_ramp_amber, 680);
+        ext_fill_rect(50, 348, 620, 8, C_BG_RIGHT);
+        int fw = (620 * (int)show_pct) / 100;
+        if (fw > 0) ext_fill_rect(50, 348, fw, 8, k_ramp_amber[2]);
+    } else {
+        const char *hint = "安卓互传";
+        if (mta_st.state == 1u) hint = "扫描中";
+        else if (mta_st.state == 2u || mta_st.state == 3u) hint = "连接中";
+        else if (mta_st.state == 4u) hint = "等待接收";
+        else if (mta_st.state == 6u) hint = "重试 >";
+        int hw = ext_measure_utf8(hint);
+        int hx = 30 + (660 - hw) / 2;
+        ext_draw_utf8(hx, 316, hint, k_ramp_amber, 680);
+    }
 
     ext_fill_rect(30, 400, 310, 62, C_HDR_BG);
     ext_draw_utf8(158, 419, "重扫", k_ramp_amber, 330);
@@ -922,7 +957,8 @@ void ext_tick(void) {
         u32 pid = paddr ? MEM32(paddr) : 0u;
         if (pid != g_pb_last_pid ||
             mta_st.state != g_drawn_mta_st ||
-            mta_st.dev_count != g_drawn_devs) {
+            mta_st.dev_count != g_drawn_devs ||
+            (mta_st.state == 4u && mta_pct() != g_drawn_pct)) {
             g_pb_last_pid = pid;
             request_pb_redraw();
         }

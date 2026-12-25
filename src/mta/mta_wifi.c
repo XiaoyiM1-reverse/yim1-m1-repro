@@ -198,10 +198,10 @@ int m1_wifi_start_ap(const char *ssid, const char *psk) {
     } else {
         m1_wifi_uninstall_cpu2_p2p_hook();
     }
-    /* Headless SoftAP start (bypasses FW_WIFI_START's 0x001862D4(2) page switch to QR page 0x1D00) */
+    /* Headless SoftAP start (bypasses FW_WIFI_START's 0x001862D4(2) page switch to QR page 0x1D00).
+     * Do NOT set 0xC15149DA=1: GUI dispatcher 0x00149870 drops all touch/keys while it is 1. */
     MEM32(WIFI_CTX_ADDR) = 1u;
     MEM32(WIFI_STATE_ADDR) = 1u;
-    MEM8(WIFI_ACTIVE_BYTE) = 1u;
     uint8_t req[0x6C];
     mta_memset(req, 0, sizeof(req));
     *(uint32_t *)(req + 0x00) = 0u;

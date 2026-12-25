@@ -296,8 +296,23 @@ def main():
     assert got_ssid == "DIRECT-M1-YIM1", f"BUG: req.ssid={got_ssid!r}"
     assert got_psk == "12345678", f"BUG: req.psk={got_psk!r}"
     assert got_cb == 0x001637A0, f"BUG: req.cb=0x{got_cb:08X}, expected 0x001637A0"
-    print("[PASS] Headless SoftAP: 0x001862D4 NOT called, 0x00024BE8 req OK (mode=0, DIRECT-M1-YIM1, cb=0x001637A0)")
-    print(f"[DONE] All ARM emulator checks PASSED! Screenshots saved to {SHOT_DIR}")
+    assert e.read_bytes(0xC15149DA, 1) == b"\x00", "BUG: input-lock byte 0xC15149DA was set to non-zero!"
+    print("[PASS] Headless SoftAP: 0x001862D4 NOT called, 0xC15149DA==0, 0x00024BE8 req OK (mode=0, DIRECT-M1-YIM1, cb=0x001637A0)")
+
+    # ------------------------------------------------------------------ Test 5: Progress bar screenshot (60%)
+    e.w32(sym["mta_st"] + 0, 4)        # state = 4 (serving)
+    e.w32(sym["mta_st"] + 16, 4200000) # sent_bytes
+    e.w32(sym["mta_st"] + 20, 6973440) # total_bytes
+    e.call(sym["ext_4004_enter"])
+    make_msg(e, msg_buf, 0x400D1, 380, 390, inner_buf, outer_buf)  # tap 安卓互传 -> g_pb_mode=2
+    clock[0] += 500
+    e.call(sym["ext_4004_msg"], 0, msg_buf)
+    e.w32(sym["mta_st"] + 0, 4)
+    e.w32(sym["mta_st"] + 16, 4200000)
+    e.w32(sym["mta_st"] + 20, 6973440)
+    e.call(sym["ext_4004_draw"], 0xF)
+    save_plane_png(e, 1, os.path.join(SHOT_DIR, "05_pb_mta_progress.png"))
+    print("[DONE] All ARM emulator checks PASSED! Screenshots saved to " + SHOT_DIR)
 
 
 if __name__ == "__main__":
