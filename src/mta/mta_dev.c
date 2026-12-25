@@ -34,10 +34,12 @@
 
 typedef void (*fn_void_t)(void);
 typedef int  (*fn_usb_t)(uint32_t);
+typedef void (*fn_uvc_start_t)(uint32_t, uint32_t);
 #define FW_UVC_PREP        ((fn_void_t)0x000E6CB0u)
 #define FW_USB_START       ((fn_usb_t)0x002FE0E8u)
 #define FW_USB_OPEN        ((fn_usb_t)0x000B4D00u)
 #define FW_USB_STOP        ((fn_usb_t)0x002FE1A8u)
+#define FW_UVC_START_ENC   ((fn_uvc_start_t)0x00015B74u)
 #define FW_UVC_STOP_ENC    ((fn_void_t)0x00015990u)
 #define FW_USB_PLUG_ORIG   ((fn_usb_t)0x000B1C40u)
 #define FW_USB_UNPLUG_ORIG ((fn_usb_t)0x000B1CC8u)
@@ -86,6 +88,7 @@ static uint32_t g_prev_mta_devs;
 static uint32_t g_prev_mta_cnt;
 static int32_t  g_prev_mta_err;
 static volatile uint32_t g_uvc_nonblock;
+static volatile uint32_t g_uvc_want; /* 1=start8, 2=stop8 (deferred from GUI hook) */
 static uint32_t g_prev_usb_cur;
 static uint32_t g_prev_uvc_ev;
 static uint32_t g_prev_uvc_enc;
@@ -239,11 +242,27 @@ static int adrp_is_active(void) {
 }
 #endif
 
+int dev_usb_unplug_hook(void);
+
+static void dev_usb_wd_disarm(void) {
+    MEM32(0xC1510E8Cu) = 0u;
+    MEM32(0xC1510E90u) = 0u;
+}
+
 void dev_diag_tick(void) {
 #ifdef EXT32PLUS
     if (adrp_is_active()) return;
 #endif
     dev_apply_usb_mode();
+    if (dev_usb_mode == 1u || g_uvc_nonblock)
+        dev_usb_wd_disarm();
+    if (g_uvc_want == 1u) {
+        g_uvc_want = 0u;
+        dev_start_uvc_live();
+    } else if (g_uvc_want == 2u) {
+        g_uvc_want = 0u;
+        dev_usb_unplug_hook();
+    }
     int wst = m1_wifi_state();
     uint32_t wmem = MEM32(0xC1434550u);
     uint32_t cpu2 = MEM32(0xC0A02100u);
@@ -402,7 +421,9 @@ void dev_start_uvc_live(void) {
     dev_apply_usb_mode();
     g_uvc_nonblock = 1u;
     *(volatile uint8_t *)0xC14C76D7u = 1u;
+    dev_usb_wd_disarm();
     int rc = FW_USB_OPEN(8u);
+    dev_usb_wd_disarm();
     dev_log_begin("UVC");
     dev_log_str("start8 rc="); dev_log_s32(rc);
     dev_log_str(" cur="); dev_log_u32(MEM32(0xC146184Cu));
@@ -434,6 +455,11 @@ int dev_usb_unplug_hook(void) {
 int dev_usb_ui_hook(const uint32_t *ev) {
     uint32_t id = ev ? ev[0] : 0u;
     if ((dev_usb_mode == 1u || g_uvc_nonblock) && (id == 0x10090u || id == 0x10091u)) {
+        dev_usb_wd_disarm();
+        if (id == 0x10090u && MEM32(0xC146184Cu) != 8u)
+            g_uvc_want = 1u;
+        else if (id == 0x10091u && g_uvc_nonblock)
+            g_uvc_want = 2u;
         dev_log_begin("UVC");
         dev_log_str("skip_usb_ui ev="); dev_log_hex(id);
         dev_log_end(1);
@@ -881,6 +907,8 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         rsp_str(&p, ",\"uvc_enc\":"); rsp_u32(&p, MEM32(0xC140E8A8u));
         rsp_str(&p, ",\"uvc_fsz\":"); rsp_u32(&p, MEM32(0xC140E894u));
         rsp_str(&p, ",\"uvc_cnt\":"); rsp_u32(&p, MEM32(0xC14E10B4u));
+        rsp_str(&p, ",\"usb_conn\":"); rsp_u32(&p, MEM32(0xC159C7CCu));
+        rsp_str(&p, ",\"uvc_t1\":"); rsp_u32(&p, MEM32(0xC1510E90u));
 #ifdef EXT32PLUS
         {
             uint32_t paddr = PAGE_NOW;
@@ -902,6 +930,13 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         return 1;
     }
     if (mta_strcmp(uri, "/uvc") == 0) {
+        const char *v = query_param(uri + 5, "enc");
+        if (v && *v == '1') {
+            dev_log_line("UVC", "force_enc", 1);
+            FW_UVC_START_ENC(2u, 1u);
+            send_text(handle, "OK ENC\n", 7, 1);
+            return 1;
+        }
         dev_log_line("HTTP", "/uvc", 1);
         dev_start_uvc_live();
         send_text(handle, "OK UVC8\n", 8, 1);
