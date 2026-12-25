@@ -40,6 +40,7 @@ void dev_log_end(int urgent);
 void dev_log_line(const char *tag, const char *msg, int urgent);
 const void *dev_log_ptr(void);
 uint32_t dev_log_size(void);
+int dev_sd_append_log(const char *path, const void *data, uint32_t len);
 
 /* Periodic Wi-Fi / CPU2 / MTA state monitor & async \EXT.LOG SD flusher (called from mta_tick) */
 void dev_diag_tick(void);

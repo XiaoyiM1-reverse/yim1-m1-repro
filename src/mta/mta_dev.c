@@ -11,7 +11,7 @@
 #define MTA_RAM      0x41650000u
 #endif
 #ifdef EXT32PLUS
-#define EXT_LOG_BUF  (MTA_RAM + 0xA000u)  /* 8 KB uncached log buffer (0x416AC000..0x416ADFFF) */
+#define EXT_LOG_BUF  (MTA_RAM + 0x9800u)  /* 8 KB uncached log buffer (0x416AC800..0x416AE7FF) */
 #define EXT_LOG_MAX  0x2000u
 #else
 #define EXT_LOG_BUF  (MTA_RAM + 0xC000u)  /* 12 KB uncached log buffer (0x4165C000) */
@@ -27,7 +27,7 @@
 #define BATTERY_MEM  MEM32(0xC14010C4)
 
 #ifdef EXT32PLUS
-#define OTA_STREAM_BUF (MTA_RAM + 0xC000u)  /* 0x416AE000..0x416AEFFF (4 KB) */
+#define OTA_STREAM_BUF (MTA_RAM + 0xB800u)  /* 0x416AE800..0x416AF7FF (4 KB) */
 #define OTA_CHUNK_SZ   4096u
 #define OTA_MAX_F3     0xFD000u
 #endif
@@ -57,6 +57,7 @@ static uint32_t ota_next_log_kb;
 
 /* Unified \EXT.LOG ring/flush state (zero-initialized in .bss) */
 static volatile uint32_t g_extlog_len;
+static volatile uint32_t g_extlog_flushed;
 static volatile uint32_t g_extlog_dirty;
 static volatile uint32_t g_extlog_urgent;
 static volatile uint32_t g_extlog_flushing;
@@ -105,6 +106,10 @@ static void extlog_wrap_if_needed(void) {
         buf[i] = WRAP_HDR[i];
     g_extlog_len = hlen + keep;
     buf[g_extlog_len] = 0;
+    if (g_extlog_flushed >= cut)
+        g_extlog_flushed = hlen + (g_extlog_flushed - cut);
+    else
+        g_extlog_flushed = hlen;
 }
 
 void dev_log_begin(const char *tag) {
@@ -170,11 +175,34 @@ void dev_log_line(const char *tag, const char *msg, int urgent) {
 const void *dev_log_ptr(void) { return (const void *)EXT_LOG_BUF; }
 uint32_t dev_log_size(void) { return g_extlog_len; }
 
+int dev_sd_append_log(const char *path, const void *data, uint32_t len) {
+    if (!path || !data || len == 0u) return 0;
+    u32 fh[4] = {0u, 0u, 0u, 0u};
+    if (file_open(fh, (char *)path, 3u) != 0)
+        return whole_file((char *)path, data, len);
+    u32 sz = file_size(fh);
+    if (sz + len > 131072u) { /* 128 KB cap */
+        file_close(fh);
+        return whole_file((char *)path, data, len);
+    }
+    u32 sres = 0u;
+    fh[1] = sz;
+    fh[2] = 0u;
+    file_seek(fh, 0u, &sres);
+    u32 wres[2] = {0u, 0u};
+    api_write(fh, data, len, wres);
+    file_close(fh);
+    return (wres[0] & 9u) ? -1 : 1;
+}
+
 static void ext_log_flush_worker(u32 *arg) {
     (void)arg;
     uint32_t n = g_extlog_len;
-    if (n > 0u)
-        whole_file("\\EXT.LOG", (const void *)EXT_LOG_BUF, n);
+    uint32_t f = g_extlog_flushed;
+    if (n > f) {
+        if (dev_sd_append_log("\\EXT.LOG", (const char *)EXT_LOG_BUF + f, n - f) > 0)
+            g_extlog_flushed = n;
+    }
     if (g_extlog_len == n) {
         g_extlog_dirty = 0u;
         g_extlog_urgent = 0u;

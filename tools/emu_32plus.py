@@ -86,7 +86,7 @@ def main():
 
     e = gui.new("CHS")
     e.write_bytes(0x415DA000, img)
-    e.write_bytes(0x4169FA00, bytes(0x416D7000 - 0x4169FA00))
+    e.write_bytes(0x416A0C00, bytes(0x416D7000 - 0x416A0C00))
     e.alias()
     e.dcache.clear()
 

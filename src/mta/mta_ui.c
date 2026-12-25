@@ -22,7 +22,8 @@
 #define MTA_ZIP_BUF   (MTA_RAM + 0x2000u)
 #define MTA_ZIP_SIZE  0x4000u
 #define MTA_TLS_WS    ((mta_tls_conn *)(MTA_RAM + 0x6000u))
-#define MTA_TLS_DL    ((mta_tls_conn *)(MTA_RAM + 0x8000u))
+#define MTA_TLS_DL    ((mta_tls_conn *)(MTA_RAM + 0x7C00u))
+_Static_assert(sizeof(mta_tls_conn) <= 0x1C00u, "mta_tls_conn exceeds 7KB slot");
 #else
 #define MTA_LOG_BUF   (MTA_RAM + 0x0000u)
 #define MTA_LOG_MAX   0x4000u
@@ -58,6 +59,7 @@ static mta_file_item g_files[10];
 static mta_device_info g_peer_info;
 static mta_rng_ctx g_rng;
 static uint32_t g_log_len;
+static uint32_t g_mta_flushed;
 static char g_target_path[64];
 
 void mta_set_target_file(const char *path) {
@@ -121,8 +123,10 @@ const void *mta_log_ptr(void) { return (const void *)MTA_LOG_BUF; }
 uint32_t    mta_log_size(void) { return g_log_len; }
 
 static void mta_log_flush_sync(void) {
-    if (g_log_len > 0)
-        whole_file("\\MTA.LOG", (const void *)MTA_LOG_BUF, g_log_len);
+    if (g_log_len > g_mta_flushed) {
+        if (dev_sd_append_log("\\MTA.LOG", (const char *)MTA_LOG_BUF + g_mta_flushed, g_log_len - g_mta_flushed) > 0)
+            g_mta_flushed = g_log_len;
+    }
 }
 static void log_env_header(const char *title) {
     char mac[18];
@@ -738,7 +742,11 @@ void mta_step(void) {
             }
         } else {
             int tries = 0;
-            log_raw("Direct vndr_ie rc="); log_sdec(m1_wifi_inject_p2p_ie()); log_nl();
+            int vrc = m1_wifi_inject_p2p_ie();
+            log_raw("Direct P2P+WPS vndr_ie rc="); log_sdec(vrc); log_nl();
+            dev_log_begin("WIFI");
+            dev_log_str("P2P+WPS vndr_ie rc="); dev_log_s32(vrc);
+            dev_log_end(1);
             for (uint32_t i = 0; i < mta_st.dev_count && tries < 4 && !g_stop; i++) {
                 if (!g_devs[i].is_mta) continue;
                 tries++;
