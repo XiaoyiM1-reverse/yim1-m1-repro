@@ -816,6 +816,15 @@ void ext_4004_exit(void) {
 }
 
 static u32 ext_global_msg(u32 ctx, const u32 *msg) {
+    if (msg) {
+        u32 id = msg[2];
+        if ((dev_usb_mode == 1u || dev_uvc_is_nonblock()) && (id == 0x4Au || id == 0x49u)) {
+            dev_log_begin("UVC");
+            dev_log_str("eat_usb_ui msg="); dev_log_hex(id);
+            dev_log_end(1);
+            return 0u;
+        }
+    }
     if (msg && in_0b00_new_ui()) {
         u32 id = msg[2];
         u32 sub = AUTHOR_MENU_SUB;
@@ -1163,6 +1172,7 @@ void ext_begin(void) {
     dev_log_begin("BOOT");
     dev_log_str("[1] EXT_BEGIN cpu2_rc="); dev_log_hex(g_cpu2_rc);
     dev_log_str(" usb_insn="); dev_log_hex(MEM32(VIEW + 0x0B4D14u));
+    dev_log_str(" plug="); dev_log_hex(MEM32(VIEW + 0x01D260u));
     dev_log_end(1);
 
     u32 a = 0;

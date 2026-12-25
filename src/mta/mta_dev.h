@@ -21,6 +21,7 @@ void usb_unplug_v(uint32_t arg);
 
 /* Directly launch official UVC live-view streaming (0x0E6CB0 + 0x2FE0E8(0x12)) */
 void dev_start_uvc_live(void);
+uint32_t dev_uvc_is_nonblock(void);
 
 /* Apply dev_usb_mode to firmware's official USB mode selector byte 0xC1401178 */
 void dev_apply_usb_mode(void);

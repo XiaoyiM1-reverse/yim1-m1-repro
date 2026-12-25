@@ -390,6 +390,10 @@ __asm__(
     "  bx lr\n"
 );
 
+uint32_t dev_uvc_is_nonblock(void) {
+    return g_uvc_nonblock;
+}
+
 void dev_start_uvc_live(void) {
     dev_usb_mode = 1u;
     dev_apply_usb_mode();
