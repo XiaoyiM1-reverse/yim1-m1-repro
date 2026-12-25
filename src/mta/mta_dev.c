@@ -483,43 +483,48 @@ int dev_uvc_tx_hook(void *buf, uint32_t len) {
     return rc;
 }
 
+static uint32_t rd_le32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+int dev_usb_setup_hook(uint8_t *s) {
+    int rc = ((int (*)(uint8_t *))0x002ECD00u)(s);
+    if (g_uvc_nonblock && s && !(s[0] == 0x80u && s[1] == 0x06u)) {
+        dev_log_begin("STP");
+        dev_log_hex(rd_le32(s));
+        dev_log_str(" ");
+        dev_log_hex(rd_le32(s + 4));
+        dev_log_end(1);
+    }
+    return rc;
+}
+
 int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf) {
     int rc = ((int (*)(const uint8_t *, uint8_t *))0x0030B824u)(setup, buf);
     if (!setup) return rc;
-    uint32_t req  = setup[1];
+    uint32_t req = setup[1];
     uint32_t wval = (uint32_t)setup[2] | ((uint32_t)setup[3] << 8);
     uint32_t widx = (uint32_t)setup[4] | ((uint32_t)setup[5] << 8);
-    uint32_t wlen = (uint32_t)setup[6] | ((uint32_t)setup[7] << 8);
-    uint32_t mfs = 0u, mps = 0u, fi = 0u;
-    int is_vs = (widx == 1u && (wval == 0x0100u || wval == 0x0200u));
-    if (is_vs && buf && ((req == 1u && wlen >= 26u) || (req >= 0x81u && rc >= 26))) {
-        mfs = (uint32_t)buf[18] | ((uint32_t)buf[19] << 8) |
-              ((uint32_t)buf[20] << 16) | ((uint32_t)buf[21] << 24);
-        mps = (uint32_t)buf[22] | ((uint32_t)buf[23] << 8) |
-              ((uint32_t)buf[24] << 16) | ((uint32_t)buf[25] << 24);
-        if (rc >= 31 || wlen >= 31u) fi = buf[30];
+    if (widx == 1u && (wval == 0x0100u || wval == 0x0200u) && buf && (req == 1u || req >= 0x81u)) {
+        uint32_t mfs = rd_le32(buf + 18);
+        uint32_t mps = rd_le32(buf + 22);
         if (req >= 0x81u && rc >= 26) {
             if (mfs >= 512u && (mps == 0u || mps > mfs)) {
                 uint32_t nmps = mfs & ~511u;
-                buf[22] = (uint8_t)(nmps & 0xFFu);
-                buf[23] = (uint8_t)((nmps >> 8) & 0xFFu);
-                buf[24] = (uint8_t)((nmps >> 16) & 0xFFu);
-                buf[25] = (uint8_t)((nmps >> 24) & 0xFFu);
+                buf[22] = (uint8_t)nmps;
+                buf[23] = (uint8_t)(nmps >> 8);
+                buf[24] = (uint8_t)(nmps >> 16);
+                buf[25] = (uint8_t)(nmps >> 24);
             }
             if (rc >= 31 && (buf[30] & 0xFCu)) buf[30] = 0x03u;
         }
+        dev_log_begin("EP0");
+        dev_log_s32(rc);
+        dev_log_str(" "); dev_log_hex(rd_le32(buf));
+        dev_log_str(" "); dev_log_hex(rd_le32(buf + 22));
+        dev_log_str(" "); dev_log_hex(rd_le32(buf + 30));
+        dev_log_end(1);
     }
-    dev_log_begin("UVC");
-    dev_log_str("e r="); dev_log_u32(req);
-    dev_log_str(" v="); dev_log_u32(wval);
-    dev_log_str(" i="); dev_log_u32(widx);
-    dev_log_str(" rc="); dev_log_s32(rc);
-    if (is_vs && buf) {
-        dev_log_str(" m="); dev_log_u32(mfs);
-        dev_log_str("/"); dev_log_u32(mps);
-        dev_log_str("/"); dev_log_u32(fi);
-    }
-    dev_log_end(1);
     return rc;
 }
 
