@@ -1,0 +1,41 @@
+{
+ "page": "colour mode page: our looks follow the five official buttons in the order of this list, middle of the buttons at (570,238), (150,381), (360,381), (570,381)",
+ "looks": [
+  {
+   "file": "data/looks/my_lut.json",
+   "number": "0x28",
+   "word": "LOK1",
+   "zh": "我的 LUT",
+   "zht": "我的 LUT",
+   "en": "My LUT",
+   "image": "data/looks/box_lut.png"
+  },
+  {
+   "file": "data/looks/portra400.json",
+   "number": "0x29",
+   "word": "LOK2",
+   "zh": "炮塔 400",
+   "zht": "炮塔 400",
+   "en": "Portra 400",
+   "image": "data/looks/box_portra400.png"
+  },
+  {
+   "file": "data/looks/ultramax400.json",
+   "number": "0x2A",
+   "word": "LOK3",
+   "zh": "全能 400",
+   "zht": "全能 400",
+   "en": "UltraMax 400",
+   "image": "data/looks/box_ultramax400.png"
+  },
+  {
+   "file": "data/looks/gold200.json",
+   "number": "0x2B",
+   "word": "LOK4",
+   "zh": "金 200",
+   "zht": "金 200",
+   "en": "Gold 200",
+   "image": "data/looks/box_gold200.png"
+  }
+ ]
+}

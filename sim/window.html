@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>小蚁 M1 模拟器</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#e9e7e2;--body:#23262b;--edge:#3a3f47;--key:#31363d;--ink:#1d1f22;--soft:#6b6f76;--accent:#ffb81c;--light:#f4f3ef}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+h1{font-size:19px;margin:0 0 2px;font-weight:600} p{margin:0;color:var(--soft);font-size:13.5px}
+.cam{margin-top:16px;background:var(--body);border-radius:22px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:20px;border:1px solid var(--edge)}
+.glass{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:3/2;touch-action:none;cursor:pointer}
+.glass img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,255,255,.75);opacity:0;pointer-events:none;transition:opacity .25s}
+.side{display:flex;flex-direction:column;gap:14px;color:#c9ccd1}
+.side h2{font-size:12px;font-weight:600;margin:0 0 6px;color:#9aa0a8}
+button{font:inherit;color:#f1f2f4;background:var(--key);border:1px solid #474d56;border-radius:9px;padding:8px 10px;cursor:pointer;min-height:40px}
+button:hover{background:#3a4048} button:active,button.on{background:var(--accent);border-color:var(--accent);color:#1d1f22} button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)} .two{grid-template-columns:1fr 1fr} .modes{grid-template-columns:repeat(4,1fr)} .modes button{padding:4px 2px;font-size:13px;min-height:34px}
+.wide{grid-column:1/-1} .shutter{min-height:64px;font-weight:600;background:#e8e9eb;color:#1d1f22;border-color:#fff;width:100%}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:18px}
+.below h2{font-size:14px;margin:0 0 6px} .below ul{margin:0;padding-left:18px;font-size:13.5px;color:#44484e}
+#log{font:12.5px/1.55 Consolas,"Microsoft YaHei",monospace;background:var(--light);border:1px solid #d5d2ca;border-radius:8px;height:180px;overflow:auto;padding:8px 10px;white-space:pre-wrap;color:#44484e}
+#state{font-variant-numeric:tabular-nums} a{color:#8a5a00} select{font:inherit;padding:3px 6px}
+@media(max-width:820px){.cam{grid-template-columns:1fr}.below{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>小蚁 M1 模拟器</h1>
+<p id="state">正在启动…</p>
+<div class="cam">
+ <div class="glass" id="glass"><img id="shot" alt="相机屏幕" draggable="false"><span class="dot" id="dot"></span></div>
+ <div class="side">
+  <div><h2>快门（按住半秒以上＝先半按）</h2><button class="shutter" id="shutter">快门</button></div>
+  <div><h2>拨盘</h2><div class="row two"><button data-dial="-1">↺ 向左一格</button><button data-dial="1">向右一格 ↻</button></div></div>
+  <div><h2>按键</h2><div class="row"><button data-key="rec">录像</button><button data-key="play">回放 ▷</button><button data-key="q">Q ○</button><button data-key="both" class="wide">▷ 和 ○ 一起按住</button></div></div>
+  <div><h2>模式转盘</h2><div class="row modes" id="modes"></div></div>
+  <div><h2>其他</h2><div class="row two"><button id="save">存截图</button><button id="again">重新开机</button></div>
+   <p style="margin-top:8px;color:#9aa0a8">语言 <select id="lang"><option value="CHS">简体中文</option><option value="CHT">繁體中文</option><option value="ENG">English</option></select></p></div>
+ </div>
+</div>
+<div class="below">
+ <div><h2>怎么用</h2><ul><li>鼠标就是手指：单击、双击、按住、拖动（滑动）。</li><li>取景画面：右滑进菜单，左滑进色彩页，下滑进“胶卷”页（装了模块时）。</li><li>键盘：空格＝快门，左右方向键＝拨盘，P＝回放，R＝录像，Q＝Q 键。</li><li>“▷ 和 ○ 一起按住”：在菜单的“固件信息”里按，进入升级页，可以预演升级的每一步。这里没有卡，点“是”以后会显示“固件升级失败”。</li></ul>
+ <h2 style="margin-top:14px">哪些是真的，哪些不是</h2><ul><li>屏幕、文字、点击范围、菜单和设置：都是固件自己的程序在运行。</li><li>没有镜头和传感器：取景是一张画，对焦总是成功，按快门只计数，不生成照片，回放里没有照片。</li><li>在这里正常，不等于在相机上一定正常。</li></ul></div>
+ <div><h2>正在发生什么</h2><div id="log"></div></div>
+</div></main>
+<script>
+const $=i=>document.getElementById(i), glass=$('glass'), send=(o)=>fetch('/do',{method:'POST',body:JSON.stringify(o)}).catch(()=>{});
+let v=-1, info={}, url=null;
+async function loop(){
+  for(;;){ try{
+    const r=await fetch('/frame?v='+v); if(r.status===200){const b=await r.blob(); v=+r.headers.get('X-Version'); const u=URL.createObjectURL(b); $('shot').src=u; if(url)URL.revokeObjectURL(url); url=u;}
+    const s=await (await fetch('/state')).json(); info=s; $('state').textContent=s.text; const l=s.log.join('\n'); if($('log').textContent!==l){$('log').textContent=l; $('log').scrollTop=1e6;}
+    document.querySelectorAll('#modes button').forEach((b,i)=>b.classList.toggle('on',i===s.mode)); if(document.activeElement!==$('lang'))$('lang').value=s.lang;
+  }catch(e){ $('state').textContent='模拟器没有在运行。关掉这个页面，重新运行 python simulator.py。'; await new Promise(r=>setTimeout(r,1500)); } }
+}
+const at=e=>{const r=glass.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*720),Math.round((e.clientY-r.top)/r.height*480)]};
+let f=null,last=0;
+const dot=(e,o)=>{const r=glass.getBoundingClientRect(),d=$('dot');d.style.left=(e.clientX-r.left)+'px';d.style.top=(e.clientY-r.top)+'px';d.style.opacity=o};
+glass.addEventListener('pointerdown',e=>{glass.setPointerCapture(e.pointerId);const [x,y]=at(e),t=performance.now();f={x,y,t,moved:false,twice:t-last<350};last=t;dot(e,1);send({a:'down',x,y});f.hold=setTimeout(()=>{if(f&&!f.moved)send({a:'hold',x,y})},900)});
+glass.addEventListener('pointermove',e=>{if(!f)return;const [x,y]=at(e);dot(e,1);if(Math.hypot(x-f.x,y-f.y)>24)f.moved=true;if(f.moved&&performance.now()-(f.m||0)>60){f.m=performance.now();send({a:'move',x,y})}});
+const up=e=>{if(!f)return;clearTimeout(f.hold);const [x,y]=at(e),dx=x-f.x,dy=y-f.y;dot(e,0);if(f.moved&&Math.max(Math.abs(dx),Math.abs(dy))>60)send({a:'flick_'+(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')),x,y});else if(f.twice)send({a:'double',x,y});send({a:'up',x,y});f=null};
+glass.addEventListener('pointerup',up);glass.addEventListener('pointercancel',up);
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>send({a:'key',k:b.dataset.key}));document.querySelectorAll('[data-dial]').forEach(b=>b.onclick=()=>send({a:'dial',d:+b.dataset.dial}));
+['Auto','P','A','S','M','全景','场景','大师 C'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>send({a:'mode',n:i});$('modes').appendChild(b)});
+const sh=$('shutter');let press=null;
+const down=()=>{if(press)return;press={full:false};sh.classList.add('on');send({a:'key',k:'half'});press.t=setTimeout(()=>{press&&(press.full=true,send({a:'key',k:'full'}))},600)};
+const rel=()=>{if(!press)return;clearTimeout(press.t);if(!press.full)send({a:'key',k:'full'});send({a:'key',k:'full_up'});send({a:'key',k:'half_up'});press=null;sh.classList.remove('on')};
+sh.addEventListener('pointerdown',down);sh.addEventListener('pointerup',rel);sh.addEventListener('pointerleave',rel);
+addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();down()}else if(e.key==='ArrowLeft')send({a:'dial',d:-1});else if(e.key==='ArrowRight')send({a:'dial',d:1});else if(e.key==='p')send({a:'key',k:'play'});else if(e.key==='r')send({a:'key',k:'rec'});else if(e.key==='q')send({a:'key',k:'q'})});
+addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();rel()}});
+$('save').onclick=()=>{const a=document.createElement('a');a.href='/shot.png';a.download='m1_screen.png';a.click()};
+$('again').onclick=()=>{v=-1;send({a:'again',lang:$('lang').value})};$('lang').onchange=()=>{v=-1;send({a:'again',lang:$('lang').value});$('lang').blur()};
+loop();
+</script></body></html>

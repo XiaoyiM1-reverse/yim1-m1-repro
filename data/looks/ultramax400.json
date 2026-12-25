@@ -1,0 +1,648 @@
+{
+ "source": "ultramax400.cube",
+ "title": "UltraMax 400",
+ "record": "24 x (luma u8 /128, chroma u8 /128, hue s8 x 32/65536 turn), 17 x slope u8 /128, black = first point of the luma curve /4096",
+ "credit": "Derived from spektrafilm by Andrea Volpato. https://github.com/andreavolpato/spektrafilm. Licensed CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Modified for the YI M1 (own numpy version of the model, own settings per film; see CREDITS.txt and CHANGELOG.txt)",
+ "film_model": {
+  "film": "kodak_ultramax_400",
+  "paper": "kodak_portra_endura",
+  "exposure_stops": 0.0,
+  "colour_strength": 1.18,
+  "contrast": 1.28,
+  "black_8bit": 3.0,
+  "foot": [
+   40,
+   0.6
+  ],
+  "filters_cmy": [
+   0,
+   0.7,
+   2.8
+  ],
+  "by_hue": [
+   [
+    20,
+    1,
+    2,
+    1.1,
+    0.95
+   ],
+   [
+    55,
+    1,
+    -6,
+    0.88,
+    1
+   ],
+   [
+    92,
+    0.7,
+    -1,
+    0.98,
+    1
+   ],
+   [
+    108,
+    0.4,
+    2,
+    1.04,
+    0.98
+   ],
+   [
+    125,
+    0,
+    7,
+    1.14,
+    0.96
+   ],
+   [
+    190,
+    1,
+    0,
+    1.12,
+    0.95
+   ],
+   [
+    255,
+    1,
+    -7,
+    1.2,
+    0.93
+   ],
+   [
+    300,
+    1,
+    -8,
+    1.08,
+    0.94
+   ]
+  ]
+ },
+ "B": {
+  "nodes": [
+   {
+    "node": 0,
+    "hue_deg": 11.0,
+    "hue_origin": 2000,
+    "luma": 114,
+    "chroma": 138,
+    "turn": -57,
+    "luma_factor": 0.891,
+    "chroma_factor": 1.078,
+    "turn_deg": -10.0,
+    "registers": {
+     "luma": 456,
+     "chroma": 4416,
+     "hue": 176
+    }
+   },
+   {
+    "node": 1,
+    "hue_deg": 43.9,
+    "hue_origin": 7983,
+    "luma": 111,
+    "chroma": 134,
+    "turn": -41,
+    "luma_factor": 0.867,
+    "chroma_factor": 1.047,
+    "turn_deg": -7.2,
+    "registers": {
+     "luma": 444,
+     "chroma": 4288,
+     "hue": 6671
+    }
+   },
+   {
+    "node": 2,
+    "hue_deg": 74.2,
+    "hue_origin": 13513,
+    "luma": 122,
+    "chroma": 111,
+    "turn": 3,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.867,
+    "turn_deg": 0.5,
+    "registers": {
+     "luma": 488,
+     "chroma": 3552,
+     "hue": 13609
+    }
+   },
+   {
+    "node": 3,
+    "hue_deg": 108.1,
+    "hue_origin": 19673,
+    "luma": 123,
+    "chroma": 106,
+    "turn": 36,
+    "luma_factor": 0.961,
+    "chroma_factor": 0.828,
+    "turn_deg": 6.3,
+    "registers": {
+     "luma": 492,
+     "chroma": 3392,
+     "hue": 20825
+    }
+   },
+   {
+    "node": 4,
+    "hue_deg": 127.0,
+    "hue_origin": 23125,
+    "luma": 125,
+    "chroma": 129,
+    "turn": 4,
+    "luma_factor": 0.977,
+    "chroma_factor": 1.008,
+    "turn_deg": 0.7,
+    "registers": {
+     "luma": 500,
+     "chroma": 4128,
+     "hue": 23253
+    }
+   },
+   {
+    "node": 5,
+    "hue_deg": 128.8,
+    "hue_origin": 23441,
+    "luma": 125,
+    "chroma": 131,
+    "turn": 5,
+    "luma_factor": 0.977,
+    "chroma_factor": 1.023,
+    "turn_deg": 0.9,
+    "registers": {
+     "luma": 500,
+     "chroma": 4192,
+     "hue": 23601
+    }
+   },
+   {
+    "node": 6,
+    "hue_deg": 129.7,
+    "hue_origin": 23613,
+    "luma": 125,
+    "chroma": 132,
+    "turn": 5,
+    "luma_factor": 0.977,
+    "chroma_factor": 1.031,
+    "turn_deg": 0.9,
+    "registers": {
+     "luma": 500,
+     "chroma": 4224,
+     "hue": 23773
+    }
+   },
+   {
+    "node": 7,
+    "hue_deg": 134.9,
+    "hue_origin": 24563,
+    "luma": 126,
+    "chroma": 137,
+    "turn": 7,
+    "luma_factor": 0.984,
+    "chroma_factor": 1.07,
+    "turn_deg": 1.2,
+    "registers": {
+     "luma": 504,
+     "chroma": 4384,
+     "hue": 24787
+    }
+   },
+   {
+    "node": 8,
+    "hue_deg": 142.3,
+    "hue_origin": 25913,
+    "luma": 126,
+    "chroma": 139,
+    "turn": 5,
+    "luma_factor": 0.984,
+    "chroma_factor": 1.086,
+    "turn_deg": 0.9,
+    "registers": {
+     "luma": 504,
+     "chroma": 4448,
+     "hue": 26073
+    }
+   },
+   {
+    "node": 9,
+    "hue_deg": 154.5,
+    "hue_origin": 28125,
+    "luma": 126,
+    "chroma": 132,
+    "turn": -6,
+    "luma_factor": 0.984,
+    "chroma_factor": 1.031,
+    "turn_deg": -1.1,
+    "registers": {
+     "luma": 504,
+     "chroma": 4224,
+     "hue": 27933
+    }
+   },
+   {
+    "node": 10,
+    "hue_deg": 162.4,
+    "hue_origin": 29563,
+    "luma": 126,
+    "chroma": 126,
+    "turn": -6,
+    "luma_factor": 0.984,
+    "chroma_factor": 0.984,
+    "turn_deg": -1.1,
+    "registers": {
+     "luma": 504,
+     "chroma": 4032,
+     "hue": 29371
+    }
+   },
+   {
+    "node": 11,
+    "hue_deg": 180.9,
+    "hue_origin": 32925,
+    "luma": 126,
+    "chroma": 127,
+    "turn": 20,
+    "luma_factor": 0.984,
+    "chroma_factor": 0.992,
+    "turn_deg": 3.5,
+    "registers": {
+     "luma": 504,
+     "chroma": 4064,
+     "hue": 33565
+    }
+   },
+   {
+    "node": 12,
+    "hue_deg": 190.8,
+    "hue_origin": 34735,
+    "luma": 125,
+    "chroma": 123,
+    "turn": 35,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.961,
+    "turn_deg": 6.2,
+    "registers": {
+     "luma": 500,
+     "chroma": 3936,
+     "hue": 35855
+    }
+   },
+   {
+    "node": 13,
+    "hue_deg": 226.5,
+    "hue_origin": 41233,
+    "luma": 123,
+    "chroma": 122,
+    "turn": 86,
+    "luma_factor": 0.961,
+    "chroma_factor": 0.953,
+    "turn_deg": 15.1,
+    "registers": {
+     "luma": 492,
+     "chroma": 3904,
+     "hue": 43985
+    }
+   },
+   {
+    "node": 14,
+    "hue_deg": 281.7,
+    "hue_origin": 51291,
+    "luma": 120,
+    "chroma": 115,
+    "turn": 49,
+    "luma_factor": 0.938,
+    "chroma_factor": 0.898,
+    "turn_deg": 8.6,
+    "registers": {
+     "luma": 480,
+     "chroma": 3680,
+     "hue": 52859
+    }
+   },
+   {
+    "node": 15,
+    "hue_deg": 306.6,
+    "hue_origin": 55819,
+    "luma": 107,
+    "chroma": 115,
+    "turn": -25,
+    "luma_factor": 0.836,
+    "chroma_factor": 0.898,
+    "turn_deg": -4.4,
+    "registers": {
+     "luma": 428,
+     "chroma": 3680,
+     "hue": 55019
+    }
+   },
+   {
+    "node": 16,
+    "hue_deg": 316.2,
+    "hue_origin": 57555,
+    "luma": 107,
+    "chroma": 122,
+    "turn": -42,
+    "luma_factor": 0.836,
+    "chroma_factor": 0.953,
+    "turn_deg": -7.4,
+    "registers": {
+     "luma": 428,
+     "chroma": 3904,
+     "hue": 56211
+    }
+   },
+   {
+    "node": 17,
+    "hue_deg": 316.8,
+    "hue_origin": 57679,
+    "luma": 107,
+    "chroma": 123,
+    "turn": -43,
+    "luma_factor": 0.836,
+    "chroma_factor": 0.961,
+    "turn_deg": -7.6,
+    "registers": {
+     "luma": 428,
+     "chroma": 3936,
+     "hue": 56303
+    }
+   },
+   {
+    "node": 18,
+    "hue_deg": 328.2,
+    "hue_origin": 59749,
+    "luma": 111,
+    "chroma": 135,
+    "turn": -61,
+    "luma_factor": 0.867,
+    "chroma_factor": 1.055,
+    "turn_deg": -10.7,
+    "registers": {
+     "luma": 444,
+     "chroma": 4320,
+     "hue": 57797
+    }
+   },
+   {
+    "node": 19,
+    "hue_deg": 329.0,
+    "hue_origin": 59885,
+    "luma": 112,
+    "chroma": 136,
+    "turn": -63,
+    "luma_factor": 0.875,
+    "chroma_factor": 1.062,
+    "turn_deg": -11.1,
+    "registers": {
+     "luma": 448,
+     "chroma": 4352,
+     "hue": 57869
+    }
+   },
+   {
+    "node": 20,
+    "hue_deg": 331.6,
+    "hue_origin": 60365,
+    "luma": 113,
+    "chroma": 138,
+    "turn": -71,
+    "luma_factor": 0.883,
+    "chroma_factor": 1.078,
+    "turn_deg": -12.5,
+    "registers": {
+     "luma": 452,
+     "chroma": 4416,
+     "hue": 58093
+    }
+   },
+   {
+    "node": 21,
+    "hue_deg": 341.5,
+    "hue_origin": 62165,
+    "luma": 116,
+    "chroma": 144,
+    "turn": -100,
+    "luma_factor": 0.906,
+    "chroma_factor": 1.125,
+    "turn_deg": -17.6,
+    "registers": {
+     "luma": 464,
+     "chroma": 4608,
+     "hue": 58965
+    }
+   },
+   {
+    "node": 22,
+    "hue_deg": 342.0,
+    "hue_origin": 62259,
+    "luma": 117,
+    "chroma": 144,
+    "turn": -100,
+    "luma_factor": 0.914,
+    "chroma_factor": 1.125,
+    "turn_deg": -17.6,
+    "registers": {
+     "luma": 468,
+     "chroma": 4608,
+     "hue": 59059
+    }
+   },
+   {
+    "node": 23,
+    "hue_deg": 356.2,
+    "hue_origin": 64843,
+    "luma": 117,
+    "chroma": 142,
+    "turn": -80,
+    "luma_factor": 0.914,
+    "chroma_factor": 1.109,
+    "turn_deg": -14.1,
+    "registers": {
+     "luma": 468,
+     "chroma": 4544,
+     "hue": 62283
+    }
+   }
+  ],
+  "slopes": [
+   177,
+   158,
+   138,
+   122,
+   116,
+   120,
+   128,
+   135,
+   140,
+   139,
+   131,
+   114,
+   94,
+   87,
+   100,
+   130,
+   166
+  ],
+  "black": 48,
+  "curve_points": [
+   48,
+   383,
+   679,
+   939,
+   1177,
+   1413,
+   1661,
+   1924,
+   2199,
+   2478,
+   2748,
+   2993,
+   3201,
+   3382,
+   3569,
+   3799,
+   4095
+  ],
+  "record_hex": "728ac76f86d77a6f037b6a247d81047d83057d84057e89077e8b057e84fa7e7efa7e7f147d7b237b7a567873316b73e76b7ad66b7bd56f87c37088c1718ab974909c75909c758eb0b19e8a7a747880878c8b83725e576482a6",
+  "matrix_B_words": [
+   793,
+   -352,
+   16,
+   545,
+   -30,
+   -53,
+   614,
+   60,
+   -194
+  ],
+  "matrix_B_rows_rgb": [
+   [
+    793,
+    -352,
+    16
+   ],
+   [
+    -30,
+    545,
+    -53
+   ],
+   [
+    60,
+    -194,
+    614
+   ]
+  ],
+  "gamma_slopes": [
+   16,
+   50,
+   88,
+   123,
+   148,
+   157,
+   155,
+   150,
+   147,
+   146,
+   144,
+   143,
+   145,
+   146,
+   135,
+   116,
+   95
+  ],
+  "gamma_points_8190": [
+   0,
+   132,
+   408,
+   830,
+   1372,
+   1982,
+   2606,
+   3216,
+   3810,
+   4396,
+   4976,
+   5550,
+   6126,
+   6708,
+   7270,
+   7772,
+   8194
+  ],
+  "ciede2000_standard_mean_p95": {
+   "skin": [
+    3.77,
+    2.12,
+    3.62
+   ],
+   "pale": [
+    2.32,
+    2.13,
+    5.13
+   ],
+   "sky": [
+    6.04,
+    3.86,
+    7.16
+   ],
+   "leaf": [
+    5.03,
+    2.19,
+    4.61
+   ],
+   "red": [
+    6.45,
+    3.75,
+    7.72
+   ],
+   "warm": [
+    4.11,
+    4.03,
+    6.81
+   ],
+   "blue": [
+    7.92,
+    5.52,
+    9.75
+   ],
+   "other": [
+    7.26,
+    4.39,
+    8.01
+   ],
+   "dark": [
+    2.8,
+    0.51,
+    1.43
+   ],
+   "neon": [
+    9.68,
+    7.67,
+    15.86
+   ],
+   "bright": [
+    5.16,
+    4.45,
+    12.44
+   ],
+   "violet": [
+    6.28,
+    3.47,
+    6.72
+   ],
+   "picture": [
+    3.94,
+    2.32,
+    5.73
+   ],
+   "grey": [
+    2.58,
+    0.75,
+    1.63
+   ]
+  }
+ },
+ "corrected": "2026-12-22: edge between blue and violet (dusk skies) removed; same target and settings, more violet samples, stretch of the hue between two nodes limited to 1.25"
+}

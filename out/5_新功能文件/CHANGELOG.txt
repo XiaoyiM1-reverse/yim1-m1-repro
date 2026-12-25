@@ -1,0 +1,23 @@
+Changes to the spektrafilm profiles in these files (asked for by SPEKTRAFILM_LICENSE.txt)
+
+2026-12-22
+  Source: spektrafilm film profiles by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, CC BY-SA 4.0 (profile files version 0.3.2).
+
+  1. Colour only: no grain, no halation, no blur, no glare. Own numpy program instead of the original one; against 24 patches computed by the
+     original program the difference is 0.3 CIEDE2000 on average, 0.7 at most.
+  2. Paper white = white of the picture; brightness of mid grey as in the camera's mode Standard; from one stop over mid grey on no grey is
+     brighter than in Standard, no channel ends earlier than in Standard.
+  3. Set by hand, because the three films differ by only 1 to 2 CIEDE2000 in the model (same couplers, same paper):
+                              Portra 400        UltraMax 400        Gold 200
+     negative exposed         +1 stop           0                   0
+     coupler strength         0.86              1.18                1.02
+     hardness of the print    0.88              1.28                1.06
+     black (of 255)           12                3                   6
+     filters, M / Y           -0.1 / -0.6       +0.7 / +2.8         -0.9 / -4.0
+     hues                     greens less       sky towards cyan,   foliage olive,
+                              yellow            greens fresher      blues weaker
+  4. .cube (not part of this package): 33 steps, input = finished picture of the YI M1 in its mode Standard (sRGB), output = wanted sRGB.
+  5. .json: 24 hue nodes (brightness, colour strength, turn), 17 slopes of the luma curve, chroma matrix, 17 slopes of the gamma table for the
+     colour blocks of the YI M1, fitted to the .cube; mean difference to it on photos 1.0 / 2.1 / 1.3 CIEDE2000.
+  6. UltraMax 400, second issue 2026-12-22: hue nodes fitted again with more violet samples and a limit for the stretch between two nodes,
+     so that a dusk sky has no edge between blue and lilac.

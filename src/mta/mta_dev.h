@@ -1,0 +1,41 @@
+#ifndef MTA_DEV_H
+#define MTA_DEV_H
+
+#include <stdint.h>
+
+/* Runtime developer/USB/HDMI settings (zero-initialized in .bss):
+ *   dev_usb_mode:  0 = MSC (U盘, r0=4), 1 = UVC Webcam (摄像头, r0=8), 2 = PTP Debug (r0=5)
+ *   dev_hdmi_live: 0 = Official HDMI behaviour, 1 = Suppress forced playback switch on HDMI plug-in */
+extern volatile uint32_t dev_usb_mode;
+extern volatile uint32_t dev_hdmi_live;
+
+/* Hook veneer for 0x000B4D14 (bl 0x2fe0e8) */
+extern void usb_mode_v(void);
+
+/* Directly launch official UVC live-view streaming (0x0E6CB0 + 0x2FE0E8(0x12)) */
+void dev_start_uvc_live(void);
+
+/* Called from pages.c photo_msg() when HAVE_MTA is enabled. */
+uint32_t dev_photo_msg_filter(uint32_t id);
+
+/* Called from serve.c request() when HAVE_MTA is enabled.
+ * Handles /log, /extlog, /status, /mta, /uvc, /usb, /hdmi, and /up (checksum-verified M1PLUS.BIN OTA).
+ * Returns 1 if handled, 0 to fall through. */
+int32_t dev_http_request(uint32_t handle, const char *uri);
+
+/* Unified SD-card diagnostic logger (\EXT.LOG + /extlog) */
+void dev_log_begin(const char *tag);
+void dev_log_str(const char *s);
+void dev_log_sstr(const char *s, uint32_t max_len);
+void dev_log_u32(uint32_t v);
+void dev_log_s32(int32_t v);
+void dev_log_hex(uint32_t v);
+void dev_log_end(int urgent);
+void dev_log_line(const char *tag, const char *msg, int urgent);
+const void *dev_log_ptr(void);
+uint32_t dev_log_size(void);
+
+/* Periodic Wi-Fi / CPU2 / MTA state monitor & async \EXT.LOG SD flusher (called from mta_tick) */
+void dev_diag_tick(void);
+
+#endif

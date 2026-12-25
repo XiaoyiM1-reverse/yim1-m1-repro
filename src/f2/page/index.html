@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>M1 传图</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#141414;color:#eee;font:16px/1.45 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,a.b{font:inherit;color:#eee;background:#2b2b2b;border:0;border-radius:9px;padding:9px 15px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.p,a.p{background:#d8412f;color:#fff}
+button:disabled{opacity:.55}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#141414}
+header h1{font-size:19px;margin:0}
+#st{flex:1;color:#a5a5a5;font-size:13px}
+h2{font-size:14px;font-weight:500;color:#a5a5a5;margin:14px 14px 6px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.g button{position:relative;aspect-ratio:1;padding:0;border-radius:0;background:#222;overflow:hidden;min-height:0}
+.g canvas{width:100%;height:100%;display:block}
+.g i{position:absolute;right:5px;bottom:4px;font:600 11px/1.5 -apple-system,sans-serif;padding:0 5px;border-radius:4px;background:#000a}
+#m{padding:22px 14px;text-align:center;color:#a5a5a5}
+#v{position:fixed;inset:0;z-index:5;background:#000;display:none;flex-direction:column}
+#v.o{display:flex}
+#v .t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+#n{font-size:13px;color:#a5a5a5;text-align:center}
+#v .i{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#p,#c{max-width:100%;max-height:100%}
+#p{-webkit-touch-callout:none}#p.k{-webkit-touch-callout:default}
+[hidden]{display:none!important}
+#h{min-height:46px;padding:4px 16px;text-align:center;font-size:15px}
+#v .k{display:flex;gap:8px;padding:8px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#v .k>*{flex:1}
+</style>
+</head>
+<body>
+<header><h1>M1 传图</h1><span id="st"></span><button id="re">刷新</button></header>
+<main id="l"></main>
+<p id="m">正在读取照片…</p>
+<div id="v">
+<div class="t"><button id="x">关闭</button><span id="n"></span><button id="o" class="p">原图</button></div>
+<div class="i"><img id="p" alt=""><canvas id="c" hidden></canvas></div>
+<div class="h" id="h"></div>
+<div class="k" id="lv" hidden><button id="pl">播放</button><button id="sv" class="p">制作 Live 图</button><a id="dl" class="b p" hidden>下载 Live 图</a></div>
+<div class="k"><button id="a">上一张</button><button id="b">下一张</button></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)},L=[],Q=[],busy=0,end=0,cur=-1,gen=0,day='',N=30;
+function U(o){return '/?data='+encodeURIComponent(JSON.stringify(o))}
+function F(p,r){return U({command:'GetFile',path:p,resulotion:r||'Original'})}
+// one request at a time: the camera builds all its answers in one buffer
+function run(){if(busy||!Q.length)return;busy=1;var f=Q.shift(),d=0;f(function(){if(!d){d=1;busy=0;run()}})}
+function add(f,first){first?Q.unshift(f):Q.push(f);run()}
+function req(u,range,type,cb,first){var g=gen;add(function(done){if(g!==gen)return done();var x=new XMLHttpRequest;x.open('GET',u);var all=type==='arraybuffer'&&!range;x.timeout=all?240000:20000;if(all)big=x;
+if(type)x.responseType=type;if(range)x.setRequestHeader('Range','bytes='+range);x.onloadend=function(){if(big===x)big=0;done();if(g===gen)cb(x.status>=200&&x.status<300?x.response:null,x)};x.send()},first)}
+function json(o,cb,first){req(U(o),'','',function(t){var j=null;try{j=JSON.parse(t)}catch(e){}cb(j)},first)}
+function name(p){return p.split('/').pop()}
+function sz(f,x){var m=/\/(\d+)$/.exec(x&&x.getResponseHeader('Content-Range')||'');f.size=m?+m[1]:0}
+// what the camera stores inside every picture: a thumbnail near the start and a 1440 x 1080 preview at the end
+function inside(b){var d=new DataView(b),n=d.byteLength,r={},i=2;if(n<20||d.getUint16(0)!==0xFFD8)return r;
+while(i+4<n&&d.getUint8(i)===255){var m=d.getUint8(i+1),s=d.getUint16(i+2),q=i+4;if(m===0xC0||m===0xC2){r.w=d.getUint16(q+3);r.h=d.getUint16(q+1)}if(m===0xDA||m===0xC0)break;
+if(m===0xE1&&d.getUint32(q)===0x45786966)try{tiff(d,q+6,function(t,v,e){},r)}catch(e){}
+if(m===0xE2&&d.getUint32(q)===0x4D504600)try{mpf(d,q+4,r)}catch(e){}i+=2+s}return r}
+function ifd(d,t,o,f){var le=d.getUint16(t)===0x4949,c=d.getUint16(t+o,le),e=t+o+2;for(var k=0;k<c;k++)f(d.getUint16(e+12*k,le),e+12*k+8,le,d.getUint32(e+12*k+4,le));return d.getUint32(e+12*c,le)}
+function tiff(d,t,_,r){var le=d.getUint16(t)===0x4949,o,l,nx=ifd(d,t,d.getUint32(t+4,le),function(g,v,le){if(g===0x112)r.o=d.getUint16(v,le)});if(!nx)return;
+ifd(d,t,nx,function(g,v,le){if(g===0x201)o=d.getUint32(v,le);if(g===0x202)l=d.getUint32(v,le)});if(o&&l&&t+o+l<=d.byteLength)r.thumb=new Blob([new Uint8Array(d.buffer,t+o,l)],{type:'image/jpeg'})}
+function mpf(d,t,r){var le=d.getUint16(t)===0x4949;ifd(d,t,d.getUint32(t+4,le),function(g,v,le,c){if(g===0xB002&&c>=32){var e=t+d.getUint32(v,le);
+var z=d.getUint32(e+16+4,le),o=d.getUint32(e+16+8,le);if(z&&o)r.prev=[t+o,z]}})}
+function ang(o){return o===6?Math.PI/2:o===8?-Math.PI/2:o===3?Math.PI:0}
+function load1(blob,cb){var im=new Image,u=URL.createObjectURL(blob);im.onload=function(){cb(im);URL.revokeObjectURL(u)};im.onerror=function(){URL.revokeObjectURL(u);cb(0)};im.src=u}
+function draw(c,blob,o){load1(blob,function(im){if(!im)return;var s=Math.min(im.width,im.height),x=c.getContext('2d'),n=c.width=c.height=Math.min(300,s);x.translate(n/2,n/2);x.rotate(ang(o));
+x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,-n/2,-n/2,n,n)})}
+function turn(blob,o,cb){if(!ang(o))return cb(blob);load1(blob,function(im){if(!im)return cb(blob);var z=o!==3,c=document.createElement('canvas'),x=c.getContext('2d');c.width=z?im.height:im.width;c.height=z?im.width:im.height;
+x.translate(c.width/2,c.height/2);x.rotate(ang(o));x.drawImage(im,-im.width/2,-im.height/2);c.toBlob(function(b){cb(b||blob)},'image/jpeg',.9)})}
+function cell(k){var f=L[k];if(f.seen)return;f.seen=1;if(f.filetype==='video')return;
+if(f.filetype!=='picture')return req(F(f.path,'Thumbnail'),'','blob',function(b){b&&draw(f.c,b)});
+req(F(f.path),'0-65535','arraybuffer',function(b,x){var r=b?inside(b):{};f.prev=r.prev;f.o=r.o;f.known=b?1:0;sz(f,x);
+if(r.thumb)draw(f.c,r.thumb,r.o);else req(F(f.path,'Thumbnail'),'','blob',function(b){b&&draw(f.c,b)})})}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);cell(+e.target.dataset.k)}})},{rootMargin:'400px'});
+var more=new IntersectionObserver(function(e){if(e[0].isIntersecting)load()},{rootMargin:'800px'}),loading=0;
+function load(){if(loading||end)return;loading=1;json({command:'GetFileList',range_start:String(L.length+1),range_end:String(L.length+N),filetype:'all'},function(j){loading=0;
+if(!j||j.code!==200&&j.code!==1506){$('m').textContent='没有收到相机的回应。确认手机还连着相机的 Wi-Fi，再点“刷新”。';return}
+var a=Array.isArray(j.data)?j.data.slice().reverse():[];if(a.length<N)end=1;
+a.forEach(function(f){if(/\.JPG$/i.test(f.path))f.filetype='picture';var k=L.length,z=new Date(+f.date*1000),D=isNaN(z)?'':z.getUTCFullYear()+'年'+(z.getUTCMonth()+1)+'月'+z.getUTCDate()+'日';L.push(f);
+if(D!==day||!$('l').lastChild){day=D;var h=document.createElement('h2');h.textContent=D;$('l').appendChild(h);h=document.createElement('div');h.className='g';$('l').appendChild(h)}
+var b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',name(f.path));b.onclick=function(){show(k)};f.c=document.createElement('canvas');b.appendChild(f.c);
+if(f.filetype!=='picture'){var t=document.createElement('i');t.textContent=f.filetype==='raw'?'RAW':'视频';b.appendChild(t)}$('l').lastChild.appendChild(b);io.observe(b)});
+$('m').textContent=L.length?(end?'共 '+L.length+' 个文件':'继续往下滑，加载更早的照片'):'卡里还没有照片';if(!end){more.unobserve($('m'));more.observe($('m'))}},1)}
+var halt=0,big=0;function leave(){if(halt)halt();if(big)big.abort()}
+function pic(src,t,first){var k=cur;add(function(done){if(cur!==k)return done();var im=$('p'),w=setTimeout(function(){e(0)},90000);
+function e(ok){clearTimeout(w);halt=0;im.onload=im.onerror=null;done();if(cur===k)t(ok)}halt=function(){clearTimeout(w);halt=0;im.onload=im.onerror=null;setTimeout(done,300)};im.onload=function(){e(1)};im.onerror=function(){e(0)};im.src=src},first)}
+function show(k){if(k<0||k>=L.length)return;cur=k;leave();var f=L[k],p=f.path;$('v').className='o';$('n').textContent=name(p);$('lv').hidden=1;$('c').hidden=1;$('p').hidden=0;$('p').className='';$('p').removeAttribute('src');$('o').disabled=false;$('o').textContent='原图';$('h').textContent='正在打开…';
+if(f.filetype!=='picture'){$('o').disabled=true;$('h').textContent='';var a=document.createElement('a');a.className='b p';a.href=F(p);a.download=name(p);a.textContent='下载这个文件';a.onclick=function(e){if(Date.now()<wait){e.preventDefault();alert('请等上一个文件下完，再下载这个');return}
+wait=Date.now()+(f.filetype==='raw'?15e3:4e4)};$('h').appendChild(a);
+if(f.filetype==='raw')pic(F(p,'MidThumb'),function(){},1);return}
+function ready(ok){$('h').textContent=ok?'点右上角“原图”，再长按保存':'打不开这张照片，请再试一次'}
+function off(){return cur!==k||$('o').disabled}
+function prev(){if(off())return;if(!f.prev)return orig();req(F(p),f.prev[0]+'-'+(f.prev[0]+f.prev[1]-1),'blob',function(b){if(off())return;
+if(!b)return pic(F(p,'MidThumb'),ready,1);turn(b.slice(0,b.size,'image/jpeg'),f.o,function(b){if(off())return;var u=URL.createObjectURL(b);$('p').onload=$('p').onerror=function(){URL.revokeObjectURL(u)};$('p').src=u;ready(1)})},1)}
+if(f.known)prev();else req(F(p),'0-65535','arraybuffer',function(b,x){var r=b?inside(b):{};f.prev=r.prev;f.o=r.o;f.known=b?1:0;sz(f,x);prev();live(k)},1);if(f.known)live(k)}
+function orig(){var p=L[cur].path;$('o').disabled=true;$('o').textContent='读取中…';$('h').textContent='正在从相机读取原图，要几秒钟';pic(F(p),function(ok){if(ok)$('p').className='k';$('o').textContent=ok?'已是原图':'重试';$('o').disabled=!!ok;
+$('h').textContent=ok?'长按照片，选“存储到‘照片’”':'原图没有传完，请重试'},1)}
+$('x').onclick=function(){$('v').className='';cur=-1;leave();$('p').removeAttribute('src');LV={}};$('a').onclick=function(){show(cur-1)};$('b').onclick=function(){show(cur+1);if(cur>L.length-6)load()};$('o').onclick=orig;
+// ---- Live Photo: the camera appends the last live view frames to the photo, with an index of 1 KB at the very end
+var lib=null,LV={},wait=0;
+function tail(f,cb){if(f.tail!==undefined)return cb(f.tail);if(!f.size)return cb(0);req(F(f.path),(f.size-1024)+'-'+(f.size-1),'arraybuffer',function(b){if(!b)return cb(0);f.tail=0;
+if(b.byteLength===1024){var d=new DataView(b),g=function(i){return d.getUint32(4*i,true)};if(g(0)===0x564C314D&&g(254)===0x564C314D&&g(2)>7&&g(2)<50){
+var o={w:g(3),h:g(4),photo:g(5),fr:[]};for(var i=0;i<g(2);i++)o.fr.push([o.photo+g(8+3*i),g(9+3*i),g(10+3*i)]);f.tail=o}}cb(f.tail)},1)}
+function need(cb){if(lib)return cb(1);var x=new XMLHttpRequest;x.open('GET','/live.wasm');x.responseType='arraybuffer';x.onloadend=function(){if(x.status!==200||!x.response)return cb(0);
+WebAssembly.instantiate(x.response,{}).then(function(r){lib=r.instance.exports;cb(1)},function(){cb(0)})};x.send()}
+function whole(f,cb){if(LV.path===f.path)return cb(LV.data);req(F(f.path),'','arraybuffer',function(b){if(b){LV={path:f.path,data:b}}cb(b)},1)}
+function dark(x,a,b,w,h){if(w<1||h<1)return true;var d=x.getImageData(a,b,w,h).data,s=0,n=0;for(var i=0;i<d.length;i+=52){s+=d[i]+d[i+1]+d[i+2];n++}return s<n*60}
+function frames(f,data,each,done){var i=0,t=f.tail,p=inside(data),W=t.w,H=t.h,s=document.createElement('canvas'),q=s.getContext('2d',{willReadFrequently:true}),c=document.createElement('canvas'),x,cw=W,ch=H,o=p.o;s.width=W;s.height=H;
+(function next(){if(i===t.fr.length)return done(1);var u=URL.createObjectURL(new Blob([new Uint8Array(data,t.fr[i][0],t.fr[i][1])],{type:'image/jpeg'})),im=new Image;
+im.onload=function(){q.drawImage(im,0,0);URL.revokeObjectURL(u);if(!x){if(p.w&&p.h){var r=p.w/p.h,a=W/H,m;if(r<a*.98){m=Math.round(H*r/16)*16;if(dark(q,0,0,(W-m)/2-2,H)&&dark(q,W-(W-m)/2+2,0,(W-m)/2-2,H))cw=m}
+else if(r>a*1.02){m=Math.round(W/r/16)*16;if(dark(q,0,0,W,(H-m)/2-2)&&dark(q,0,H-(H-m)/2+2,W,(H-m)/2-2))ch=m}}
+var z=o===6||o===8;c.width=z?ch:cw;c.height=z?cw:ch;x=c.getContext('2d',{willReadFrequently:true});x.translate(c.width/2,c.height/2);x.rotate(ang(o))}
+x.drawImage(s,(W-cw)/2,(H-ch)/2,cw,ch,-cw/2,-ch/2,cw,ch);each(x,c,i++);next()};im.onerror=function(){URL.revokeObjectURL(u);done(0)};im.src=u})()}
+function E(s){return new TextEncoder().encode(s)}
+function crc(a){var T=crc.t,c,i,j,k;if(!T){T=crc.t=[];for(i=0;i<256;i++){for(c=i,k=0;k<8;k++)c=c&1?c>>>1^0xEDB88320:c>>>1;T[i]=c>>>0}}c=-1;for(j=0;j<a.length;j++)c=T[(c^a[j])&255]^c>>>8;return~c>>>0}
+function zip(fs){var out=[],cen=[],pos=0,n=new Date,t=n.getHours()<<11|n.getMinutes()<<5|n.getSeconds()>>1,d=n.getFullYear()-1980<<9|n.getMonth()+1<<5|n.getDate();
+fs.forEach(function(f){var nb=E(f[0]),dir=/\/$/.test(f[0]),h=new Uint8Array(46),v=new DataView(h.buffer),k=crc(f[1]);v.setUint32(0,0x02014B50,true);v.setUint16(4,0x31E,true);v.setUint16(6,10,true);
+v.setUint16(12,t,true);v.setUint16(14,d,true);v.setUint32(16,k,true);v.setUint32(20,f[1].length,true);v.setUint32(24,f[1].length,true);v.setUint16(28,nb.length,true);v.setUint32(38,dir?0x41ED0010:0x81A40000,true);v.setUint32(42,pos,true);
+var l=new Uint8Array(30);l.set([80,75,3,4]);l.set(h.subarray(6,32),4);cen.push(h,nb);out.push(l,nb,f[1]);pos+=30+nb.length+f[1].length});
+var cl=0;cen.forEach(function(x){cl+=x.length});var e=new Uint8Array(22),w=new DataView(e.buffer);w.setUint32(0,0x06054B50,true);w.setUint16(8,fs.length,true);w.setUint16(10,fs.length,true);w.setUint32(12,cl,true);w.setUint32(16,pos,true);
+return new Blob(out.concat(cen,[e]),{type:'application/zip'})}
+var PL='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>PFVideoComplementMetadataVersionKey</key>\n\t<string>1</string>\n</dict>\n</plist>\n';
+function mem(p,n){return new Uint8Array(lib.memory.buffer,p,n)}
+var making=0;
+function build(f,data,back){if(making)return back(0);making=1;function cb(z,n){making=0;back(z,n)}need(function(ok){if(!ok)return cb(0);var r=crypto.getRandomValues(new Uint32Array(4)),t=f.tail,n=t.fr.length;lib.id(r[0],r[1],r[2],r[3]);
+var good=1;frames(f,data,function(x,c,i){if(!i)lib.open(c.width,c.height,27);mem(lib.px(),c.width*c.height*4).set(x.getImageData(0,0,c.width,c.height).data);good&=lib.add()},function(ok){if(!ok||!good)return cb(0);
+var ms=n>1?(t.fr[0][2]-t.fr[n-1][2])/(n-1):66,m=lib.close(Math.max(10,Math.round(ms*.6)),n-1);if(!m)return cb(0);var mov=mem(lib.file(),m).slice(),jpg=new Uint8Array(data.slice(0,t.photo));
+mem(lib.file(),32768).set(jpg.subarray(0,32768));var at=lib.noteat(32768);if(!at)return cb(0);jpg.set(mem(lib.apple(),69),at);var b='IMG_'+(/(\d{4})\.\w+$/.exec(f.path)||[0,'0001'])[1],d=b+'.pvt/';
+cb(zip([[d,new Uint8Array(0)],[d+b+'.JPG',jpg],[d+b+'.MOV',mov],[d+'metadata.plist',E(PL)]]),b+'.pvt.zip')})})}
+function live(k){var f=L[k];$('lv').hidden=1;$('c').hidden=1;$('p').hidden=0;if(!f||f.filetype!=='picture')return;tail(f,function(t){if(cur===k&&t){$('lv').hidden=0;$('sv').hidden=0;$('dl').hidden=1;$('sv').disabled=$('pl').disabled=0;$('sv').textContent='制作 Live 图'}})}
+$('pl').onclick=function(){var k=cur,f=L[k];$('pl').disabled=$('sv').disabled=1;$('h').textContent='正在读取…';whole(f,function(b){if(cur!==k)return;$('pl').disabled=$('sv').disabled=0;$('h').textContent='';if(!b)return $('h').textContent='没有读完，请重试';
+var a=[],c=$('c');frames(f,b,function(x,s){var q=document.createElement('canvas');q.width=s.width;q.height=s.height;q.getContext('2d').drawImage(s,0,0);a.push(q)},function(){if(cur!==k||!a.length)return;c.width=a[0].width;c.height=a[0].height;c.hidden=0;$('p').hidden=1;var i=0,w=c.getContext('2d');
+(function step(){if(cur!==k)return;if(i===a.length){c.hidden=1;$('p').hidden=0;return}w.drawImage(a[i],0,0);var g=i?f.tail.fr[i-1][2]-f.tail.fr[i][2]:60;i++;setTimeout(step,Math.min(200,Math.max(20,g)))})()})})};
+$('sv').onclick=function(){var k=cur,f=L[k];$('sv').disabled=$('pl').disabled=1;$('sv').textContent='制作中…';$('h').textContent='正在从相机读取，要几秒钟';whole(f,function(b){if(cur!==k)return;$('pl').disabled=0;if(!b){$('sv').disabled=0;$('sv').textContent='重试';$('h').textContent='没有读完，请重试';return}
+$('h').textContent='正在合成 Live 图…';build(f,b,function(z,n){if(cur!==k)return;$('sv').disabled=0;$('sv').textContent='制作 Live 图';if(!z){$('h').textContent='合成失败，请重试';return}
+var a=$('dl');if(a.href)URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(z);a.download=n;a.hidden=0;$('sv').hidden=1;$('h').textContent='做好了，点“下载 Live 图”'})})};
+$('dl').onclick=function(){$('h').textContent='在“文件”里点开压缩包，再点开里面的文件，点最上面的文件名，选“存储到‘照片’”'};
+function start(){gen++;L=[];Q=[];end=loading=0;day='';$('l').innerHTML='';$('m').textContent='正在读取照片…';
+json({command:'GetCameraStatus'},function(j){if(j&&j.data&&j.data.batteryLevel)$('st').textContent='相机电量 '+j.data.batteryLevel+'%'});load()}
+$('re').onclick=start;start();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+Film looks "Portra 400", "UltraMax 400" and "Gold 200" for the YI M1
+(files portra400.json, ultramax400.json, gold200.json, and the numbers made from them in src/module/look_data.h and in a module file M1PLUS.BIN)
+
+    Derived from spektrafilm by Andrea Volpato
+    https://github.com/andreavolpato/spektrafilm
+    Licensed CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+    Modified by the maker of the YI M1 film look file.
+
+What was used
+    The film profiles of spektrafilm: kodak_portra_400, kodak_ultramax_400, kodak_gold_200, the paper profile kodak_portra_endura (profile version 0.3.2),
+    the neutral print filters, and the table that turns a colour into a spectrum.
+    Copyright (c) 2026 Andrea Volpato. The full text of the licence with the author's own words is in SPEKTRAFILM_LICENSE.txt (unchanged copy).
+
+What was changed
+    See CHANGELOG.txt. In short: the profiles went through an own small program (film -> print on Portra Endura -> sRGB, colour only), contrast, colour strength,
+    warmth, black level and some hues were set by hand for each film, and the result was fitted to the colour blocks of the YI M1
+    (24 hues, one luma curve, one chroma matrix, one gamma table). The looks are therefore not what spektrafilm itself would show.
+
+Compared with, not used in the looks
+    gr3-film-mods by idontknownihil: his fits of the same films for a Ricoh camera hold colours that the original spektrafilm program computed;
+    they served as a test of the own program. No number of his fits is contained in the files above.
+
+When these files are passed on
+    Keep this file, CHANGELOG.txt and SPEKTRAFILM_LICENSE.txt with them. The licence stays CC BY-SA 4.0, also for changed versions.
+
+Kodak, Portra, UltraMax, Gold and Endura are trademarks of their owners. The names only say which film a look was modelled on. Neither the owners
+of the trademarks nor Andrea Volpato have anything to do with these files or have approved them.

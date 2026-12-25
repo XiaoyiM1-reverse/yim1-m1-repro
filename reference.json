@@ -1,0 +1,40 @@
+{
+ "font": "7e9bdf90bb5d3fe1b5975fc8ae31944b8fa674122261f92c28d4ec0b9c482fa1",
+ "files": {
+  "build/1_text_test/firmware.bin": {
+   "sha256": "0107d3d6defc4a6ea4f02ecba613452a49c122887e3b10e728a28f7fe4ea7dff",
+   "size": 11704832,
+   "records": {
+    "MAIN": "c57a83a6f99896b514d0dde8d4a8d3d037cff71c4470511a7295a0b23a13c950",
+    "ND1": "8c7a385469ab10cbb07fa5898e8680e4c7192f5449b6802df5ef2dcd9e2a2ed3",
+    "IPL": "3513946d8068f6a03706bc5ec142fe45122773b2163ef688806afa7e03012dc4",
+    "PTBL": "ce36f28794bfb9e9de99e3aecf717ca8c2badf07f1206d9a9da282f7de0cb20a"
+   }
+  },
+  "build/2_film/firmware.bin": {
+   "sha256": "22b43c67ba0d1701a49911b402a413d8d29e0328f29562276a18e1e044b8d769",
+   "size": 11704832,
+   "records": {
+    "MAIN": "69e89f2fed2adb7a12736a885d14d351922816c6535f4c6c2c48784947a34716",
+    "ND1": "141cb5d0ed90a7be7b5e5defb0d619f95e494b728a77bfae1e890062b6765f8f",
+    "IPL": "3513946d8068f6a03706bc5ec142fe45122773b2163ef688806afa7e03012dc4",
+    "PTBL": "ce36f28794bfb9e9de99e3aecf717ca8c2badf07f1206d9a9da282f7de0cb20a"
+   }
+  },
+  "work/reference/3_live/firmware.bin": {
+   "sha256": "780f6726495f85a6c8859f34acd1ae9b7ef82b488146b3de9efd26bd9c2a60f4",
+   "size": 11704832,
+   "records": {
+    "MAIN": "72a1d12b7fde3efb1c1bb82bf28482a1606962ddb9483ab4a247869758eae95e",
+    "ND1": "6cb1af040d9e4da75f8920e936f635bb5b56fc34ee00c945aea77f5adab8ef56",
+    "IPL": "3513946d8068f6a03706bc5ec142fe45122773b2163ef688806afa7e03012dc4",
+    "PTBL": "ce36f28794bfb9e9de99e3aecf717ca8c2badf07f1206d9a9da282f7de0cb20a"
+   }
+  },
+  "build/4_module/M1PLUS.BIN": {
+   "sha256": "21c353f14a685d345ec8158cc43bc4f298ba043df8fc7354ad360e6f483feecf",
+   "size": 220180,
+   "without_letters": "4dd3a69b19ef663c3b3e40d1442001f39d6b8b7f39a78e5cad4bb3f05fda7bcd"
+  }
+ }
+}

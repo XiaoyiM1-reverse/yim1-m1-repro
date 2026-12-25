@@ -1,0 +1,628 @@
+{
+ "source": "portra400.cube",
+ "title": "Portra 400",
+ "record": "24 x (luma u8 /128, chroma u8 /128, hue s8 x 32/65536 turn), 17 x slope u8 /128, black = first point of the luma curve /4096",
+ "credit": "Derived from spektrafilm by Andrea Volpato. https://github.com/andreavolpato/spektrafilm. Licensed CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Modified for the YI M1 (own numpy version of the model, own settings per film; see CREDITS.txt and CHANGELOG.txt)",
+ "film_model": {
+  "film": "kodak_portra_400",
+  "paper": "kodak_portra_endura",
+  "exposure_stops": 1.0,
+  "colour_strength": 0.86,
+  "contrast": 0.88,
+  "black_8bit": 12.0,
+  "foot": [
+   60,
+   0.4
+  ],
+  "filters_cmy": [
+   0,
+   -0.1,
+   -0.6
+  ],
+  "by_hue": [
+   [
+    20,
+    1,
+    0,
+    1.0
+   ],
+   [
+    60,
+    1,
+    -1,
+    1.0
+   ],
+   [
+    92,
+    0.8,
+    0,
+    1.0
+   ],
+   [
+    125,
+    0.1,
+    0,
+    1.0
+   ],
+   [
+    190,
+    1,
+    0,
+    1.0
+   ],
+   [
+    260,
+    1,
+    0,
+    1.0
+   ],
+   [
+    300,
+    1,
+    0,
+    1.0
+   ]
+  ]
+ },
+ "B": {
+  "nodes": [
+   {
+    "node": 0,
+    "hue_deg": 11.0,
+    "hue_origin": 2000,
+    "luma": 122,
+    "chroma": 113,
+    "turn": -57,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.883,
+    "turn_deg": -10.0,
+    "registers": {
+     "luma": 488,
+     "chroma": 3616,
+     "hue": 176
+    }
+   },
+   {
+    "node": 1,
+    "hue_deg": 43.9,
+    "hue_origin": 7983,
+    "luma": 122,
+    "chroma": 96,
+    "turn": -53,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.75,
+    "turn_deg": -9.3,
+    "registers": {
+     "luma": 488,
+     "chroma": 3072,
+     "hue": 6287
+    }
+   },
+   {
+    "node": 2,
+    "hue_deg": 74.2,
+    "hue_origin": 13513,
+    "luma": 124,
+    "chroma": 81,
+    "turn": -10,
+    "luma_factor": 0.969,
+    "chroma_factor": 0.633,
+    "turn_deg": -1.8,
+    "registers": {
+     "luma": 496,
+     "chroma": 2592,
+     "hue": 13193
+    }
+   },
+   {
+    "node": 3,
+    "hue_deg": 108.1,
+    "hue_origin": 19673,
+    "luma": 124,
+    "chroma": 94,
+    "turn": 44,
+    "luma_factor": 0.969,
+    "chroma_factor": 0.734,
+    "turn_deg": 7.7,
+    "registers": {
+     "luma": 496,
+     "chroma": 3008,
+     "hue": 21081
+    }
+   },
+   {
+    "node": 4,
+    "hue_deg": 127.0,
+    "hue_origin": 23125,
+    "luma": 125,
+    "chroma": 120,
+    "turn": 12,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.938,
+    "turn_deg": 2.1,
+    "registers": {
+     "luma": 500,
+     "chroma": 3840,
+     "hue": 23509
+    }
+   },
+   {
+    "node": 5,
+    "hue_deg": 128.8,
+    "hue_origin": 23441,
+    "luma": 125,
+    "chroma": 121,
+    "turn": 10,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.945,
+    "turn_deg": 1.8,
+    "registers": {
+     "luma": 500,
+     "chroma": 3872,
+     "hue": 23761
+    }
+   },
+   {
+    "node": 6,
+    "hue_deg": 129.7,
+    "hue_origin": 23613,
+    "luma": 125,
+    "chroma": 121,
+    "turn": 9,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.945,
+    "turn_deg": 1.6,
+    "registers": {
+     "luma": 500,
+     "chroma": 3872,
+     "hue": 23901
+    }
+   },
+   {
+    "node": 7,
+    "hue_deg": 134.9,
+    "hue_origin": 24563,
+    "luma": 125,
+    "chroma": 121,
+    "turn": 4,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.945,
+    "turn_deg": 0.7,
+    "registers": {
+     "luma": 500,
+     "chroma": 3872,
+     "hue": 24691
+    }
+   },
+   {
+    "node": 8,
+    "hue_deg": 142.3,
+    "hue_origin": 25913,
+    "luma": 125,
+    "chroma": 121,
+    "turn": -6,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.945,
+    "turn_deg": -1.1,
+    "registers": {
+     "luma": 500,
+     "chroma": 3872,
+     "hue": 25721
+    }
+   },
+   {
+    "node": 9,
+    "hue_deg": 154.5,
+    "hue_origin": 28125,
+    "luma": 125,
+    "chroma": 111,
+    "turn": -25,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.867,
+    "turn_deg": -4.4,
+    "registers": {
+     "luma": 500,
+     "chroma": 3552,
+     "hue": 27325
+    }
+   },
+   {
+    "node": 10,
+    "hue_deg": 162.4,
+    "hue_origin": 29563,
+    "luma": 125,
+    "chroma": 104,
+    "turn": -27,
+    "luma_factor": 0.977,
+    "chroma_factor": 0.812,
+    "turn_deg": -4.7,
+    "registers": {
+     "luma": 500,
+     "chroma": 3328,
+     "hue": 28699
+    }
+   },
+   {
+    "node": 11,
+    "hue_deg": 180.9,
+    "hue_origin": 32925,
+    "luma": 128,
+    "chroma": 96,
+    "turn": 3,
+    "luma_factor": 1.0,
+    "chroma_factor": 0.75,
+    "turn_deg": 0.5,
+    "registers": {
+     "luma": 512,
+     "chroma": 3072,
+     "hue": 33021
+    }
+   },
+   {
+    "node": 12,
+    "hue_deg": 190.8,
+    "hue_origin": 34735,
+    "luma": 130,
+    "chroma": 88,
+    "turn": 5,
+    "luma_factor": 1.016,
+    "chroma_factor": 0.688,
+    "turn_deg": 0.9,
+    "registers": {
+     "luma": 520,
+     "chroma": 2816,
+     "hue": 34895
+    }
+   },
+   {
+    "node": 13,
+    "hue_deg": 226.5,
+    "hue_origin": 41233,
+    "luma": 132,
+    "chroma": 71,
+    "turn": -18,
+    "luma_factor": 1.031,
+    "chroma_factor": 0.555,
+    "turn_deg": -3.2,
+    "registers": {
+     "luma": 528,
+     "chroma": 2272,
+     "hue": 40657
+    }
+   },
+   {
+    "node": 14,
+    "hue_deg": 281.7,
+    "hue_origin": 51291,
+    "luma": 130,
+    "chroma": 84,
+    "turn": 44,
+    "luma_factor": 1.016,
+    "chroma_factor": 0.656,
+    "turn_deg": 7.7,
+    "registers": {
+     "luma": 520,
+     "chroma": 2688,
+     "hue": 52699
+    }
+   },
+   {
+    "node": 15,
+    "hue_deg": 306.6,
+    "hue_origin": 55819,
+    "luma": 122,
+    "chroma": 93,
+    "turn": 4,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.727,
+    "turn_deg": 0.7,
+    "registers": {
+     "luma": 488,
+     "chroma": 2976,
+     "hue": 55947
+    }
+   },
+   {
+    "node": 16,
+    "hue_deg": 316.2,
+    "hue_origin": 57555,
+    "luma": 121,
+    "chroma": 101,
+    "turn": -12,
+    "luma_factor": 0.945,
+    "chroma_factor": 0.789,
+    "turn_deg": -2.1,
+    "registers": {
+     "luma": 484,
+     "chroma": 3232,
+     "hue": 57171
+    }
+   },
+   {
+    "node": 17,
+    "hue_deg": 316.8,
+    "hue_origin": 57679,
+    "luma": 121,
+    "chroma": 101,
+    "turn": -13,
+    "luma_factor": 0.945,
+    "chroma_factor": 0.789,
+    "turn_deg": -2.3,
+    "registers": {
+     "luma": 484,
+     "chroma": 3232,
+     "hue": 57263
+    }
+   },
+   {
+    "node": 18,
+    "hue_deg": 328.2,
+    "hue_origin": 59749,
+    "luma": 121,
+    "chroma": 104,
+    "turn": -31,
+    "luma_factor": 0.945,
+    "chroma_factor": 0.812,
+    "turn_deg": -5.4,
+    "registers": {
+     "luma": 484,
+     "chroma": 3328,
+     "hue": 58757
+    }
+   },
+   {
+    "node": 19,
+    "hue_deg": 329.0,
+    "hue_origin": 59885,
+    "luma": 121,
+    "chroma": 105,
+    "turn": -32,
+    "luma_factor": 0.945,
+    "chroma_factor": 0.82,
+    "turn_deg": -5.6,
+    "registers": {
+     "luma": 484,
+     "chroma": 3360,
+     "hue": 58861
+    }
+   },
+   {
+    "node": 20,
+    "hue_deg": 331.6,
+    "hue_origin": 60365,
+    "luma": 121,
+    "chroma": 105,
+    "turn": -35,
+    "luma_factor": 0.945,
+    "chroma_factor": 0.82,
+    "turn_deg": -6.2,
+    "registers": {
+     "luma": 484,
+     "chroma": 3360,
+     "hue": 59245
+    }
+   },
+   {
+    "node": 21,
+    "hue_deg": 341.5,
+    "hue_origin": 62165,
+    "luma": 122,
+    "chroma": 110,
+    "turn": -46,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.859,
+    "turn_deg": -8.1,
+    "registers": {
+     "luma": 488,
+     "chroma": 3520,
+     "hue": 60693
+    }
+   },
+   {
+    "node": 22,
+    "hue_deg": 342.0,
+    "hue_origin": 62259,
+    "luma": 122,
+    "chroma": 110,
+    "turn": -46,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.859,
+    "turn_deg": -8.1,
+    "registers": {
+     "luma": 488,
+     "chroma": 3520,
+     "hue": 60787
+    }
+   },
+   {
+    "node": 23,
+    "hue_deg": 356.2,
+    "hue_origin": 64843,
+    "luma": 122,
+    "chroma": 117,
+    "turn": -58,
+    "luma_factor": 0.953,
+    "chroma_factor": 0.914,
+    "turn_deg": -10.2,
+    "registers": {
+     "luma": 488,
+     "chroma": 3744,
+     "hue": 62987
+    }
+   }
+  ],
+  "slopes": [
+   153,
+   159,
+   153,
+   136,
+   123,
+   118,
+   119,
+   120,
+   119,
+   116,
+   112,
+   109,
+   109,
+   111,
+   111,
+   108,
+   103
+  ],
+  "black": 193,
+  "curve_points": [
+   193,
+   505,
+   817,
+   1106,
+   1365,
+   1606,
+   1843,
+   2082,
+   2321,
+   2556,
+   2784,
+   3005,
+   3223,
+   3443,
+   3665,
+   3884,
+   4095
+  ],
+  "record_hex": "7a71c77a60cb7c51f67c5e2c7d780c7d790a7d79097d79047d79fa7d6fe77d68e58060038258058447ee82542c7a5d047965f47965f37968e17969e07969dd7a6ed27a6ed27a75c6999f99887b7677787774706d6d6f6f6c67",
+  "matrix_B_words": [
+   822,
+   -329,
+   9,
+   565,
+   -32,
+   -35,
+   622,
+   63,
+   -193
+  ],
+  "matrix_B_rows_rgb": [
+   [
+    822,
+    -329,
+    9
+   ],
+   [
+    -32,
+    565,
+    -35
+   ],
+   [
+    63,
+    -193,
+    622
+   ]
+  ],
+  "gamma_slopes": [
+   18,
+   66,
+   107,
+   125,
+   127,
+   125,
+   124,
+   126,
+   129,
+   132,
+   131,
+   130,
+   138,
+   155,
+   170,
+   171,
+   167
+  ],
+  "gamma_points_8190": [
+   0,
+   168,
+   514,
+   978,
+   1482,
+   1986,
+   2484,
+   2984,
+   3494,
+   4016,
+   4542,
+   5064,
+   5600,
+   6186,
+   6836,
+   7518,
+   8194
+  ],
+  "ciede2000_standard_mean_p95": {
+   "skin": [
+    2.25,
+    1.15,
+    1.82
+   ],
+   "pale": [
+    1.64,
+    0.85,
+    1.67
+   ],
+   "sky": [
+    3.6,
+    1.92,
+    2.97
+   ],
+   "leaf": [
+    6.52,
+    1.41,
+    2.79
+   ],
+   "red": [
+    6.21,
+    1.45,
+    3.06
+   ],
+   "warm": [
+    3.22,
+    1.65,
+    3.29
+   ],
+   "blue": [
+    4.4,
+    2.9,
+    5.36
+   ],
+   "other": [
+    4.86,
+    2.24,
+    4.05
+   ],
+   "dark": [
+    1.91,
+    0.65,
+    2.1
+   ],
+   "neon": [
+    8.28,
+    3.85,
+    9.65
+   ],
+   "bright": [
+    4.07,
+    2.2,
+    6.91
+   ],
+   "picture": [
+    2.23,
+    1.08,
+    2.36
+   ],
+   "grey": [
+    1.0,
+    0.2,
+    0.59
+   ]
+  }
+ }
+}

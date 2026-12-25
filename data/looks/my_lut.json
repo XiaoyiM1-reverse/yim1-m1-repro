@@ -1,0 +1,171 @@
+{
+ "title": "empty place for your own LUT: the numbers of the official mode Standard, so it changes nothing.  Replace this file by the output of tools/cube2look.py",
+ "record": "24 x (luma u8 /128, chroma u8 /128, hue s8 x 32/65536 turn), 17 x slope u8 /128",
+ "A": {
+  "nodes": [
+   {
+    "node": 0,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 1,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 2,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 3,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 4,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 5,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 6,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 7,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 8,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 9,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 10,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 11,
+    "luma": 128,
+    "chroma": 150,
+    "turn": 65
+   },
+   {
+    "node": 12,
+    "luma": 128,
+    "chroma": 150,
+    "turn": 65
+   },
+   {
+    "node": 13,
+    "luma": 128,
+    "chroma": 150,
+    "turn": 0
+   },
+   {
+    "node": 14,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 15,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 16,
+    "luma": 105,
+    "chroma": 175,
+    "turn": 0
+   },
+   {
+    "node": 17,
+    "luma": 105,
+    "chroma": 175,
+    "turn": 0
+   },
+   {
+    "node": 18,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 19,
+    "luma": 128,
+    "chroma": 128,
+    "turn": 0
+   },
+   {
+    "node": 20,
+    "luma": 115,
+    "chroma": 138,
+    "turn": 0
+   },
+   {
+    "node": 21,
+    "luma": 115,
+    "chroma": 138,
+    "turn": 0
+   },
+   {
+    "node": 22,
+    "luma": 115,
+    "chroma": 138,
+    "turn": 0
+   },
+   {
+    "node": 23,
+    "luma": 115,
+    "chroma": 138,
+    "turn": 0
+   }
+  ],
+  "slopes": [
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   127
+  ]
+ }
+}

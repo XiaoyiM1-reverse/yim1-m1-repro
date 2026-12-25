@@ -1,0 +1,29 @@
+# Environments & caches
+.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Large / proprietary / original dumps & firmware images
+work/
+official/
+private/
+build/
+listing/
+img/
+out/**/firmware.bin
+
+# Compiler intermediates & camera runtime logs
+*.o
+*.elf
+*.tmp
+*.LOG
+*.log
+M1RADIO.TXT
+M1ERROR.TXT
+M1GOOD.TXT
+M1SPEED.TXT
+
+# Keep built M1PLUS.BIN artifacts tracked
+!out/7_3.2+增强版/M1PLUS.BIN
+!out/6_互传版/M1PLUS.BIN

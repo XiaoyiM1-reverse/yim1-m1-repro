@@ -1,0 +1,609 @@
+﻿地址,名字,种类,含义,依据,出处
+00002C9C,dcache_clean,函数,把一段地址（首尾都包含）的数据缓存写回内存并作废；交给硬件读之前用,真机,data/names.txt; sim/simcore.py
+00002CE8,dcache_drop,函数,只作废一段地址的数据缓存，不写回；硬件写完内存、程序要读之前用,模拟,data/names.txt; sim/gui.py
+00002D40,icache_flush,函数,清空指令缓存；改了程序以后必须调用,真机,data/names.txt; notes/later_live_switch.md
+00002EAC,acre_tsk,函数,建立任务，参数是一个 7 个字的说明块，返回任务编号,真机,data/names.txt; notes/live_frames.md
+0000312C,sta_tsk,函数,"启动任务（编号, 启动参数）；任务必须是新建的或者已经结束的",真机,data/names.txt; notes/live_frames.md
+00003690,ref_tsk,函数,问一个任务的状态,代码,notes/live_frames.md; notes/pb_wait.md
+000041C8,tick,函数,每毫秒运行一次的时钟中断处理,代码,notes/pb_wait.md
+00004478,sys_alloc,函数,从内核的内存里拿一块,代码,notes/net_space.md
+00004514,sys_free,函数,还给内核的内存,代码,notes/net_space.md
+00005118,dis_dsp,函数,禁止任务切换,代码,data/names.txt; notes/later_live_sound.md
+0000515C,ena_dsp,函数,恢复任务切换,代码,data/names.txt; notes/later_live_sound.md
+000055A8,version_compare,函数,版本比较，永远回答 1，所以可以装“旧”版本,模拟,notes/boot_safety.md; notes/text_spec.md
+0000DBAC,first_task,函数,内核启动以后的第一个任务，后来就是主任务，它的循环在 262BC,代码,notes/boot_safety.md; notes/later_live_switch.md
+000100F0,picture_turn,函数,硬件旋转或镜像一张图,代码,notes/module_geometry.md
+000153DC,stream_task,函数,手机遥控时送取景画面的任务,模拟,notes/live_frames.md
+00016448,burst_v,改动点,模块：连拍快门声之前，先让出声音单元,模拟,src/module/entry.c
+0001644C,burst_sound_2,函数,播放连拍快门声的函数（第二条指令，我们从第一条接过来以后回到这里）,模拟,data/names.txt; tools/build_module.py
+000164C0,beep,函数,对焦声和快门声,代码,notes/later_live_sound.md
+0001AA70,file_exists,函数,"文件在不在（文件夹, 名字, 0, 0）",模拟,notes/net_space.md
+0001AC3C,file_close,函数,关闭文件（句柄）,模拟,data/names.txt; notes/net_space.md
+0001AC74,file_size,函数,文件的长度（句柄）,模拟,data/names.txt; notes/net_space.md
+0001ACAC,file_read,函数,"读文件（句柄, 目标, 字节数）：0 = 成功，句柄的第 3 个字是读到的字节数",模拟,data/names.txt; notes/net_space.md
+0001E6F0,anim_task,函数,小动画的任务,代码,notes/pb_layers.md; notes/pb_wait.md
+000203E4,startup_update,函数,开机时的第二条升级路：写保护的卡上的 \FIRMWARE\FIRMWARE.BIN,模拟,notes/boot_safety.md
+00020D30,net_active,函数,有没有网络连接（热点开着）,真机,data/names.txt; notes/live_frames.md
+00021618,ap_bring_up,函数,启动热点,代码,notes/net_wifi.md
+00024C54,http_send,函数,网页服务器：把准备好的一块内容发给手机,真机,data/names.txt; notes/net_http.md
+00024D08,send_file,函数,把文件发给手机,代码,notes/net_http.md
+00025268,gui_messages,函数,界面任务：收按键、触摸等消息，交给现在的页面,模拟,notes/net_wifi.md; notes/pb_touch.md
+000254E8,call_in_gui,函数,"让界面任务运行一个函数（函数, 数据, 长度）",代码,notes/pb_show.md; notes/pb_touch.md
+0002621C,main_loop,函数,主任务的主体：先做准备，然后在 262BC 到 26328 之间循环,代码,notes/boot_safety.md; notes/net_wifi.md
+000262BC,main_turn,函数,主任务循环的开头，在函数 2621C 的中间；取景时大约每 100 毫秒转一圈，模块从 262F8 进来,代码,sim/camera.py
+000262F8,tick_v,改动点,模块：在主任务的循环里，取景时大约每 100 毫秒来一次,模拟,src/module/entry.c
+00026A64,worker_task,函数,工作任务：文件、时钟、相机工作一件接一件做,模拟,notes/later_live_switch.md; notes/later_lut_load.md
+00026C8C,file_job,函数,"把一件工作交给后台工作任务：（函数, 数据, 长度），数据会先复制一份",真机,data/names.txt; notes/net_space.md
+00026CF0,job_and_wait,函数,把工作交给工作任务并等它做完,代码,notes/pb_list.md; notes/pb_show.md
+00028778,screen_entry,函数,屏幕任务的入口：运行页面的画图函数,模拟,listing/text.lst
+000288BC,screen_task,函数,屏幕任务里等画图请求的地方,模拟,notes/ui_photo.md
+000290D0,whole_file,函数,"写一整个文件（路径, 数据, 长度），文件夹没有时会建立；只能在工作任务里用",模拟,data/names.txt; notes/net_space.md
+0002EA7C,record_sum,函数,一条记录的校验和：全部字节相加,模拟,notes/boot_safety.md
+0002EB70,text_of,函数,文字编号变成文字,模拟,notes/later_lut_load.md; notes/nd1_format.md
+0002EB70,look_text_v,改动点,模块：自己的文字编号变成自己的文字,模拟,src/module/look.c
+0002EB74,text_2,函数,文字编号变成文字（第二条指令）,模拟,data/names.txt; tools/build_module.py
+0002F8A0,store_commit,函数,把改过的设置写进闪存；还有照片没存完时什么都不做,模拟,data/names.txt; notes/later_live_switch.md
+0002F910,settings_wipe,函数,清除全部设置,模拟,notes/later_live_switch.md; notes/later_looks.md
+0002FDD4,flash_dump,函数,把闪存内容写到卡上；要在特殊方式里按一串键才会运行,代码,notes/boot_safety.md; notes/nd1_format.md
+000333BC,file_folder,函数,写照片以前（参数 0）：找到要放的文件夹和里面最大的文件编号，必要时重新扫描卡,代码,data/names.txt; src/module/two.c
+000336FC,live_append,改动点,3.2-f2：HDR 的写入程序关闭文件时，先把 Live 短片接上去,模拟,src/f2/live.c
+000339CC,number_used,函数,照片写完以后：记下下一个文件编号和文件夹编号，设置区里也放一份,模拟,data/names.txt; src/module/two.c
+00033BA0,loop_next,函数,主任务的循环里 262F8 这一处调用的小检查（读 C14C76D7，和 0 比较）；模块的 tick_v 做完以后接着做它,代码,data/names.txt; src/module/entry.c
+00037788,finder_v,改动点,模块：改取景画面在屏幕上的位置和大小,模拟,src/module/pages.c
+00038050,plane0_flip,函数,显示硬件换成另一张画面,代码,notes/pb_layers.md
+00039284,wait_vsync_poll,函数,等显示硬件的同步信号，反复读寄存器,模拟,notes/pb_wait.md; notes/pb_layers.md
+00040A28,slot_now,函数,模式转盘现在的位置：0 自动，1 P，2 A，3 S，4 M，5 全景，6 场景，7 大师模板,模拟,data/names.txt; notes/module_roll.md
+00041464,converter,函数,设置值变成相机内部编号的换算（色彩模式 0..4 变成 00 18 27 01 26）,真机,data/names.txt; notes/ui_menu.md
+00041464,look_conv_v,改动点,模块：设置值变成内部编号，自己的色彩用 28h 到 2Fh,模拟,src/module/look.c
+00041468,converter_2,函数,同上，第二条指令,模拟,data/names.txt; notes/ui_menu.md
+00043710,settings_reset,函数,恢复默认设置的工作,模拟,notes/later_live_switch.md; notes/later_lut_load.md
+00043710,look_reset_v,改动点,模块：恢复默认设置时，自己的设置也恢复,模拟,src/module/look.c
+00043714,reset_2,函数,恢复默认设置的工作（第二条指令）,模拟,data/names.txt; tools/build_module.py
+00043C90,update_find,函数,找升级文件并检查,代码,notes/boot_safety.md; notes/ui_menu.md
+00044AD0,look_job_v,改动点,模块：保存设置的工作也认识自己的色彩,模拟,src/module/look.c
+000487AC,look_letter_v,改动点,模块：字库里没有的字用自己的点阵,模拟,src/module/look.c
+00048BA8,glyph,函数,从字库里取一个字的点阵,代码,notes/nd1_format.md; notes/ui_pages.md
+00051E28,plane_word,函数,画面层的内存地址除以 4（层号）,模拟,data/names.txt; notes/later_live_switch.md
+000524A4,colour_set,函数,"改调色板里一种颜色（层, 数值, 红, 绿, 蓝, 不透明度）",模拟,data/names.txt; notes/module_screens.md
+00052564,colour_load,函数,把改过的调色板送给显示硬件,模拟,data/names.txt; notes/module_screens.md
+0005270C,palette_load,函数,把两张颜色表装进调色板,模拟,notes/ui_pages.md; notes/module_screens.md
+00056984,osd_request,函数,"请屏幕任务画一次：{函数, 层, 标志}，会等它画完；只能在界面任务和主任务里用",模拟,data/names.txt; notes/ui_photo.md
+0005A484,screen_run,函数,屏幕任务处理一个画图请求：在 5A4B8 或 5A530 用 blx r4 运行画图函数，再把画好的层送上屏幕,模拟,notes/ui_pages.md; notes/ui_photo.md
+0005A4B8,filter_v,改动点,模块：每次画图请求都先经过我们，用来加画面或不让官方画,模拟,src/module/pages.c
+0005A530,filter_v,改动点,同上，请求里的第二个函数,模拟,src/module/pages.c
+0005C8A4,address_flip,函数,只换画面地址,模拟,notes/pb_layers.md
+0005D3B8,play_buffer,函数,回放用的第 n 块内存在哪里,代码,notes/pb_layers.md
+0007632C,show_pictures,函数,从内存里解码并显示几张小 JPEG，用在有样张的页面,模拟,data/names.txt; notes/later_looks.md
+00076410,count_job,函数,进入回放时数照片的工作；3.2-f2 改了里面的 7647C,模拟,notes/pb_list.md; notes/pb_wait.md
+0007647C,count_last,改动点,3.2-f2：进入回放时只重新数最后一个文件夹,模拟,tools/playfast.py
+000793B4,unused_loader,函数,官方没有用到的读取函数；3.2-f2 把“先显示小图”放在这里,模拟,notes/pb_show.md
+000793B4,small_first,改动点,3.2-f2：先找文件末尾的小图并显示它，占用一个官方没有用到的函数,模拟,tools/patch_small.py
+000796E0,show_loader,函数,读文件并解码,模拟,notes/pb_show.md; notes/pb_wait.md
+000796F4,small_view,改动点,3.2-f2：普通回放先显示小图,模拟,tools/patch_small.py
+00079764,show_job,函数,显示一张照片的工作,模拟,notes/pb_show.md; notes/pb_wait.md
+00079820,small_type2,改动点,3.2-f2：图片类型 2 按类型 0 处理,模拟,tools/patch_small.py
+0007A0D4,small_info,改动点,3.2-f2：信息画面先显示小图,模拟,tools/patch_small.py
+0007B2DC,zoom_start,函数,开始放大,代码,notes/pb_show.md; notes/pb_layers.md
+0007B88C,small_second,改动点,3.2-f2：另一处读取也先用小图,模拟,tools/patch_small.py
+0007D274,measured_s,函数,相机现在用的快门,代码,notes/ui_photo.md
+0007D2C8,measured_f,函数,相机现在用的光圈,代码,notes/ui_photo.md
+0007D2DC,measured_iso,函数,相机现在用的 ISO,模拟,notes/ui_photo.md
+0007D36C,light_meter,函数,M 档的测光表,模拟,notes/ui_photo.md
+0007D548,half_job_start,函数,半按快门的工作,模拟,notes/later_live_switch.md; notes/live_frames.md
+0007D564,live_half_v / half_v,改动点,半按快门的工作结束时。3.2-f2：打开 Live 录制、读模块。模块：换成自己的,真机（3.2-f2），模拟（模块）,src/f2/live.c; src/module/entry.c
+0007D650,shot_job,函数,拍一张的工作，里面在 7D668 调用 7F144,模拟,notes/live_capture.md; notes/live_frames.md
+0007D668,live_shot / shot_v,改动点,调用 7F144 拍照的地方。3.2-f2 和模块在拍照前后做自己的事,真机（3.2-f2），模拟（模块）,src/f2/live.c; src/module/entry.c
+0007E294,control_task,函数,拍摄控制任务,代码,notes/later_live_after.md; notes/live_capture.md
+0007EE8C,half_job,函数,半按快门要做的工作,代码,data/names.txt; notes/live_frames.md
+0007F144,photo_job,函数,拍一张照片的全部工作，最后一次曝光结束以后返回,真机,data/names.txt; notes/later_live_after.md
+000808CC,pictures_left,函数,按剩余空间算还能拍多少张,代码,data/names.txt; src/module/two.c
+00081F04,live_apply,函数,让取景重新读色彩等设置（参数 0）,模拟,data/names.txt; notes/later_lut_load.md
+00087AE0,movie_bitrate,函数,录像的码率（尺寸编号），单位应该是 kbit/s,推断,notes/net_ideas.md
+0008F9BC,work_area_1,改动点,3.2-f2：拍照工作区的末尾 1D54E400 → 1D203C00，让出 3.3 MB 给 Live 图片,真机,tools/build_f2.py
+000908C8,work_area_2,改动点,同上，另一处,真机,tools/build_f2.py
+000911E8,work_area_3,改动点,同上，HDR 用的上限（地址除以 4）,模拟,tools/build_f2.py
+00095654,live_append_2,改动点,3.2-f2：另一处关闭照片文件的地方，先接上 Live 短片,模拟,src/f2/live.c
+0009BA70,frame_size,函数,取景画面现在的宽和高,真机,data/names.txt; notes/live_frames.md
+0009D55C,work_area_4,改动点,同上，换模式时停在屏幕上的画面,模拟,tools/build_f2.py
+0009F3AC,work_area_5,改动点,同上，多重曝光以后的画面,模拟,tools/build_f2.py
+000A1ADC,panorama,函数,是不是全景模式,真机,data/names.txt; sim/modscr.py
+000A8D08,store_item,函数,"把一项设置放进闪存设置区的副本（1, 项目编号）",模拟,data/names.txt; notes/later_live_switch.md
+000AB2E8,timer_start_cam,函数,自拍：相机这一边的倒数，2 秒从 4 数起，10 秒从 20 数起,模拟,listing/text.lst
+000AB3A0,timer_tick_cam,函数,自拍：相机这一边每一拍做什么,代码,listing/text.lst
+000C078C,shot_tilt,函数,拍照时记下的相机方向，写进 EXIF,代码,data/names.txt; notes/later_date.md
+000C605C,forget_picture,函数,忘掉已经读进来的照片,模拟,notes/pb_show.md; notes/module_files.md
+000DCF3C,next_number,函数,下一个文件编号 = 最大编号 + 1,代码,notes/module_roll.md; notes/pb_list.md
+000E5140,suspend_or_off,函数,决定关机时睡眠还是断电,代码,notes/boot_safety.md; notes/ui_playback.md
+000ED57C,gesture,函数,分辨点击、双击、滑动,模拟,notes/pb_touch.md
+000ED8B0,touch_send,函数,把手势送给界面,模拟,notes/pb_touch.md
+000EDB8C,touch_task,函数,触摸任务，把手势变成消息,模拟,notes/pb_touch.md; notes/pb_wait.md
+000EE1D4,lapse_task,函数,延时摄影的任务,代码,notes/live_encode.md; notes/live_capture.md
+000F011C,open_listed,函数,打开列表里的一张照片,代码,notes/live_encode.md; notes/pb_card.md
+000F06D0,file_open,函数,"打开文件（句柄, 路径, 方式）：0 = 成功",模拟,data/names.txt; notes/net_space.md
+000F0724,file_write,函数,写已经打开的文件,代码,notes/live_encode.md; notes/live_frames.md
+000F07A0,file_create,函数,新建文件,代码,notes/live_encode.md; notes/live_frames.md
+000F1BA4,file_new,函数,给新照片取名并建立文件,模拟,data/names.txt; notes/module_files.md
+000F1EF8,close_photo,函数,写照片的任务关闭文件；3.2-f2 在这里把 Live 短片接到文件后面,真机,data/names.txt; notes/live_frames.md
+000F220C,folder_name_ok,函数,文件夹名字合不合规则：1–9 开头的三位数加五个字母、数字或下划线,模拟,notes/pb_list.md; notes/net_http.md
+000F2644,file_name_ok,函数,照片文件名合不合规则,代码,notes/pb_list.md
+000F28CC,card_look,函数,重新检查存储卡和剩余空间,代码,data/names.txt; notes/live_frames.md
+000F32E4,dcim_scan,函数,在 DCIM 里找照片文件夹,代码,notes/pb_list.md
+000F36A8,card_scan,函数,扫描整张卡，数照片（方式）,模拟,notes/pb_list.md; notes/net_http.md
+000F38F8,card_protected,函数,卡的状态，-2 = 写保护,代码,notes/boot_safety.md; notes/pb_list.md
+000F3A30,picture_write,函数,"写照片数据（地址, 长度）",代码,notes/live_frames.md; notes/module_files.md
+000F3AA0,file_part,函数,"写照片文件的一段（地址, 长度, 已经写的字节数）",模拟,data/names.txt; notes/module_files.md
+000F3DB0,free_kb,函数,卡上剩余空间：参数 1 = 单位 KB，0 = 单位字节,代码,data/names.txt; sim/live_emu.py
+000F3DCC,free_bytes,函数,卡上剩余空间，单位字节，最多报 FFFFFC00,真机,data/names.txt; notes/module_files.md
+000F479C,flash_store,函数,把设置区写进闪存,代码,notes/later_live_switch.md; notes/ui_settings.md
+000F5CA4,expose_task,函数,曝光任务，开始时记下拍照记录,模拟,notes/later_live_after.md; notes/later_live_sound.md
+000F6AA8,live_view_task,函数,取景任务,代码,notes/pb_wait.md
+000F6D2C,entry_of,函数,第几张照片对应列表里的哪一项,代码,notes/module_files.md; notes/pb_layers.md
+000F6DF0,select_entry,函数,把这一项当作当前照片,代码,notes/module_files.md; notes/pb_layers.md
+000F6EF8,preview_size,函数,文件末尾小图的宽和高（按长宽比）,代码,notes/module_geometry.md; notes/pb_show.md
+000F9BB8,jpeg_maker,函数,压一张照片的 JPEG，太大就降低质量再压,代码,notes/later_date.md; notes/module_files.md
+000F9C6C,half_main_v,改动点,模块：3:4 照片，主图的裁切,模拟,src/module/half.c
+000FABF4,hw_jpeg,函数,"用硬件把一张图压成 JPEG（来源, 目标, 宽, 高, 质量, 0, 上限）",真机,data/names.txt; notes/live_frames.md
+000FE834,live_show,函数,取景画面开始送到显示硬件,模拟,notes/later_live_after.md; notes/live_capture.md
+000FE904,lvback_v,改动点,模块：打开取景的函数快结束时，继续录 Live,模拟,src/module/entry.c
+000FE91C,live_hide,函数,取景画面停止送到显示硬件,模拟,notes/later_live_after.md
+000FFD34,playing,函数,有没有声音正在播放,代码,data/names.txt; notes/later_live_sound.md
+00109F50,clock_now,函数,读时钟芯片的日期和时间,模拟,data/names.txt; notes/module_roll.md
+0010A05C,power_cut,函数,给电源芯片发命令（命令）；0 = 真正断电,代码,notes/boot_safety.md; notes/later_live_after.md
+0010A304,power_off_last,函数,关机的最后一步，平常是睡眠，内存还通电,模拟,notes/boot_safety.md; notes/later_live_after.md
+0010A304,off_v,改动点,模块：关机的最后一步之前，先停下自己的硬件工作,模拟,src/module/entry.c
+0010A308,power_off_2,函数,关机的最后一步（第二条指令）,代码,data/names.txt; tools/build_module.py
+0010F0E4,date_fields,函数,把日期拆成年月日时分秒,模拟,data/names.txt; notes/later_date.md
+0010F264,descramble,函数,解开升级文件,模拟,notes/boot_safety.md
+0010F46C,main_write,函数,写主程序；第一块最后才写,模拟,notes/boot_safety.md
+0010F954,records_test,函数,检查全部记录的长度和校验和,模拟,notes/boot_safety.md
+0010FE64,updater,函数,升级程序本身,模拟,notes/boot_safety.md; notes/pb_layers.md
+0011011C,updater_check,函数,升级程序的检查（方式）,模拟,notes/boot_safety.md
+00116C0C,load_picture,函数,读当前照片并解码,模拟,notes/module_files.md
+0011BC98,bytes_wait,函数,"把一张照片各段的字节数加进“等着写进卡”的总数（各段的表, 要减掉的数）",代码,data/names.txt; notes/module_files.md
+0011BE48,enc_said,函数,编码任务在 121C08 调用的小函数，读一个状态字；模块的 sent_v 先做自己的事，再调用它,代码,data/names.txt; notes/module_files.md
+0011BF98,job_state,函数,"登记保存任务手上的工作（消息, 1 = 要做 / 0 = 做完了）",代码,data/names.txt; notes/module_files.md
+0011DA14,exposure_v,改动点,模块：冲洗任务领到一条拍照记录,模拟,src/module/entry.c
+0011DA18,record_2,函数,冲洗任务领一条拍照记录（第二条指令）,代码,data/names.txt; tools/build_module.py
+0011F5F0,stamp_shot_v,改动点,模块：曝光时记下要不要印日期、用哪个效果,模拟,src/module/stamp.c
+0011FDB0,review_show,函数,显示拍照后的预览,模拟,notes/module_screens.md; notes/later_date.md
+0011FEB0,review,改动点,模块：胶卷拍摄时不显示拍照后的预览,模拟,src/module/pages.c
+001209C8,half_dev_v,改动点,模块：3:4 照片，冲洗时的裁切,模拟,src/module/half.c
+00120D0C,develop_task,函数,冲洗任务：把传感器数据变成照片,代码,notes/later_live_after.md; notes/later_date.md
+00121388,photo_jpeg,函数,把一张照片的主图压成 JPEG,模拟,data/names.txt; notes/later_date.md
+00121930,encoder_task,函数,照片编码任务，模块在这里压印日期和效果,代码,notes/later_live_after.md; notes/module_files.md
+00121958,encoder_v,改动点,模块：编码任务等消息的地方,模拟,src/module/entry.c
+00121AD4,stamp_v,改动点,模块：压照片的 JPEG 之前，把日期和效果写进画面,模拟,src/module/stamp.c
+00121C08,sent_v,改动点,模块：照片交给保存任务以后，2 合 1 用,模拟,src/module/entry.c
+00121D34,save_task,函数,保存任务，把照片写进卡里,模拟,notes/later_live_after.md; notes/module_files.md
+00121D58,next_v,改动点,模块：保存任务等下一条消息的地方，2 合 1 用,模拟,src/module/entry.c
+00121EB4,live_append_v / closed_v,改动点,保存任务关闭照片文件的地方。3.2-f2：先接上 Live 短片。模块：换成自己的,真机（3.2-f2），模拟（模块）,src/f2/live.c; src/module/entry.c
+0012200C,photo_work_end,函数,等所有照片存完,代码,data/names.txt; notes/later_live_after.md
+00126880,update_mode,函数,检查电量（至少 50，或者接着外部电源），然后运行升级程序 10FE64,代码,notes/ui_menu.md
+00127DE0,draw_grid,函数,网格线,模拟,notes/ui_photo.md
+001282A0,draw_focus,函数,对焦方式,模拟,notes/ui_photo.md
+00128384,draw_wb,函数,白平衡,模拟,notes/ui_photo.md
+0012842C,draw_metering,函数,测光方式,模拟,notes/ui_photo.md
+001284B4,draw_format,函数,文件格式和照片尺寸,模拟,notes/ui_photo.md
+00128714,draw_battery,函数,电池,模拟,notes/ui_photo.md
+00128884,draw_bracket,函数,包围曝光、HDR、延时,模拟,notes/ui_photo.md
+00128B00,draw_drive,函数,单拍、连拍、自拍,模拟,notes/ui_photo.md
+00128C44,draw_iso,函数,ISO,模拟,notes/ui_photo.md
+00128D24,draw_flash,函数,闪光灯,模拟,notes/ui_photo.md
+00128D6C,focus_frames,函数,"画对焦框（样子, 记录, 是否擦掉）",模拟,notes/ui_photo.md
+00128DE0,draw_card,函数,存储卡符号,代码,notes/ui_photo.md; notes/ui_settings.md
+00128E5C,draw_left,函数,还能拍几张,模拟,notes/ui_photo.md
+0012919C,draw_wifi,函数,Wi-Fi 符号,模拟,notes/ui_photo.md; notes/later_looks.md
+00129268,draw_mode,函数,拍摄模式的字母,模拟,notes/ui_photo.md
+00129310,top_bar,函数,拍照页顶上的一排图标,模拟,data/names.txt; notes/later_live_switch.md
+001293A4,draw_quick,函数,快捷面板,模拟,notes/ui_photo.md; notes/ui_playback.md
+001294F0,is_auto,函数,这个值是不是相机自动决定（0 光圈、1 快门、2 补偿）,模拟,notes/ui_photo.md
+00129580,text_f,函数,生成光圈的文字，放在 C1424A2C,模拟,notes/ui_photo.md
+00129700,text_s,函数,生成快门的文字，放在 C142496C,模拟,notes/ui_photo.md
+00129880,text_ev,函数,生成曝光补偿的文字，放在 C14248AC,模拟,notes/ui_photo.md
+00129B54,draw_fsev,函数,左边一列：光圈、快门、曝光补偿,模拟,notes/ui_photo.md
+00129EE8,draw_focus_frame,函数,对焦框,模拟,notes/ui_photo.md
+0012A024,draw_histogram,函数,直方图,模拟,notes/ui_photo.md; notes/later_live_switch.md
+0012A324,bar_v,改动点,模块：拍照页整页画图时，加上 LIVE 等标记,模拟,src/module/label.c
+0012A3EC,photo_draw,函数,拍照页的整页画图,模拟,data/names.txt; notes/ui_photo.md
+0012C694,quick_open,函数,打开快捷面板,模拟,notes/ui_photo.md; notes/ui_settings.md
+0012C83C,quick_close,函数,关上快捷面板,模拟,notes/ui_photo.md; notes/ui_settings.md
+0012C8D8,mode_drawn,函数,转动模式转盘以后拍照页的整页重画,代码,data/names.txt; notes/ui_playback.md
+0012C9C4,bar_v,改动点,同上，另一处整页重画,模拟,src/module/label.c
+0012CC94,dial_item,函数,选择指令转盘调哪一项,模拟,notes/ui_photo.md
+0012D890,timer_step,函数,自拍倒数的一步：画数字、一秒以后再来,模拟,notes/ui_photo.md; notes/ui_playback.md
+0012DDB8,timer_prepare,函数,自拍：按设置定好倒数几秒，从 12D890 开始画,模拟,listing/text.lst
+0012E260,review_v,改动点,模块：拍完以后官方在这里读“预览几秒”，胶卷拍摄时回答 0,模拟,src/module/pages.c
+0012E4EC,full_press,函数,拍照页：全按以后做什么,模拟,notes/live_capture.md; notes/module_roll.md
+0012F728,shutter_key,函数,拍照页：半按和全按,模拟,notes/ui_photo.md
+0012F9FC,command_dial,函数,拍照页收到指令转盘,模拟,notes/ui_photo.md; notes/ui_settings.md
+00130684,photo_tap,函数,拍照页：手指点一下时做什么,模拟,data/names.txt; notes/later_live_switch.md
+00131CD8,photo_touch,函数,拍照页收到触摸,模拟,notes/ui_photo.md; notes/later_live_switch.md
+001320C0,tap_v,改动点,模块：拍照页点一下，先看是不是点在我们的标记上,模拟,src/module/label.c
+00132478,photo_timers,函数,拍照页自己的定时消息，自拍倒数也在这里,模拟,notes/ui_photo.md
+00132D9C,photo_msg,改动点,模块：拍照页的消息先给我们,模拟,src/module/pages.c
+00132DA0,photo_page_2,函数,拍照页收消息的函数（第二条指令）,模拟,data/names.txt; notes/module_roll.md
+0013D734,movie_page,函数,打开录像页（1 = 马上开始）,代码,notes/live_capture.md
+0013E3A8,movie_limit,函数,录像最长 1800 秒的限制就在这里,代码,notes/live_capture.md
+00149050,scroll_bar,函数,画滚动条,代码,notes/ui_pages.md
+0014930C,open_page,函数,"换页（C09BBF58, 页面编号）：0 = 成功",模拟,data/names.txt; notes/module_screens.md
+0014977C,page_return,函数,"回到某一页（C09BBF58, 页面编号）；没有可用的卡，或者那一页是 1D02、1D03 时，改成拍照页",模拟,notes/net_ui.md; notes/module_roll.md
+00149804,page_pop,函数,"取出上次记住的页面编号（C09BBF58, 放编号的变量）；换页要另外做",代码,notes/net_ui.md
+001499CC,message_dispatch,函数,把消息交给现在的页面,模拟,notes/module_screens.md; notes/net_ui.md
+00149C44,pages_build,函数,开机时把 54 个页面的构造函数都运行一遍,模拟,notes/module_screens.md; notes/net_ui.md
+00149CA8,page_push,函数,记住现在的页面，最多记 64 层；换页要另外做,模拟,notes/net_ui.md; notes/module_roll.md
+0014A958,tile_draw,函数,画菜单的一格,代码,notes/ui_pages.md
+0014AAA0,button_draw,函数,"画一个按钮（按钮对象, 是否按着）",模拟,data/names.txt; notes/ui_playback.md
+0014ABE0,button_make,函数,建立按钮对象,代码,notes/nd1_format.md; notes/ui_menu.md
+0014AEF0,question,函数,画一个有问题和两个按钮的对话框,模拟,notes/ui_playback.md
+0014B200,row_draw,函数,画列表的一行，高 96 线,代码,notes/ui_pages.md
+0014B340,list_draw,函数,画设置页的列表,代码,notes/ui_pages.md
+0014B4C0,draw_two,函数,请屏幕任务画图，可以给两个函数和两组层,模拟,notes/ui_photo.md; notes/live_capture.md
+0014B544,touch_forget,函数,清空触摸记录,模拟,data/names.txt; notes/pb_touch.md
+0014B5B4,touch_last,函数,取出触摸记录里的最后一条，记录少一条,模拟,notes/pb_touch.md
+0014C108,fill_rect,函数,"画实心长方形（层, x, y, 宽, 高, 颜色）",真机,data/names.txt; notes/module_screens.md
+0014C1C8,outline,函数,方框的边线,模拟,notes/ui_playback.md
+0014D438,round_box,函数,圆角方框,模拟,notes/ui_playback.md
+0014D68C,bitmap_draw,函数,"画一张官方小图（层, x, y, 宽, 高, 名字）",代码,notes/net_ui.md; notes/ui_pages.md
+0014D6D0,draw_text,函数,"画官方文字（层, x, 竖直中线, 不用, 高, 文字对象）",真机,data/names.txt; notes/net_ui.md
+0014D71C,text_width,函数,"官方文字的宽度（文字编号, 字体样式）",真机,data/names.txt; notes/nd1_format.md
+0014D730,plane_fill,函数,"整层涂一种颜色（层, 颜色）",模拟,data/names.txt; notes/ui_photo.md
+0014D830,bitmap_size,函数,官方小图的宽和高,代码,notes/net_ui.md
+0014D888,osd_begin,函数,开始画图：之后才能直接写画面层的内存,模拟,data/names.txt; notes/later_live_switch.md
+0014D89C,osd_end,函数,画图结束,模拟,data/names.txt; notes/later_live_switch.md
+0014D8A8,ascii_width,函数,英文和数字文字的宽度,模拟,data/names.txt; notes/net_ui.md
+0014D90C,draw_ascii,函数,"画英文和数字（层, 文字对象, 0）",真机,data/names.txt; notes/later_live_switch.md
+0014DEFC,own_timer,函数,"过若干毫秒给界面送一条消息（消息编号, 毫秒, 数据, 长度）；自拍倒数用 62h",模拟,notes/live_capture.md; notes/net_ui.md
+0014E3BC,message_in,函数,官方消息的总入口,模拟,notes/net_http.md; notes/net_wifi.md
+0014E780,card_state,函数,存储卡的状态：1 = 可以用,真机,data/names.txt; notes/net_wifi.md
+0014EA88,gui_store,函数,"保存界面自己的一项小数据（项目, 长度, 地址）；项目 8 = 网格，5 = 热点密码",代码,notes/ui_settings.md
+0014EBB4,gui_sound,函数,播放按键声等界面声音,代码,notes/later_live_sound.md
+0014EBFC,forbidden,函数,现在能不能开热点，0 = 可以,模拟,data/names.txt; notes/net_wifi.md
+0014EE30,update_model,函数,比较升级文件里的型号,代码,notes/text_spec.md; notes/ui_menu.md
+0014F404,url_decode,函数,把网址里的 %XX 变回字符,模拟,notes/net_http.md
+0014F488,web_request,函数,界面收到网页请求（消息 1000F2）,真机,notes/net_http.md
+0014F5B0,http_v / web_v,改动点,手机网页的请求先交给我们，不认识的再交给官方,真机（3.2-f2），模拟（模块）,src/f2/net.c; src/module/entry.c; src/module/serve.c
+0014F5B4,http_official,函数,网页服务器分发请求的函数，我们的网页处理完以后回到这里,真机,data/names.txt; notes/net_http.md
+001510B0,web_json,函数,回答一段 JSON,代码,notes/net_http.md
+00151968,update_by_phone,函数,手机 App 发起的升级,代码,notes/boot_safety.md
+00156754,web_dispatch,函数,按命令名字分发，一共 45 个命令,代码,sim/httpemu.py
+00156DF8,get_prop_slot,函数,"读某个转盘位置的设置（编号, 位置）",代码,notes/ui_settings.md
+0015728C,get_prop,函数,读一项设置（设置编号），返回它的值,模拟,data/names.txt; notes/ui_settings.md
+001597EC,allowed_now,函数,这个值现在能不能选；-1 = 随便哪个值,模拟,notes/ui_settings.md; notes/ui_settings_table.md
+00159950,allowed_in_mode,函数,这个值在现在的模式里能不能用,模拟,notes/ui_menu.md; notes/ui_settings.md
+00159BEC,set_prop_slots,函数,"一次改几个转盘位置的设置（编号, 位置的组合, 值）",代码,notes/ui_settings.md; notes/later_live_switch.md
+0015A7E0,set_prop,函数,只改设置在界面这边的副本，不通知相机,模拟,data/names.txt; notes/ui_menu.md
+0015A80C,look_set_v,改动点,模块：改色彩模式时记下是官方的还是自己的,模拟,src/module/look.c
+0015C5BC,prop_dispatch,函数,把设置和相机里现在用的比较，不同的交给工作任务处理,模拟,data/names.txt; notes/ui_settings.md
+0015CA80,apply_prop,函数,只让一项设置生效并保存,模拟,data/names.txt; notes/ui_settings.md
+0015D7E4,prop_depend,函数,一项设置改变以后，一起改变别的设置,代码,notes/colour_topdown.md; notes/later_live_switch.md
+0015DB34,prop_apply,函数,"改一项设置，生效并保存（设置编号, 值）；官方菜单都用它",模拟,data/names.txt; notes/ui_settings.md
+0015DBF0,mode_change,函数,转动模式转盘以后换模式（位置）,模拟,notes/pb_wait.md; notes/ui_settings.md
+0015DD60,prop_live,函数,"改设置并马上用在取景上（编号, 值）",代码,notes/ui_settings.md; notes/ui_settings_table.md
+0015DDD0,mode_lock,函数,禁止或允许换模式,代码,notes/ui_settings.md
+0015E91C,focus_point,函数,"设对焦点（1, x, y）",模拟,notes/ui_photo.md; notes/ui_settings.md
+0015EAB8,focus_start,函数,"开始对焦（方式, x, y）",模拟,notes/ui_photo.md; notes/ui_settings.md
+0015EB0C,focus_stop,函数,停止对焦,模拟,notes/ui_photo.md
+0015EC04,take_photo,函数,界面请求拍一张,模拟,notes/live_capture.md; notes/ui_photo.md
+0015ECAC,movie_start,函数,开始录像,代码,notes/live_capture.md; notes/live_encode.md
+0015ED44,movie_stop,函数,停止录像,代码,notes/live_capture.md; notes/live_encode.md
+0015ED80,live_start,函数,请求打开取景,模拟,notes/live_capture.md
+0015EDE8,live_stop,函数,请求停止取景,模拟,notes/live_capture.md; notes/pb_list.md
+0015F154,picture_count,函数,一共有几张,模拟,notes/pb_list.md; notes/ui_playback.md
+0015F174,picture_type,函数,第几张是什么类型；会打开文件读文件头,模拟,notes/ui_playback.md; notes/pb_list.md
+0015F710,picture_fnumber,函数,光圈值 × 10,代码,notes/ui_playback.md
+0015F738,picture_shutter,函数,快门时间,代码,notes/ui_playback.md
+0015F838,picture_ev,函数,曝光补偿 × 10,代码,notes/ui_playback.md
+0015F850,picture_iso,函数,ISO,代码,notes/ui_playback.md
+0015F878,picture_focal,函数,焦距 × 10,代码,notes/ui_playback.md
+0015F920,picture_pixels,函数,像素尺寸,代码,notes/ui_playback.md
+0015FB34,picture_bytes,函数,文件大小,代码,notes/ui_playback.md
+0015FB60,picture_name,函数,文件名；编号 -1 = 正在显示的一张,代码,notes/ui_playback.md
+0015FBA8,picture_date,函数,拍摄日期,代码,notes/ui_playback.md
+0015FDC0,look_thumbs_v,改动点,模块：色彩页显示六张样张,模拟,src/module/look.c
+0015FDC4,thumbs_2,函数,菜单页上的一格一格的样张（第二条指令）,模拟,data/names.txt; tests/t_safe.py
+00163620,ap_names,函数,生成热点的名字（YI_M1_ 加网卡地址的后三个字节），再读出密码,代码,data/names.txt; notes/net_wifi.md
+00163858,ap_start,函数,打开热点（类型 0）,真机,data/names.txt; notes/net_ui.md
+001639EC,ap_stop,函数,关热点,模拟,notes/net_wifi.md; notes/net_ui.md
+00163A44,ap_name,函数,读热点名字,代码,notes/net_wifi.md
+00163A4C,ap_password,函数,读热点密码,代码,notes/net_wifi.md
+00163A54,ap_state,函数,热点状态：0 关，1 开着，2 手机已经连上,真机,data/names.txt; notes/net_wifi.md
+00169218,page_body,函数,色彩页：画标题和文字的部分,代码,data/names.txt; notes/nd1_format.md
+00169290,portrait_text,改动点,3.2-f1：色彩页“人像”按钮的文字编号 63h → 85h，因为 63h 场景页也在用,真机,tools/build_film.py
+0016936C,look_page_v,改动点,模块：色彩页建立时加第六个按钮,模拟,src/module/look.c
+001693A0,look_value_v,改动点,模块：色彩页画图时，哪个按钮是选中的,模拟,src/module/look.c
+001693E0,look_last_v,改动点,模块：画完最后一个官方按钮以后画我们的,模拟,src/module/look.c
+00169410,look_value_v,改动点,同上，重画时,模拟,src/module/look.c
+0016944C,look_last_v,改动点,同上，重画时,模拟,src/module/look.c
+0016946C,look_value_v,改动点,同上，触摸时,模拟,src/module/look.c
+001694C4,look_new_v,改动点,模块：按下的是我们的按钮时，给出它的对象,模拟,src/module/look.c
+001694EC,click_index,函数,色彩页：手指点在第几个按钮上,代码,data/names.txt; notes/ui_menu.md
+0016959C,tap_apply,函数,色彩页：把点中的按钮变成设置,代码,data/names.txt; notes/ui_menu.md
+00169728,look_tap_v,改动点,模块：按钮号变成设置,模拟,src/module/look.c
+00169770,look_count_v,改动点,模块：逐个检查按钮的循环，多数一个,模拟,src/module/look.c
+001697C8,look_press_v,改动点,模块：按钮对象变成按钮号,模拟,src/module/look.c
+0017C358,tap_v,改动点,3.2-f2：连接设置页上手指抬起时，多一个打开热点的按钮,真机,src/f2/net.c
+0017C6C8,wifi_sign,改动点,3.2-f2：连接设置页不画二维码，画 Wi-Fi 符号,真机,tools/build_f2.py
+0017DE20,play_redraw,函数,重新画回放页,代码,notes/pb_show.md; notes/pb_layers.md
+0017FC58,info_draw,函数,画照片信息,模拟,notes/ui_playback.md
+0017FEA8,show_previous,函数,显示上一张,代码,notes/pb_wait.md; notes/pb_touch.md
+0017FFE4,show_next,函数,显示下一张,代码,notes/pb_wait.md; notes/pb_touch.md
+00185880,wifi_state_text,函数,连接页：写出热点状态的那行文字,真机,data/names.txt; notes/net_ui.md
+00185E74,page_v,改动点,3.2-f2：连接页写完最后一行文字以后，加上二维码和网址,真机,src/f2/net.c
+0018624C,photos_state,改动点,3.2-f2：重画热点状态那行文字时用我们的,真机,src/f2/net.c
+001862D4,connect_page,函数,打开连接页,模拟,notes/net_ui.md; notes/net_wifi.md
+0018DB8C,memcpy,函数,"复制内存（目标, 来源, 字节数）",模拟,data/names.txt; tools/isp_probe.py
+0018E740,switch8,函数,"在排好序的字节表里找一个值，返回要跳过去的距离（表, 个数, 值）；官方的 switch 用它",模拟,data/names.txt; tools/armemu.py
+0018E790,div10,函数,无符号数除以 10（处理器没有除法指令）,模拟,tools/armemu.py
+0018E7A4,mod10,函数,无符号数除以 10 的余数,模拟,tools/armemu.py
+0019010C,strlen,函数,字符串长度,代码,notes/net_http.md
+00190160,strcpy,函数,复制字符串,代码,notes/net_wifi.md
+00190B78,sprintf,函数,按格式生成文字；屏幕上的数字都从这里来,代码,listing/text.lst
+00191BF0,now_ms,函数,开机以来的毫秒数,真机,data/names.txt; notes/pb_touch.md
+00192D24,size_pixels,函数,照片尺寸设置对应的宽和高,代码,notes/module_geometry.md
+001957EC,set_flg,函数,"事件标志：置位（编号, 位）",代码,notes/pb_card.md; notes/pb_show.md
+00195908,clr_flg,函数,"事件标志：清除，只留下参数里为 1 的位（编号, 留下的位）",代码,notes/pb_card.md; notes/pb_show.md
+001959B4,wai_flg,函数,"等待事件标志（编号, 位, 方式, 放结果的变量, 最长等待）",代码,notes/pb_card.md; notes/pb_show.md
+001960C8,snd_mbf,函数,"往消息缓冲区里放一条消息（编号, 数据, 长度, 最长等待）",代码,notes/pb_show.md
+001962CC,rcv_mbf,函数,"从消息缓冲区里拿一条消息（编号, 缓冲, 最长等待）",代码,notes/pb_show.md
+001967EC,dly_tsk,函数,当前任务等待若干毫秒,真机,data/names.txt; notes/pb_card.md
+001969D0,acre_cyc,函数,建立周期处理程序,代码,notes/pb_wait.md
+00196E78,acre_alm,函数,建立闹钟：过一段时间运行一次函数,代码,notes/pb_wait.md
+0019701C,sta_alm,函数,"开始闹钟（编号, 毫秒）",代码,notes/pb_wait.md
+00197480,rsm_tsk,函数,让被挂起的任务继续；不能用来启动任务,模拟,notes/live_frames.md; notes/pb_wait.md
+001985A8,get_block,函数,"从内存块池拿一块（池, 放地址的变量, 最长等待）",代码,data/names.txt; notes/module_files.md
+0019873C,free_block,函数,把内存块还给池,代码,data/names.txt; tools/build_module.py
+00198D44,sem_give,函数,释放信号量,代码,data/names.txt; notes/net_space.md
+00198ECC,sem_take,函数,等待并占用信号量,代码,data/names.txt; notes/net_space.md
+00199874,snd_msg,函数,"往邮箱里放一条消息（邮箱, 消息）",模拟,data/names.txt; notes/later_date.md
+001999A4,rcv_msg,函数,"从邮箱里拿一条消息（邮箱, 放地址的变量, 最长等待）",模拟,data/names.txt; notes/later_date.md
+00211D94,fill_2d,函数,硬件填充一块内存,代码,notes/module_files.md; notes/module_filters.md
+00215EF0,picture_packet,函数,显示硬件的一包画面数据，滤镜和 3:4 从这里改取景画面,模拟,data/names.txt; notes/module_screens.md
+00247950,irq_on,函数,打开第 n 号中断,代码,notes/later_live_sound.md
+00268360,register_dump,函数,官方自己的寄存器打印程序；寄存器名字从这里来,代码,notes/isp_bottomup.md
+002832E4,jpeg_size,函数,从内存里一张 JPEG 的文件头读出高和宽；不是 JPEG 时返回 FFFFFFFF,代码,data/names.txt; notes/module_files.md
+002ADBD8,colour_boot,函数,每次开机都会运行的一段；不要改它,代码,notes/boot_safety.md; notes/colour_topdown.md
+002C94D0,main_jpeg,函数,压照片主图的函数，返回以后主图就在内存里,代码,data/names.txt; notes/module_geometry.md
+002C9BD4,scaler,函数,硬件缩放一张图,模拟,data/names.txt; notes/module_geometry.md
+002D08AC,jpeg_request,函数,请求 JPEG 硬件做一件工作,代码,data/names.txt; notes/module_files.md
+002D170C,jpeg_decode,函数,"用硬件解一张 JPEG（来源, 目标, 宽, 高）",模拟,notes/pb_layers.md; notes/module_files.md
+002E2270,cur_frame,函数,最新一帧取景画面的地址（除以 4）,真机,data/names.txt; notes/live_frames.md
+002EF0D4,sound_path,函数,"选择声音走哪条路（路径, 开关, 方式）",代码,notes/later_live_sound.md
+00309E34,is_1_at_r4,函数,编译器的公用片段：读 [r4]，和 1 比较。拍照页在回放键和录像键以前用它看 C09B7EE4（拍照页准备好了没有），别的地方看别的变量,代码,notes/module_screens.md
+00313850,sectors_read,函数,读存储卡的扇区,代码,notes/pb_card.md
+003138A8,sectors_write,函数,写存储卡的扇区,代码,notes/pb_card.md
+003148D0,fat_open,函数,文件系统：打开,代码,notes/later_live_after.md; notes/live_encode.md
+00314FF4,fat_read,函数,文件系统：读,代码,notes/live_encode.md; notes/net_space.md
+0031535C,api_write,函数,"往打开的文件里写（句柄, 数据, 字节数, 结果）",真机,data/names.txt; notes/live_encode.md
+003155B8,file_seek,函数,移动文件里的读写位置,模拟,data/names.txt; notes/live_encode.md
+0032321C,touch_recognise,函数,分辨按下、移动、抬起,模拟,notes/pb_touch.md
+00323698,touch_driver,函数,触摸屏驱动的任务,代码,notes/pb_touch.md
+00323890,touch_isr,函数,触摸屏的中断处理,代码,notes/pb_touch.md
+0032A618,movie_recorder,函数,录像文件的写入,代码,notes/later_live_sound.md; notes/live_capture.md
+0034F8CC,wlan_load,函数,装入 Wi-Fi 芯片和第二个处理器的程序,代码,notes/net_wifi.md
+0034FAFC,wlan_task,函数,Wi-Fi 驱动的任务,代码,notes/net_wifi.md
+003505D8,web_task,函数,网页服务器的任务,代码,notes/net_wifi.md
+00370CF8,old_tap,函数,编译器的公用片段：r0 不是 1 时，让调用它的函数直接结束。3.2-f2 的 tap_v 换掉的那条指令原来调用它,代码,data/names.txt; notes/net_ui.md
+003CAF68,wb_shift,函数,白平衡偏移换算成系数,代码,notes/net_ideas.md
+003D7FA0,colour_setup,函数,按色彩模式、ISO 等写图像处理寄存器（0 取景、1 拍照、3 录像；参数块）,模拟,notes/colour_topdown.md; notes/isp_bottomup.md
+003D8A08,colour_context,函数,从总参数填好 3D7FA0 的参数块,模拟,notes/boot_safety.md; notes/colour_topdown.md
+003E5B6C,chroma_hook,函数,按色彩模式改亮度和色度对比,模拟,notes/colour_topdown.md; notes/boot_safety.md
+003E5B98,film_chroma,改动点,3.2-f1：色度对比总是用“标准”的,真机,tools/build_film.py
+003E5C18,matrix_hook,函数,按色彩模式改色度矩阵；3.2-f1 换掉了它,真机,notes/colour_topdown.md; notes/isp_bottomup.md
+003E5C18,film_grey / look_matrix_v,改动点,3.2-f1：黑白胶片的灰度混合（116 字节）。模块：再接一次，加上自己的色度矩阵,真机（3.2-f1），模拟（模块）,tools/film_code.py; src/module/look.c
+003E5C1C,matrix_2,函数,色度矩阵的钩子（第二条指令），模块处理完以后回到这里,模拟,data/names.txt; notes/colour_topdown.md
+003E5C8C,cknee_hook,函数,按色彩模式改色度系数；3.2-f1 换掉了它,真机,notes/colour_topdown.md; notes/isp_bottomup.md
+003E5C8C,film_cknee,改动点,3.2-f1：色度系数总是用“标准”的（40 字节）,真机,tools/film_code.py
+003E5F08,noise_hook,函数,空函数，本来可以打开随机噪声,代码,notes/net_ideas.md; notes/module_filters.md
+003E664C,film_hook,函数,按色彩模式给均衡器和亮度曲线；3.2-f1 换掉了它,真机,notes/colour_topdown.md; notes/isp_bottomup.md
+003E6664,film_code,改动点,3.2-f1：读胶片记录，写均衡器和亮度曲线（520 字节，含四条记录）,真机,tools/film_code.py
+003E6668,look_film_v,改动点,模块：均衡器和亮度曲线换成卡上的色彩,模拟,src/module/look.c
+003E6714,film_lookup,函数,3.2-f1 的胶片色彩：按编号查 89 字节记录的地方,真机,data/names.txt; tools/build_module.py
+003E68A4,film_end,函数,3.2-f1 的胶片色彩：查完以后回到官方程序的地方,真机,data/names.txt; notes/colour_topdown.md
+003E6D58,gamma_load,函数,把伽马表交给硬件；模块在 3E6D9C 换成自己的表,模拟,notes/isp_bottomup.md; notes/later_lut_fit.md
+003E6D9C,look_gamma_v,改动点,模块：伽马表换成自己的,模拟,src/module/look.c
+00400768,pcm_port,函数,录音接口的设定,代码,data/names.txt; notes/later_live_sound.md
+00400A74,pcm_clock,函数,音频时钟的设定,代码,data/names.txt; src/module/snd.c
+00400CE0,pcm_buffer,函数,告诉录音硬件用哪一块内存,代码,data/names.txt; notes/later_live_sound.md
+00400DCC,pcm_start,函数,录音硬件开始,代码,notes/later_live_sound.md
+00400FD8,pcm_stop,函数,录音硬件停止并关时钟,代码,notes/later_live_sound.md
+004015CC,wanted_v,改动点,模块：官方问“声音单元忙不忙”，我们先让出麦克风,模拟,src/module/entry.c
+004015D0,unit_busy_2,函数,声音单元忙不忙（第二条指令）,模拟,data/names.txt; notes/later_live_sound.md
+00401644,pcm_position,函数,录音硬件写到哪里了,模拟,notes/later_live_sound.md
+00407CE8,codec_rate,函数,音频的采样率,代码,notes/later_live_sound.md
+00407F58,codec_start,函数,打开音频芯片,代码,notes/later_live_sound.md
+00408838,codec_reg,函数,写音频芯片的一个寄存器,代码,data/names.txt; notes/later_live_sound.md
+0041DAAC,ceq_write,函数,写 24 个色相节点,代码,notes/isp_bottomup.md
+0041E6E8,curve_write,函数,写亮度曲线,代码,notes/isp_bottomup.md
+0041EF2C,ygamma_write,函数,写另一条亮度伽马，官方没有打开,代码,notes/isp_bottomup.md; notes/boot_safety.md
+00422C30,noise_write,函数,写随机噪声单元，官方没有打开,代码,notes/module_filters.md; notes/net_ideas.md
+004247F8,curve2_write,函数,写第二条曲线，官方没有打开,代码,notes/isp_bottomup.md
+0042EB90,dsp_load,函数,把第二个处理器的程序复制到 DFC90000,代码,notes/net_space.md; notes/net_wifi.md
+0052A59A,colour_codes,数据,色彩模式设置值 0..4 对应的内部编号,模拟,notes/colour_topdown.md; notes/isp_bottomup.md
+0052AF64,converter_table,数据,设置值变成内部编号的规则，71 条,代码,notes/colour_topdown.md; notes/later_date.md
+00534654,palette_low,数据,调色板第 0 到 13h 号颜色,代码,notes/ui_pages.md
+0054E234,palette_high,数据,调色板第 14h 到 FFh 号颜色,代码,notes/boot_safety.md; notes/nd1_format.md
+005DCEF0,picture_table,数据,官方小图的地址表，1186 个；名字“NNNN”= 序号 + 1,代码,notes/net_ui.md; notes/ui_pages.md
+00619D54,ev_table,数据,曝光补偿：转盘的顺序，31 个值,代码,notes/ui_photo.md; notes/ui_settings_table.md
+0061A374,shutter_table,数据,快门：转盘的顺序，57 个值,代码,notes/ui_photo.md; notes/ui_settings_table.md
+0061BB10,page_table,数据,页面表：64 个位置，官方用了 54 个,模拟,notes/ui_pages.md; notes/later_live_switch.md
+0061BBE8,page_table_own,改动点,模块：页面表的空位放自己的页面 4000,模拟,src/module/pages.c
+0061BBEC,page_table_own2,改动点,模块：页面表的空位放自己的页面 4001,模拟,src/module/pages.c
+0061C08E,row_colours,数据,设置列表一行的线条颜色：普通、选中、选中、不能用,代码,notes/ui_pages.md
+0061CE87,model_text,数据,升级时用来比较的型号文字；不要改,代码,notes/text_spec.md; notes/ui_menu.md
+006B86A8,web_commands,数据,网页接口的 45 个命令：名字和函数,代码,notes/net_http.md
+006B9264,sample_table,数据,设置页样张的表：16 组地址和长度,真机,notes/later_looks.md; notes/text_spec.md
+006B926C,sample_picture,改动点,3.2-f1：色彩页第四个按钮的样张换成另一张官方图片,真机,tools/build_film.py
+00834674,version_text,改动点,固件信息页显示的版本文字，修改版在这里写自己的名字,真机,tools/build_film.py
+008773F6,portrait_curve,数据,人像的亮度曲线,代码,notes/colour_topdown.md; notes/isp_bottomup.md
+0087747E,vivid_curve,数据,鲜艳的亮度曲线,代码,notes/colour_topdown.md; notes/isp_bottomup.md
+00877DC8,gamma_pointers,数据,两张伽马表的地址,模拟,notes/isp_bottomup.md
+0091B860,our_code,改动点,3.2-f2：我们自己的程序和网页放在这里（到 989280 为止）,真机,tools/build_f2.py
+0091B8C8,step,改动点,模块：换掉 3.2-f2 自己的录制函数（不是官方程序）,模拟,tools/build_module.py
+21A00000,sdhost,寄存器,存储卡控制器，和标准 SDHCI 的排列相同,代码,notes/pb_card.md
+30000800,clocks,寄存器,一组时钟开关,代码,notes/later_live_sound.md
+30000A30,sd_clock,寄存器,存储卡时钟的选择,代码,notes/pb_card.md
+30041000,fill_engine,寄存器,二维填充：把一块内存填成一种颜色,代码,notes/module_filters.md
+300C0108,h264_input,寄存器,H.264 编码器的输入画面地址,代码,notes/live_encode.md
+30100500,display_size,寄存器,显示的总行数和每行时钟数（各减 1）,代码,notes/pb_layers.md
+30110024,isp_enable,寄存器,图像处理各个单元的开关,代码,notes/isp_bottomup.md
+30115000,IGAMMA,寄存器,输入伽马，总是默认值,代码,notes/isp_bottomup.md
+30115100,RGBLMAT,寄存器,两个 3×3 颜色矩阵，512 = 1.0,真机,notes/isp_bottomup.md
+30115200,PSTIGAM,寄存器,矩阵后面的曲线，总是默认值,代码,notes/isp_bottomup.md
+30115A00,YCMAT,寄存器,RGB 变成亮度和色度的矩阵,模拟,notes/isp_bottomup.md
+30115B00,GAMMA_TABLE,寄存器,伽马表的端口，官方只写 0；表由 DMA 送进去,代码,notes/isp_bottomup.md
+30115E00,Y_GAMMA,寄存器,17 点亮度伽马，官方没有打开,代码,notes/isp_bottomup.md
+30116500,APSUP,寄存器,边缘和细节抑制,代码,notes/isp_bottomup.md
+30116700,CUVCONT,寄存器,色度对比,代码,notes/isp_bottomup.md
+30116800,CSUP,寄存器,色度抑制,代码,notes/isp_bottomup.md
+30116A00,CKNEE,寄存器,高饱和度时压低色度,代码,notes/isp_bottomup.md
+30117B00,C_SAT_C,寄存器,按亮度改色度的曲线，1024 = 1.0,代码,notes/isp_bottomup.md
+30118000,CONTRAST,寄存器,对比度,代码,notes/isp_bottomup.md
+30119100,ADD_RND,寄存器,随机噪声单元，官方没有打开,代码,notes/module_filters.md
+3011D000,CEQ,寄存器,均衡器：24 个色相节点的亮度系数、色度系数和色相转动,真机,notes/isp_bottomup.md
+3011D600,CEQ_YGAM,寄存器,17 点亮度曲线，3.2-f1 的胶片曲线写在这里,真机,notes/isp_bottomup.md
+3011D700,CEQ_CLIP,寄存器,颜色超出范围时的限制,代码,notes/isp_bottomup.md
+3011D800,curve2,寄存器,第二条 17 点曲线，官方没有打开,代码,notes/isp_bottomup.md
+301402C0,unpacker,寄存器,硬件解压单元，启动时把主程序解开,模拟,notes/boot_safety.md
+30150020,pcm_dma,寄存器,录音和放音的 DMA：+8 录音开关，+20 运行，+2C 开头，+30 末尾，+34 中断间隔,代码,notes/later_live_sound.md
+301500C4,pcm_position,寄存器,录音硬件写到哪里了,代码,notes/later_live_sound.md
+30151000,codec,寄存器,芯片里的音频编解码器，每个寄存器 4 字节,代码,notes/later_live_sound.md
+30190070,plane0_address,寄存器,取景或回放画面的地址（除以 4），四个寄存器写同一个值,代码,notes/pb_layers.md
+30190080,plane0_line,寄存器,画面一行的长度，单位 4 字节,代码,notes/pb_layers.md
+30190084,plane0_x,寄存器,从画面的第几个像素开始显示（乘 1024）,代码,notes/pb_layers.md
+301900A0,plane0_place,寄存器,画面在屏幕上的 x 和宽,代码,notes/pb_layers.md
+301900A4,plane0_place_y,寄存器,画面在屏幕上的 y 和高,代码,notes/pb_layers.md
+301900A8,plane0_scale,寄存器,放大倍数，10000400 = 1:1,代码,notes/pb_layers.md
+301900C0,layer_switch,寄存器,显示层的开关,代码,notes/pb_wait.md
+30192000,display_status,寄存器,第 28 位 = 显示同步信号,代码,notes/pb_wait.md
+301B0000,jpeg_unit,寄存器,JPEG 单元：+0 输出地址，+4 输入地址，+10 开始，+20 宽，+24 高,代码,notes/pb_show.md
+30200094,gamma_dma,寄存器,伽马表的地址，图像处理单元从这里自己去读,代码,notes/isp_bottomup.md
+30200100,scaler_start,寄存器,硬件缩放：第 0 位 = 开始；来源地址在 3026020C，目标在 30250234,模拟,notes/module_geometry.md
+30210000,shadow,寄存器,上面这些寄存器的副本：程序先写这里，再一起送进硬件；另一组在 +30000,代码,notes/isp_bottomup.md
+5DE4C400,language_block,数据,现在用的语言的字库和文字，从 ND1 装入,模拟,notes/nd1_format.md; notes/later_lut_load.md
+5DE4C833,language_name,数据,现在用的语言，ENG、CHS 这样的三个字母,模拟,notes/later_lut_load.md; notes/module_screens.md
+C09B7EE4,page_ready_word,数据,1 = 拍照页准备好了,模拟,notes/live_capture.md; notes/module_screens.md
+C09B7EE8,photo_not_asked,数据,0 = 已经请求拍照，还没结束,模拟,src/module/xh.h
+C09B7F0A,icon_plane,数据,拍照页图标在哪一层,模拟,src/module/label.c
+C09B8088,page_0000,页面,页面 0000：拍照页,模拟,notes/ui_pages.md
+C09B8520,dial_item_word,数据,指令转盘现在调什么：0 光圈，1 快门，2 曝光补偿，3 快捷面板,模拟,notes/ui_photo.md; notes/ui_settings.md
+C09B8558,page_2100,页面,页面 2100：全景,模拟,notes/ui_pages.md
+C09B89B4,page_0B00,页面,页面 0B00：主菜单，三屏图标,模拟,notes/ui_pages.md
+C09B8E2C,page_1500,页面,页面 1500：白平衡,模拟,notes/ui_pages.md
+C09B92DC,page_0C00,页面,页面 0C00：对焦方式,模拟,notes/ui_pages.md
+C09B9760,page_0F00,页面,页面 0F00：文件格式,模拟,notes/ui_pages.md
+C09B9BFC,page_1000,页面,页面 1000：单拍、连拍、自拍,模拟,notes/ui_pages.md
+C09BA080,page_2900,页面,页面 2900：网格,模拟,notes/ui_pages.md
+C09BA52C,page_2000,页面,页面 2000：录像页,模拟,notes/ui_pages.md
+C09BA9A4,page_1901,页面,页面 1901：删除全部照片,模拟,notes/ui_pages.md
+C09BADF4,page_1902,页面,页面 1902：格式化存储卡,模拟,notes/ui_pages.md
+C09BB254,page_1D02,页面,页面 1D02：存储卡的提示框,模拟,notes/ui_pages.md
+C09BB6AC,page_1D03,页面,页面 1D03：存储卡不能读的提示框,模拟,notes/ui_pages.md
+C09BBB00,page_2400,页面,页面 2400：开机画面,模拟,notes/ui_pages.md
+C09BBF58,page_context,数据,管理页面的数据；+184 = 现在的页面对象,模拟,notes/module_screens.md; notes/net_ui.md
+C09C3980,page_2E00,页面,页面 2E00：第一次使用的提示：左右滑动去哪里,模拟,notes/ui_pages.md
+C09C3EA0,page_3200,页面,页面 3200：第一次使用的提示：放大对焦的用法,模拟,notes/ui_pages.md
+C09C436C,page_2F00,页面,页面 2F00：第一次使用的提示：点一项，再用转盘调,模拟,notes/ui_pages.md
+C09C481C,page_3000,页面,页面 3000：第一次使用的提示：菜单里向上滑,模拟,notes/ui_pages.md
+C09C4D00,page_2300,页面,页面 2300：大师模板,模拟,notes/ui_pages.md
+C09C5160,page_0B01,页面,页面 0B01：录像菜单,模拟,notes/ui_pages.md
+C09C55E0,page_1A00,页面,页面 1A00：色彩模式,模拟,notes/ui_pages.md
+C09C55FC,sixth_button,改动点,模块：色彩页对象里第六个按钮的位置，填上我们的按钮对象,模拟,src/module/look.c
+C09C59EC,page_count,改动点,模块：色彩页的按钮数 5 → 6,模拟,src/module/look.c
+C09C5A34,page_0700,页面,页面 0700：ISO,模拟,notes/ui_pages.md
+C09C5ED4,page_0701,页面,页面 0701：ISO 自动的上限,模拟,notes/ui_pages.md
+C09C6344,page_1400,页面,页面 1400：拍照后预览的时间,模拟,notes/ui_pages.md
+C09C67E0,page_1700,页面,页面 1700：录像尺寸,模拟,notes/ui_pages.md
+C09C6C7C,page_3100,页面,页面 3100：录音,模拟,notes/ui_pages.md
+C09C712C,page_1B00,页面,页面 1B00：照片尺寸,模拟,notes/ui_pages.md
+C09C75E8,page_1C00,页面,页面 1C00：包围曝光,模拟,notes/ui_pages.md
+C09C7AA4,page_1800,页面,页面 1800：基本设置（拍照）,模拟,notes/ui_pages.md
+C09C7F4C,page_1803,页面,页面 1803：基本设置（录像）,模拟,notes/ui_pages.md
+C09C83F4,page_0D00,页面,页面 0D00：闪光灯,模拟,notes/ui_pages.md
+C09C8874,page_0E00,页面,页面 0E00：测光方式,模拟,notes/ui_pages.md
+C09C8CF4,page_1100,页面,页面 1100：延时摄影,模拟,notes/ui_pages.md
+C09C91CC,page_2B00,页面,页面 2B00：延时摄影：张数,模拟,notes/ui_pages.md
+C09C9658,page_2C00,页面,页面 2C00：延时摄影：间隔,模拟,notes/ui_pages.md
+C09C9AE4,page_2D00,页面,页面 2D00：延时摄影：等多久开始,模拟,notes/ui_pages.md
+C09C9F70,page_1200,页面,页面 1200：长宽比,模拟,notes/ui_pages.md
+C09CA3F0,page_1900,页面,页面 1900：存储卡,模拟,notes/ui_pages.md
+C09CA870,page_1F00,页面,页面 1F00：固件信息；按住 Q 再按回放键进入升级页,模拟,notes/ui_pages.md
+C09CACF0,page_0A01,页面,页面 0A01：回放录像,模拟,notes/ui_pages.md
+C09CB150,page_1802,页面,页面 1802：恢复默认设置,模拟,notes/ui_pages.md
+C09CB5AC,page_1801,页面,页面 1801：日期和时间,模拟,notes/ui_pages.md
+C09CBAC0,page_2200,页面,页面 2200：连接设置,模拟,notes/ui_pages.md
+C09CBF44,page_0800,页面,页面 0800：工厂测试页,模拟,notes/ui_pages.md
+C09CC394,page_0900,页面,页面 0900：空页面，换页中间用,模拟,notes/ui_pages.md
+C09CC7F0,page_0A00,页面,页面 0A00：回放,模拟,notes/ui_pages.md
+C09CCC58,page_1D00,页面,页面 1D00：连接手机，显示热点名字和密码,模拟,notes/ui_pages.md
+C09CD0B4,page_1D01,页面,页面 1D01：用手机升级固件,模拟,notes/ui_pages.md
+C09CD504,page_2500,页面,页面 2500：第一次开机：选语言,模拟,notes/ui_pages.md
+C09CD99C,page_2600,页面,页面 2600：第一次开机：日期和时间,模拟,notes/ui_pages.md
+C09CDE6C,page_2700,页面,页面 2700：第一次开机：手机 App 的二维码,模拟,notes/ui_pages.md
+C09CE2E4,page_1E00,页面,页面 1E00：场景,模拟,notes/ui_pages.md
+C09CE740,page_2800,页面,页面 2800：升级页,模拟,notes/ui_pages.md
+C09CEB94,page_2A00,页面,页面 2A00：第一次开机：日期和时间，另一个页面对象,模拟,notes/ui_pages.md
+C09D9A6C,jpeg_queue,数据,JPEG 硬件的工作排队的地方,代码,notes/later_date.md; notes/live_frames.md
+C09E4850,ycmat_still,数据,RGB 变成亮度和色度的矩阵,代码,notes/colour_topdown.md; notes/isp_bottomup.md
+C09E52A0,matrix_still,数据,拍照用的颜色矩阵；另一个在 C09E52B4,代码,notes/colour_topdown.md; notes/isp_bottomup.md
+C09E7BAC,ceq_still,数据,拍照用的 24 个色相节点,代码,notes/colour_topdown.md; notes/isp_bottomup.md
+C09EF75C,gamma_normal,数据,伽马表，2048 个 16 位数，0..8190,模拟,notes/isp_bottomup.md
+C09F075C,gamma_under,数据,曝光少一档时用的伽马表,代码,notes/isp_bottomup.md
+C140000C,loop_speed,数据,开机时测出的速度：16 × 每微秒的循环次数 + 15,代码,notes/module_filters.md
+C1401074,UICTX,数据,界面用的总变量区（作者叫它 UICTX）；很多相机状态按“这里 + 偏移”存放,模拟,data/names.txt; notes/colour_topdown.md
+C140108C,colour_number,数据,色彩模式的内部编号（00 标准、18 鲜艳、27 人像、01 黑白、26 高对比黑白）,模拟,notes/colour_topdown.md; notes/later_lut_load.md
+C14010C4,battery,数据,电量：100、80、65、50、25、0,模拟,notes/module_screens.md; notes/ui_photo.md
+C14010D0,card_ready,数据,存储卡：1 = 可以用,真机,notes/module_roll.md; notes/ui_photo.md
+C14010E4,card_free_kb,数据,存储卡剩余空间，单位 KB,代码,notes/live_frames.md
+C140111D,dial_code,数据,模式转盘的内部代码,代码,notes/ui_settings.md
+C1401123,movie_on,数据,正在录像,真机,notes/later_live_sound.md; notes/live_frames.md
+C140112D,scene_number,数据,场景的内部编号；31h = HDR,代码,notes/ui_settings_table.md; notes/module_geometry.md
+C140113D,size_number,数据,照片尺寸的内部编号；10h = 5000 万像素,模拟,notes/later_date.md; notes/module_files.md
+C140116C,CAMCTX,数据,相机用的总变量区（作者叫它 CAMCTX）,模拟,data/names.txt; notes/later_date.md
+C14011CC,aspect_number,数据,长宽比的内部编号：0 = 4:3，1 = 3:2，2 = 16:9，3 = 1:1,代码,notes/module_geometry.md; notes/later_date.md
+C14038D4,last_folder,数据,照片所在的文件夹名字,模拟,notes/later_live_after.md; notes/module_files.md
+C1403E38,header_data,数据,当前照片的文件头信息：尺寸、日期等,代码,notes/module_files.md; notes/pb_show.md
+C14093AC,highest_folder,数据,最大的文件夹编号,代码,notes/pb_list.md
+C14093F0,last_name,数据,最后关闭的照片的文件名，8+3 个字符，没有点,模拟,notes/later_live_after.md; notes/module_files.md
+C1409404,highest_number,数据,当前文件夹里最大的文件编号,模拟,notes/pb_list.md; notes/module_files.md
+C14098A0,photos_waiting,数据,等着写进卡的照片数（HDR 走的那条路）；大于 0 时设置不会存进闪存,代码,notes/later_live_switch.md; notes/ui_settings.md
+C140E35C,file_lock,数据,文件功能用的信号量，官方函数自己会占用它,代码,notes/later_live_after.md; notes/live_encode.md
+C140E790,save_mailbox,数据,保存任务的邮箱,模拟,notes/later_live_after.md; notes/later_date.md
+C140E7E4,main_mailbox,数据,主任务的邮箱,代码,notes/net_wifi.md
+C140E864,photo_pool,数据,照片记录用的内存块池,模拟,notes/module_files.md
+C1414E3C,settings_copy,数据,全部设置在界面这边的副本：这里 + 4×(8×设置编号 + 转盘位置),模拟,data/names.txt; notes/colour_topdown.md
+C1415EDC,settings_current,数据,全部设置在相机那边的副本，算法相同,模拟,data/names.txt; notes/ui_menu.md
+C1417DC8,draw_mask,数据,正在画的请求要求哪几层；写 0，官方的画图函数就什么都不画,模拟,notes/ui_photo.md
+C142459C,touch_count,数据,触摸记录有几条，最多 32,模拟,notes/module_screens.md; notes/pb_touch.md
+C14245A0,touch_ids,数据,触摸记录：消息编号，每条 4 字节,模拟,notes/module_screens.md
+C1424624,touch_points,数据,触摸记录：坐标 x 和 y，每条 16 字节，x 在低 16 位,模拟,notes/module_screens.md; notes/ui_photo.md
+C14248AC,string_ev,数据,曝光补偿的文字,模拟,notes/ui_photo.md; notes/module_screens.md
+C142496C,string_s,数据,快门的文字,模拟,notes/ui_photo.md; notes/module_screens.md
+C1424A2C,string_f,数据,光圈的文字,模拟,notes/ui_photo.md; notes/module_screens.md
+C1424AFC,pictures_left,数据,还能拍的张数,模拟,notes/ui_photo.md; notes/module_screens.md
+C14253B8,aperture_list,数据,光圈：现在的镜头能用的值，光圈值 × 10,代码,notes/ui_photo.md; notes/ui_settings_table.md
+C1434550,ap_state_word,数据,热点状态：0 关，1 开着，2 手机已经连上,真机,notes/net_wifi.md; notes/net_http.md
+C1434554,ap_name_text,数据,热点名字，33 字节,真机,notes/net_wifi.md; notes/net_ui.md
+C1434575,ap_password_text,数据,热点密码，65 字节,真机,notes/net_wifi.md; notes/net_ui.md
+C144B784,playback_data,数据,回放页的变量；+1B4 现在是第几张，+1B8 一共几张,模拟,notes/pb_show.md; notes/pb_layers.md
+C1469C4E,finger_x,数据,手指现在的 x，抬起时 -1,代码,notes/pb_touch.md
+C1469C50,finger_y,数据,手指现在的 y，抬起时 -1,代码,notes/pb_touch.md
+C1469C5A,finger_number,数据,屏幕上有几根手指,模拟,notes/pb_touch.md
+C14C76D2,liveview_on,数据,取景开着,真机,notes/later_live_after.md; notes/later_lut_load.md
+C14C8DCC,picture_held,数据,屏幕上停着一张静止画面,真机,notes/later_live_after.md
+C14E1248,gui_queue,数据,送给界面任务的消息排队的地方,代码,notes/net_wifi.md; notes/pb_touch.md
+C14E1258,worker_queue,数据,送给工作任务的工作排队的地方,代码,notes/live_capture.md; notes/net_wifi.md
+C150B9EC,palettes,数据,调色板在内存里的副本：4×(数值 + 100h×表号),模拟,notes/module_screens.md
+C1510476,timer_cam_count,数据,自拍：相机这一边还要数几拍,模拟,listing/lits.tsv
+C1513614,liveview_shown,数据,取景画面正在送到屏幕,代码,src/module/clip.c
+C1513908,photos_coming,数据,已经开始曝光、还没存完的照片数,真机,notes/later_live_after.md; notes/later_live_switch.md
+C151475C,page_wanted,数据,想去的页面编号，等前面的工作做完才换过去,模拟,notes/ui_photo.md; notes/module_roll.md
+C151478C,timer_total,数据,自拍总秒数；倒数开始以后是 0,模拟,tests/countleft.py
+C15147B4,lens_locked,数据,镜头没有打开（锁着）,模拟,notes/ui_photo.md; notes/later_live_switch.md
+C15147B8,lapse_runs,数据,延时摄影正在进行,代码,notes/ui_photo.md
+C15147C8,shutter_state,数据,快门键：0 没按，1 半按，2 全按，3 从全按回到半按，4 松开,代码,src/module/filter.c
+C15147D0,picture_rect,数据,取景画面在屏幕上的位置；进入拍照页时设定,模拟,notes/ui_photo.md; notes/ui_settings.md
+C1514838,timer_left,数据,自拍还剩几秒，屏幕上显示的就是它,模拟,notes/ui_photo.md
+C1553608,capabilities,数据,按模式列出“哪些值能用”的表,代码,notes/ui_settings.md
+C15BC2B0,task_table,数据,任务表，每个任务 74h 字节：+14 入口，+23 状态,模拟,notes/live_frames.md
+C15CA5B4,tick_count,数据,开机以来的毫秒数（时钟中断每次加 1）,代码,notes/pb_wait.md
+C1E00000,settings_block,数据,设置在内存里的保存区，和闪存 USER 分区的内容相同,代码,notes/later_live_switch.md; notes/ui_settings.md
