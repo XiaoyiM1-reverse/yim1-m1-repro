@@ -39,6 +39,8 @@
 #define AUTHOR_MENU_TAB     (MEM32(0x416D6B24u) & 7u)
 
 typedef void (*fn_osd_flush_t)(u32 zero, u32 mask);
+typedef void (*fn_osd_show_t)(u32 plane, u32 mode);
+typedef u32  (*fn_plane_word_t)(u32 plane);
 typedef void (*fn_void_t)(void);
 typedef u32  (*fn_u32_void_t)(void);
 typedef u32  (*fn_global_msg_t)(u32 ctx, const u32 *msg);
@@ -46,6 +48,9 @@ typedef void (*fn_pb_name_t)(char *out, int idx);
 typedef void (*fn_airdrop_t)(u32 arg);
 
 #define FW_OSD_FLUSH(z, m)      ((fn_osd_flush_t)0x0004B5B8u)((z), (m))
+#define AUTHOR_PB_OSD_PREP()    ((fn_void_t)0x015E75ACu)()
+#define FW_OSD_PLANE_SHOW(p, m) ((fn_osd_show_t)0x0014D730u)((p), (m))
+#define FW_PLANE_WORD(p)        ((fn_plane_word_t)0x00051E28u)((p))
 #define AUTHOR_DRAW_0B00_FULL() ((fn_void_t)0x015ED2D1u)()
 #define AUTHOR_NEW_UI_ON()      (((fn_u32_void_t)0x015F8798u)())
 #define FW_PLAYBACK_NAME        ((fn_pb_name_t)0x0015FB60u)
@@ -124,6 +129,7 @@ static u32 g_blen;
 static u32 g_pb_mode;      /* 0 none, 1 chooser (AirDrop vs MTA), 2 MTA phone picker */
 static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
+static volatile u8 *g_draw_fb;
 static char g_pb_photo_path[64];
 static char g_pb_photo_name[20];
 
@@ -189,8 +195,14 @@ static volatile u8 *menu_fb(void) {
     return (volatile u8 *)(VIEW + 4u * pw);
 }
 
+static volatile u8 *pb_fb(void) {
+    u32 pw = FW_PLANE_WORD(1u);
+    if (!pw) return 0;
+    return (volatile u8 *)(VIEW + 4u * pw);
+}
+
 static void ext_fill_rect(int x, int y, int w, int h, u8 col) {
-    volatile u8 *fb = menu_fb();
+    volatile u8 *fb = g_draw_fb ? g_draw_fb : menu_fb();
     if (!fb) return;
     if (x < 0) { w += x; x = 0; }
     if (y < 0) { h += y; y = 0; }
@@ -248,7 +260,7 @@ static int ext_measure_utf8(const char *s) {
 }
 
 static void ext_draw_utf8(int x, int y_top, const char *s, const u8 ramp[3], int max_x) {
-    volatile u8 *fb = menu_fb();
+    volatile u8 *fb = g_draw_fb ? g_draw_fb : menu_fb();
     if (!fb || !s) return;
     const char *p = s;
     int cx = x;
@@ -501,11 +513,16 @@ static void read_current_playback_photo(void) {
 }
 
 static void clear_pb_overlay(void) {
+    g_draw_fb = pb_fb();
     ext_fill_rect(0, 120, SCREEN_W, SCREEN_H - 120, 0u);
-    FW_OSD_FLUSH(0u, 4u);
+    g_draw_fb = 0;
+    FW_OSD_FLUSH(1u, 0xFu);
 }
 
 static void draw_pb_chooser(void) {
+    AUTHOR_PB_OSD_PREP();
+    FW_OSD_PLANE_SHOW(1u, 2u);
+    g_draw_fb = pb_fb();
     ext_fill_rect(0, 276, SCREEN_W, SCREEN_H - 276, C_BG_RIGHT);
     ext_fill_rect(0, 276, SCREEN_W, 2, C_LINE);
     ext_draw_utf8(28, 294, "发送当前照片", k_ramp_white, 260);
@@ -519,12 +536,16 @@ static void draw_pb_chooser(void) {
     ext_draw_utf8(337, 382, "安卓互传", k_ramp_amber, 495);
     ext_fill_rect(520, 350, 170, 90, C_HDR_BG);
     ext_draw_utf8(578, 382, "取消", k_ramp_white, 685);
-    FW_OSD_FLUSH(0u, 4u);
+    g_draw_fb = 0;
+    FW_OSD_FLUSH(1u, 0xFu);
 }
 
 static void draw_pb_mta_picker(void) {
     g_drawn_mta_st = mta_st.state;
     g_drawn_devs = mta_st.dev_count;
+    AUTHOR_PB_OSD_PREP();
+    FW_OSD_PLANE_SHOW(1u, 2u);
+    g_draw_fb = pb_fb();
     ext_fill_rect(0, 130, SCREEN_W, SCREEN_H - 130, C_BG_RIGHT);
     ext_fill_rect(0, 130, SCREEN_W, 56, C_HDR_BG);
     ext_fill_rect(0, 130, SCREEN_W, 2, C_LINE);
@@ -559,7 +580,8 @@ static void draw_pb_mta_picker(void) {
     ext_draw_utf8(158, 419, "重扫", k_ramp_amber, 330);
     ext_fill_rect(380, 400, 310, 62, C_HDR_BG);
     ext_draw_utf8(508, 419, "关闭", k_ramp_white, 680);
-    FW_OSD_FLUSH(0u, 4u);
+    g_draw_fb = 0;
+    FW_OSD_FLUSH(1u, 0xFu);
 }
 
 static int pb_read_touch_xy(const u32 *msg, int *ox, int *oy) {
@@ -800,7 +822,7 @@ void ext_tick(void) {
             g_pb_mode = 0u;
             g_pb_down = 0u;
         } else if (g_pb_mode == 1u) {
-            volatile u8 *fb = menu_fb();
+            volatile u8 *fb = pb_fb();
             if (fb && fb[300 * SCREEN_W + 10] != C_BG_RIGHT && (t - g_last_redraw_ms) >= 200u) {
                 g_last_redraw_ms = t;
                 draw_pb_chooser();
