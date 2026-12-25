@@ -62,6 +62,9 @@ static uint32_t ota_rx_sum;
 static uint32_t ota_fail_stg;
 static uint32_t ota_fail_fsz;
 static uint32_t ota_fail_sd;
+static volatile uint32_t ota_io_done;
+static volatile int32_t  ota_io_rc;
+static volatile uint32_t ota_io_arg;
 #endif
 static uint32_t ota_next_log_kb;
 
@@ -561,14 +564,14 @@ static uint32_t parse_u32(const char *s) {
 }
 
 #ifdef EXT32PLUS
-static void ota_close_fh(void) {
+static void ota_close_fh_inner(void) {
     if (ota_fh_open) {
         file_close(ota_fh);
         ota_fh_open = 0u;
     }
 }
 
-static int ota_flush_tmp(void) {
+static int ota_flush_tmp_inner(void) {
     if (ota_buf_used == 0u) return 0;
     if (ota_file_pos == 0u) {
         if (whole_file("\\M1PLUS.TMP", (const void *)OTA_STREAM_BUF, ota_buf_used) != 1)
@@ -595,16 +598,16 @@ static int ota_flush_tmp(void) {
     return 0;
 }
 
-static int validate_m1plus_tmp(uint32_t len) {
+static int validate_m1plus_tmp_inner(uint32_t len) {
     ota_fail_stg = 0u;
     ota_fail_fsz = 0u;
     ota_fail_sd = 0u;
-    if (ota_flush_tmp() != 0) {
+    if (ota_flush_tmp_inner() != 0) {
         ota_fail_stg = 1u;
-        ota_close_fh();
+        ota_close_fh_inner();
         return 0;
     }
-    ota_close_fh();
+    ota_close_fh_inner();
     if (len < 64u || len > OTA_MAX_F3 || (len & 3u) != 0u) {
         ota_fail_stg = 2u;
         return 0;
@@ -664,6 +667,38 @@ static int validate_m1plus_tmp(uint32_t len) {
     if (!hdr_ok || !saw_f3_tag) { ota_fail_stg = 7u; return 0; }
     if (sum != 0u) { ota_fail_stg = 8u; return 0; }
     return 1;
+}
+
+static void ota_io_worker(u32 *arg) {
+    u32 op = arg ? *arg : 0u;
+    int rc = -1;
+    if (op == 1u) { ota_close_fh_inner(); rc = 0; }
+    else if (op == 2u) { rc = ota_flush_tmp_inner(); }
+    else if (op == 3u) { rc = validate_m1plus_tmp_inner(ota_io_arg); }
+    ota_io_rc = rc;
+    ota_io_done = 1u;
+}
+
+static int ota_io_run(u32 op, uint32_t arg_val) {
+    ota_io_arg = arg_val;
+    ota_io_done = 0u;
+    ota_io_rc = -1;
+    file_job(ota_io_worker, &op, 4);
+    for (int i = 0; i < 600 && !ota_io_done; i++) dly_tsk(5);
+    return ota_io_done ? (int)ota_io_rc : -1;
+}
+
+static void ota_close_fh(void) {
+    if (ota_fh_open) (void)ota_io_run(1u, 0u);
+}
+
+static int ota_flush_tmp(void) {
+    if (ota_buf_used == 0u) return 0;
+    return ota_io_run(2u, 0u);
+}
+
+static int validate_m1plus_tmp(uint32_t len) {
+    return (ota_io_run(3u, len) == 1) ? 1 : 0;
 }
 
 static void ota_commit_tmp_worker(u32 *arg) {
@@ -849,7 +884,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
 #ifdef EXT32PLUS
         {
             uint32_t paddr = PAGE_NOW;
-            rsp_str(&p, ",\"ota_chunk\":768");
+            rsp_str(&p, ",\"ota_chunk\":1024");
             rsp_str(&p, ",\"pid\":"); rsp_u32(&p, paddr ? MEM32(paddr) : 0u);
             rsp_str(&p, ",\"tab\":"); rsp_u32(&p, MEM32(0x416D6B24u) & 7u);
             rsp_str(&p, ",\"sub\":"); rsp_u32(&p, MEM32(0x416D5B40u));
