@@ -38,30 +38,36 @@ def verify_m1plus(data):
         raise ValueError("M1PL 32-bit word checksum mismatch")
 
 
-def cmd_push(path):
+def cmd_push(path, max_attempts=2):
     data = open(path, "rb").read()
     verify_m1plus(data)
     print(f"Verified {path}: {len(data)} bytes ({len(data)/1024:.1f} KB)")
 
-    r = http_get("/up?reset=1").strip()
-    if not r.startswith("OK"):
-        raise RuntimeError(f"reset failed: {r}")
-
     total = len(data)
-    for off in range(0, total, CHUNK):
-        part = data[off:off + CHUNK]
-        b64 = base64.urlsafe_b64encode(part).decode("ascii")
-        resp = http_get(f"/up?o={off}&d={b64}").strip()
-        if not resp.startswith("OK"):
-            raise RuntimeError(f"chunk at {off} failed: {resp}")
-        done = min(off + CHUNK, total)
-        if off % (CHUNK * 16) == 0 or done == total:
-            print(f"\r  uploading: {done}/{total} bytes ({100*done//total}%)", end="", flush=True)
-    print()
+    for attempt in range(1, max_attempts + 1):
+        if attempt > 1:
+            print(f"Retrying OTA upload (attempt {attempt}/{max_attempts})...")
+        r = http_get("/up?reset=1").strip()
+        if not r.startswith("OK"):
+            raise RuntimeError(f"reset failed: {r}")
 
-    resp = http_get(f"/up?commit={total}").strip()
-    print("commit:", resp)
-    if not resp.startswith("OK"):
+        for off in range(0, total, CHUNK):
+            part = data[off:off + CHUNK]
+            b64 = base64.urlsafe_b64encode(part).decode("ascii")
+            resp = http_get(f"/up?o={off}&d={b64}").strip()
+            if not resp.startswith("OK"):
+                raise RuntimeError(f"chunk at {off} failed: {resp}")
+            done = min(off + CHUNK, total)
+            if off % (CHUNK * 16) == 0 or done == total:
+                print(f"\r  uploading: {done}/{total} bytes ({100*done//total}%)", end="", flush=True)
+        print()
+
+        resp = http_get(f"/up?commit={total}").strip()
+        print("commit:", resp)
+        if resp.startswith("OK"):
+            break
+        if "ERR_CSUM" in resp and attempt < max_attempts:
+            continue
         raise RuntimeError(f"commit failed: {resp}")
 
     for _ in range(20):
