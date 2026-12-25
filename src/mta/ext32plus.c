@@ -72,7 +72,7 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_UI      0xE92D4013u   /* push {r0, r1, r4, lr} at 0x00150AAC */
 #define OLD_UVC_EP0_GET 0xEBFFFFB1u   /* bl #0x30b824 at 0x0030B958 */
 #define OLD_UVC_EP0_SET 0xEBFFFFA5u   /* bl #0x30b824 at 0x0030B988 */
-#define OLD_USB_SETUP   0xEBFFFEB5u   /* bl #0x2ecd00 at 0x002ED224 */
+#define OLD_USB_SETUP   0xEB0002A3u   /* bl #0x2ecd00 at 0x002EC26C */
 #define OLD_UVC_TX      0xEB0BD008u   /* bl #0x309dfc at 0x00015DD4 */
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
@@ -1183,9 +1183,9 @@ void ext_begin(void) {
         MEM32(VIEW + 0x30B988u) = encode_branch(BL_OP, 0x30B988u, (u32)dev_uvc_ep0_hook);
         dcache_drop(0x30B988u, 0x30B98Bu);
     }
-    if (MEM32(VIEW + 0x2ED224u) == OLD_USB_SETUP) {
-        MEM32(VIEW + 0x2ED224u) = encode_branch(BL_OP, 0x2ED224u, (u32)dev_usb_setup_hook);
-        dcache_drop(0x2ED224u, 0x2ED227u);
+    if (MEM32(VIEW + 0x2EC26Cu) == OLD_USB_SETUP) {
+        MEM32(VIEW + 0x2EC26Cu) = encode_branch(BL_OP, 0x2EC26Cu, (u32)dev_usb_setup_hook);
+        dcache_drop(0x2EC26Cu, 0x2EC26Fu);
     }
     if (MEM32(VIEW + 0x015DD4u) == OLD_UVC_TX) {
         MEM32(VIEW + 0x015DD4u) = encode_branch(BL_OP, 0x015DD4u, (u32)dev_uvc_tx_hook);
