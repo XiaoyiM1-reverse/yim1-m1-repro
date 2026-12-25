@@ -332,11 +332,11 @@ static void close_sockets(void) {
 
 /* ----------------------------------------------------------- TLS / File I/O */
 static int m1_tls_rd(void *ctx, uint8_t *buf, int len) {
-    int fd = *(int *)ctx, err = 0;
+    int fd = (int)(uintptr_t)ctx, err = 0;
     return m1_recv(fd, buf, len, 0, &err);
 }
 static int m1_tls_wr(void *ctx, const uint8_t *buf, int len) {
-    int fd = *(int *)ctx, err = 0;
+    int fd = (int)(uintptr_t)ctx, err = 0;
     return m1_send(fd, buf, len, 0, &err);
 }
 static int m1_file_rd(void *ctx, int idx, uint32_t off, uint8_t *buf, int len) {
@@ -784,7 +784,7 @@ void mta_step(void) {
             dev_log_end(1);
             if (cli >= 0) {
                 mta_tls_conn *tls = (g_ws_fd <= 0) ? MTA_TLS_WS : MTA_TLS_DL;
-                int trc = mta_tls_accept(tls, &cli, m1_tls_rd, m1_tls_wr, &g_rng);
+                int trc = mta_tls_accept(tls, (void *)(uintptr_t)cli, m1_tls_rd, m1_tls_wr, &g_rng);
                 log_raw("mta_tls_accept() = "); log_sdec(trc); log_nl();
                 dev_log_begin("MTA");
                 dev_log_str("tls_accept rc="); dev_log_s32(trc);
@@ -844,6 +844,9 @@ void mta_step(void) {
                 mta_log_flush_sync();
             } else if (rlen > 0) {
                 log_raw("WS RX: "); log_raw(rx); log_nl();
+                dev_log_begin("MTA");
+                dev_log_str("WS_RX "); dev_log_sstr(rx, 64u);
+                dev_log_end(1);
                 char mtype[16], mname[32];
                 int mid = 0;
                 const char *json = NULL;
@@ -860,6 +863,7 @@ void mta_step(void) {
                             mta_ws_send_text(MTA_TLS_WS, tx, (size_t)tn);
                             g_ws_stage = 2;
                             mta_log("WS TX: sendRequest sent");
+                            dev_log_line("MTA", "WS_TX sendRequest", 1);
                         }
                     } else if (mta_strncmp(mtype, "action", 6) == 0 &&
                                mta_strncmp(mname, "status", 6) == 0) {

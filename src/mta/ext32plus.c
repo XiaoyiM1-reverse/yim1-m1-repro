@@ -135,6 +135,7 @@ static u32 g_blen;
 /* Playback (0x4004) swipe-up 2-way chooser state (all zero-initialized in .bss) */
 static u32 g_pb_mode;      /* 0 none, 1 chooser, 2 MTA picker, 3 author AirDrop */
 static u32 g_pb_mode_t0;
+static u32 g_pb_last_pid;
 static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
 static s32 g_pb_down_x;
@@ -566,25 +567,24 @@ static void draw_pb_mta_picker(void) {
     FW_OSD_PLANE_SHOW(4u, 0u);
     FW_OSD_PLANE_SHOW(1u, 2u);
     g_draw_fb = pb_fb();
-    ext_fill_rect(0, 0, SCREEN_W, 130, C_TRANS);
-    ext_fill_rect(0, 130, SCREEN_W, SCREEN_H - 130, C_BG_RIGHT);
-    ext_fill_rect(0, 130, SCREEN_W, 56, C_HDR_BG);
-    ext_fill_rect(0, 130, SCREEN_W, 2, C_LINE);
-    ext_draw_utf8(28, 146, "安卓互传", k_ramp_white, 200);
+    ext_fill_rect(0, 0, SCREEN_W, SCREEN_H, C_BG_RIGHT);
+    ext_fill_rect(0, 0, SCREEN_W, 56, C_HDR_BG);
+    ext_fill_rect(0, 56, SCREEN_W, 2, C_LINE);
+    ext_draw_utf8(28, 16, "安卓互传", k_ramp_white, 200);
     if (g_pb_photo_name[0])
-        ext_draw_utf8(150, 146, g_pb_photo_name, k_ramp_amber, SCREEN_W - 24);
+        ext_draw_utf8(150, 16, g_pb_photo_name, k_ramp_amber, SCREEN_W - 24);
 
     const char *st_txt = "扫描设备 >";
     if (mta_st.state == 1u) st_txt = "扫描中 [停止]";
     else if (mta_st.state >= 2u && mta_st.state <= 3u) st_txt = "连接中 [停止]";
     else if (mta_st.state == 4u) st_txt = "发送中 [停止]";
     else if (mta_st.state == 5u && mta_st.mta_count == 0u) st_txt = "未发现 [重扫]";
-    ext_draw_utf8(28, 200, "选择手机", k_ramp_white, 260);
-    ext_draw_utf8(450, 200, st_txt, k_ramp_amber, SCREEN_W - 24);
-    ext_fill_rect(24, 240, SCREEN_W - 48, 2, C_DIV_SUB);
+    ext_draw_utf8(28, 74, "选择手机", k_ramp_white, 260);
+    ext_draw_utf8(450, 74, st_txt, k_ramp_amber, SCREEN_W - 24);
+    ext_fill_rect(24, 114, SCREEN_W - 48, 2, C_DIV_SUB);
 
     for (int i = 0; i < 2; i++) {
-        int ry = 248 + i * 70;
+        int ry = 124 + i * 70;
         char lbl[32];
         int ok = mta_get_dev_label((u32)i, lbl, (int)sizeof(lbl));
         if (ok) {
@@ -596,6 +596,13 @@ static void draw_pb_mta_picker(void) {
         }
         ext_fill_rect(24, ry + 66, SCREEN_W - 48, 2, C_DIV_SUB);
     }
+
+    ext_fill_rect(30, 290, 660, 78, C_HDR_BG);
+    const char *hint = "安卓互传";
+    if (mta_st.state == 4u) hint = "发送中";
+    else if (mta_st.state == 5u && mta_st.sent_bytes > 0u) hint = "发送";
+    else if (mta_st.state == 6u) hint = "重试 >";
+    ext_draw_utf8(280, 316, hint, k_ramp_amber, 660);
 
     ext_fill_rect(30, 400, 310, 62, C_HDR_BG);
     ext_draw_utf8(158, 419, "重扫", k_ramp_amber, 330);
@@ -714,8 +721,8 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
                 AUTHOR_PAGE_SWITCH(0xC09BBF58u, 0x0A00u);
             }
         } else if (g_pb_mode == 2u) {
-            if (y >= 248 && y < 388) {
-                u32 idx = (u32)((y - 248) / 70);
+            if (y >= 124 && y < 264) {
+                u32 idx = (u32)((y - 124) / 70);
                 char tmp[8];
                 if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
                     mta_set_target_file(g_pb_photo_path);
@@ -890,9 +897,15 @@ void ext_tick(void) {
     ensure_dynamic_hooks();
     mta_tick(restarted);
 
-    if (g_pb_mode == 2u &&
-        (mta_st.state != g_drawn_mta_st || mta_st.dev_count != g_drawn_devs)) {
-        request_pb_redraw();
+    if (g_pb_mode == 2u) {
+        u32 paddr = PAGE_NOW;
+        u32 pid = paddr ? MEM32(paddr) : 0u;
+        if (pid != g_pb_last_pid ||
+            mta_st.state != g_drawn_mta_st ||
+            mta_st.dev_count != g_drawn_devs) {
+            g_pb_last_pid = pid;
+            request_pb_redraw();
+        }
     }
 
     if (in_0b00_new_ui()) {
