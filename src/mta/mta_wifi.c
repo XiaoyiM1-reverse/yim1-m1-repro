@@ -15,13 +15,13 @@
 #define CPU2_HOOK_CPU1   0x0047FA08u  /* CPU2 0xDFCCEC08: bl #0xdfcd23e0 (closednet) */
 #define CPU2_ORIG_WORD   0xEB000DF4u
 #define CPU2_PATCH_WORD  0xEB02A021u  /* bl #0xdfd76c94 */
-#define CPU2_CODE_CPU1   0x00527A94u  /* CPU2 0xDFD76C94 (292 B, ends at 0xDFD76DB7) */
-#define CPU2_TMPL_CPU1   0x00527BC0u  /* CPU2 0xDFD76DC0 (32 B vndr_ie_setbuf_t) */
+#define CPU2_CODE_CPU1   0x00527A94u  /* CPU2 0xDFD76C94 (224 B, 56 words, ends at 0xDFD76D73) */
+#define CPU2_TMPL_CPU1   0x00527B74u  /* CPU2 0xDFD76D74 (108 B combined iecount=2 P2P+WPS vndr_ie_setbuf_t) */
 #define CPU2_STAT_CPU1   0x00527BE0u  /* CPU2 0xDFD76DE0 (32 B status + enable word) */
 #define CPU2_STAT_ADDR   0x5FD76DE0u  /* CPU1 uncached view of CPU2 0xDFD76DE0 (addr - 0x80000000) */
 #define CPU2_LIVE_HOOK   0x5FCCEC08u  /* CPU1 uncached view of live CPU2 0xDFCCEC08 */
 #define CPU2_LIVE_CODE   0x5FD76C94u  /* CPU1 uncached view of live CPU2 0xDFD76C94 */
-#define CPU2_LIVE_TMPL   0x5FD76DC0u  /* CPU1 uncached view of live CPU2 0xDFD76DC0 */
+#define CPU2_LIVE_TMPL   0x5FD76D74u  /* CPU1 uncached view of live CPU2 0xDFD76D74 */
 #define CPU2_LIVE_STAT   0x5FD76DE0u  /* CPU1 uncached view of live CPU2 0xDFD76DE0 */
 #define CPU2_EN_CPU1     0x00527BFCu  /* CPU2 0xDFD76DFC (status word [7]: p2p_enable) */
 #define CPU2_EN_ADDR     0x5FD76DFCu  /* CPU1 uncached view of CPU2 0xDFD76DFC */
@@ -41,52 +41,61 @@ typedef int  (*fn_bcm_iovar_t)(const char *name, void *data, uint32_t data_len, 
 #define FW_WIFI_RESTORE  ((fn_wifi_restore_t)0x00163620u)
 #define FW_BCM_IOVAR     ((fn_bcm_iovar_t)0x00435150u)
 
-/* Capstone-verified gated ARM32 hook placed at CPU2 0xDFD76C94..0xDFD76DB7 (73 words):
+/* Capstone-verified gated ARM32 hook placed at CPU2 0xDFD76C94..0xDFD76D73 (56 words):
  *   1. Calls original closednet(r0, r1, r2); aborts on non-zero return.
  *   2. Invalidates D-cache line 0xDFD76DE0, reads p2p_enable at [0xDFD76DFC];
- *      returns immediately unless == "P2P!" (0x50325021) so normal YI_M1_* SoftAP
- *      Beacons stay 100% stock Broadcom.
- *   3. Copies 32-byte vndr_ie_setbuf_t template from 0xDFD76DC0 to [sp+8..39].
- *   4. Queries cur_etheraddr via bcm_iovar(0xDFCD100C); copies 6-byte MAC to [sp+34..39].
- *   5. Calls bcm_bsscfg_iovar(0xDFCD1258, "vndr_ie", ..., is_set=1, if_idx=0, bss_idx=0),
- *      falling back to bcm_iovar(0xDFCD100C) if rc_bss != 0.
- *   6. Writes status [magic="P2P!", calls+1, rc_bss, rc_iov, rc_mac, mac[0..3], mac[4..5]]
- *      to 0xDFD76DE0, cleans D-cache line and executes DSB. */
-static const uint32_t k_cpu2_p2p_hook[73] = {
-    0xE92D47F0u, 0xE24DD030u, 0xEBFD6DCFu, 0xE1A04000u, 0xE3540000u, 0x1A00003Au,
-    0xE59F00FCu, 0xE3A08000u, 0xEE070F36u, 0xEE078F9Au, 0xE590101Cu, 0xE59F20ECu,
-    0xE1510002u, 0x1A000032u, 0xE59F00D0u, 0xE8B003EEu, 0xE28D0008u, 0xE88003EEu,
-    0xE3A08000u, 0xE58D8000u, 0xE59F00BCu, 0xE28D1028u, 0xE3A02006u, 0xE1A03008u,
-    0xEBFD68C4u, 0xE1A07000u, 0xE3570000u, 0x1A000006u, 0xE28D0028u, 0xE28D1022u,
-    0xE3A02006u, 0xE4D03001u, 0xE4C13001u, 0xE2522001u, 0x1AFFFFFBu, 0xE59F9084u,
-    0xE58D8000u, 0xE58D8004u, 0xE1A00009u, 0xE28D1008u, 0xE3A02020u, 0xE3A03001u,
-    0xEBFD6945u, 0xE1A05000u, 0xE1A06005u, 0xE3550000u, 0x0A000006u, 0xE58D8000u,
-    0xE1A00009u, 0xE28D1008u, 0xE3A02020u, 0xE3A03001u, 0xEBFD68A8u, 0xE1A06000u,
-    0xE59F003Cu, 0xE59F103Cu, 0xE5902004u, 0xE2822001u, 0xE59D3028u, 0xE59D902Cu,
-    0xE88000E6u, 0xE5803014u, 0xE5809018u, 0xEE070F3Au, 0xEE078F9Au, 0xE1A00004u,
-    0xE28DD030u, 0xE8BD87F0u, 0xDFD76DC0u, 0xDFCDEE50u, 0xDFCDEEBCu, 0xDFD76DE0u,
-    0x50325021u,
+ *      returns immediately unless == "P2P!" (0x50325021).
+ *   3. Queries cur_etheraddr via bcm_iovar(0xDFCD100C); patches 6-byte MAC into
+ *      0xDFD76D74 at offsets +26 (P2P Device ID) and +35 (P2P Device Info).
+ *   4. Calls bcm_bsscfg_iovar(0xDFCD1258, "vndr_ie", 0xDFD76D74, 108, 1, 0, 0)
+ *      injecting iecount=2 (P2P GO 0x02+0x03+0x0D + WPS 2.0 00:50:F2:04).
+ *   5. Writes status [magic="P2P!", calls+1, rc_bss, rc_iov, rc_mac] to 0xDFD76DE0. */
+static const uint32_t k_cpu2_p2p_hook[56] = {
+    0xE92D41F0u, 0xE24DD010u, 0xEBFD6DCFu, 0xE1A04000u, 0xE3540000u, 0x1A000029u,
+    0xE59F00ACu, 0xE3A08000u, 0xEE070F36u, 0xEE078F9Au, 0xE590101Cu, 0xE59F209Cu,
+    0xE1510002u, 0x1A000021u, 0xE58D8000u, 0xE59F0090u, 0xE28D1008u, 0xE3A02006u,
+    0xE1A03008u, 0xEBFD68C9u, 0xE1A07000u, 0xE3570000u, 0x1A000008u, 0xE59F0074u,
+    0xE28D1008u, 0xE3A02006u, 0xE4D13001u, 0xE5C0301Au, 0xE5C03023u, 0xE2800001u,
+    0xE2522001u, 0x1AFFFFF9u, 0xE58D8000u, 0xE58D8004u, 0xE59F004Cu, 0xE59F1044u,
+    0xE3A0206Cu, 0xE3A03001u, 0xEBFD6949u, 0xE1A05000u, 0xE1A06005u, 0xE59F0020u,
+    0xE59F1020u, 0xE5902004u, 0xE2822001u, 0xE88000E6u, 0xEE070F3Au, 0xEE078F9Au,
+    0xE1A00004u, 0xE28DD010u, 0xE8BD81F0u, 0xDFD76DE0u, 0x50325021u, 0xDFCDEE50u,
+    0xDFD76D74u, 0xDFCDEEBCu,
 };
 
-/* 32-byte vndr_ie_setbuf_t: "add\0", iecount=1, pktflag=0x03 (Beacon|ProbeResp),
- * P2P IE (0xDD len=18 OUI=50:6F:9A type=0x09), Capability (02 02 00 25 01),
- * Device ID (03 06 00 <6-byte MAC placeholder>). */
-static const uint8_t k_p2p_ie_tmpl[32] = {
+/* 108-byte combined iecount=2 vndr_ie_setbuf_t:
+ *   Item 0 (53 B): P2P GO IE (0xDD len=47 OUI=50:6F:9A:09) = 0x02 Cap + 0x03 DevID (+26) + 0x0D DevInfo (+35, "YI M1")
+ *   Item 1 (47 B): WPS 2.0 IE (0xDD len=41 OUI=00:50:F2:04) = Ver/State/Cfg/PrimDev/Name("YI M1") */
+static const uint8_t k_p2p_ie_tmpl[108] = {
     'a', 'd', 'd', 0,
-    1, 0, 0, 0,
+    2, 0, 0, 0,
+    /* Item 0: P2P IE (pktflag=0x03 Beacon|ProbeResp) */
     0x03, 0, 0, 0,
-    0xDD, 18, 0x50, 0x6F, 0x9A, 0x09,
-    0x02, 0x02, 0x00, 0x25, 0x01,
-    0x03, 0x06, 0x00, 0, 0, 0, 0, 0, 0,
+    0xDD, 47, 0x50, 0x6F, 0x9A, 0x09,
+    0x02, 0x02, 0x00, 0x25, 0x01,                                   /* 0x02 Cap: GO */
+    0x03, 0x06, 0x00, 0, 0, 0, 0, 0, 0,                             /* 0x03 DevID (+26..31) */
+    0x0D, 26, 0x00, 0, 0, 0, 0, 0, 0,                               /* 0x0D DevInfo (+35..40) */
+    0x01, 0x88,                                                     /* Config Methods: Display|PBC|Keypad */
+    0x00, 0x0A, 0x00, 0x50, 0xF2, 0x04, 0x00, 0x05,                 /* Primary Device Type */
+    0x00,                                                           /* num_sec = 0 */
+    0x10, 0x11, 0x00, 0x05, 'Y', 'I', ' ', 'M', '1',                /* Device Name: "YI M1" */
+    /* Item 1: WPS 2.0 IE (pktflag=0x03 Beacon|ProbeResp) */
+    0x03, 0, 0, 0,
+    0xDD, 41, 0x00, 0x50, 0xF2, 0x04,
+    0x10, 0x4A, 0x00, 0x01, 0x10,                                   /* Version 1.0 */
+    0x10, 0x44, 0x00, 0x01, 0x02,                                   /* WPS State = Configured */
+    0x10, 0x08, 0x00, 0x02, 0x01, 0x88,                             /* Config Methods */
+    0x10, 0x54, 0x00, 0x08, 0x00, 0x0A, 0x00, 0x50, 0xF2, 0x04, 0x00, 0x05,
+    0x10, 0x11, 0x00, 0x05, 'Y', 'I', ' ', 'M', '1',                /* Device Name: "YI M1" */
 };
 
 int m1_wifi_install_cpu2_p2p_hook(void) {
     int rc = 0;
     uint32_t w = MEM32(VIEW + CPU2_HOOK_CPU1);
     if (w == CPU2_ORIG_WORD) {
-        for (uint32_t i = 0; i < 73u; i++)
+        for (uint32_t i = 0; i < 56u; i++)
             MEM32(VIEW + CPU2_CODE_CPU1 + i * 4u) = k_cpu2_p2p_hook[i];
-        for (uint32_t i = 0; i < 32u; i++)
+        for (uint32_t i = 0; i < 108u; i++)
             MEM8(VIEW + CPU2_TMPL_CPU1 + i) = k_p2p_ie_tmpl[i];
         for (uint32_t i = 0; i < 8u; i++)
             MEM32(VIEW + CPU2_STAT_CPU1 + i * 4u) = 0u;
@@ -104,9 +113,9 @@ int m1_wifi_install_cpu2_p2p_hook(void) {
     if (MEM32(0xC0A02100u) != 0u) {
         uint32_t lw = MEM32(CPU2_LIVE_HOOK);
         if (lw == CPU2_ORIG_WORD) {
-            for (uint32_t i = 0; i < 73u; i++)
+            for (uint32_t i = 0; i < 56u; i++)
                 MEM32(CPU2_LIVE_CODE + i * 4u) = k_cpu2_p2p_hook[i];
-            for (uint32_t i = 0; i < 32u; i++)
+            for (uint32_t i = 0; i < 108u; i++)
                 MEM8(CPU2_LIVE_TMPL + i) = k_p2p_ie_tmpl[i];
             for (uint32_t i = 0; i < 8u; i++)
                 MEM32(CPU2_LIVE_STAT + i * 4u) = 0u;
@@ -132,9 +141,9 @@ void m1_wifi_uninstall_cpu2_p2p_hook(void) {
     if (MEM32(VIEW + CPU2_HOOK_CPU1) == CPU2_PATCH_WORD) {
         MEM32(VIEW + CPU2_HOOK_CPU1) = CPU2_ORIG_WORD;
     }
-    for (uint32_t i = 0; i < 73u; i++)
+    for (uint32_t i = 0; i < 56u; i++)
         MEM32(VIEW + CPU2_CODE_CPU1 + i * 4u) = 0u;
-    for (uint32_t i = 0; i < 32u; i++)
+    for (uint32_t i = 0; i < 108u; i++)
         MEM8(VIEW + CPU2_TMPL_CPU1 + i) = 0u;
     for (uint32_t i = 0; i < 8u; i++)
         MEM32(VIEW + CPU2_STAT_CPU1 + i * 4u) = 0u;
@@ -145,9 +154,9 @@ void m1_wifi_uninstall_cpu2_p2p_hook(void) {
     if (MEM32(0xC0A02100u) != 0u) {
         if (MEM32(CPU2_LIVE_HOOK) == CPU2_PATCH_WORD)
             MEM32(CPU2_LIVE_HOOK) = CPU2_ORIG_WORD;
-        for (uint32_t i = 0; i < 73u; i++)
+        for (uint32_t i = 0; i < 56u; i++)
             MEM32(CPU2_LIVE_CODE + i * 4u) = 0u;
-        for (uint32_t i = 0; i < 32u; i++)
+        for (uint32_t i = 0; i < 108u; i++)
             MEM8(CPU2_LIVE_TMPL + i) = 0u;
         for (uint32_t i = 0; i < 8u; i++)
             MEM32(CPU2_LIVE_STAT + i * 4u) = 0u;

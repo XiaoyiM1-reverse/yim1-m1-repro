@@ -718,14 +718,6 @@ void mta_step(void) {
             log_nl();
             mta_log_flush_sync();
         }
-        {
-            int vrc = m1_wifi_inject_p2p_ie();
-            log_raw("Direct P2P+WPS vndr_ie rc="); log_sdec(vrc); log_nl();
-            dev_log_begin("WIFI");
-            dev_log_str("P2P+WPS vndr_ie rc="); dev_log_s32(vrc);
-            dev_log_end(1);
-            mta_log_flush_sync();
-        }
         if (g_skip_ble_scan && g_dev_idx < mta_st.dev_count && g_devs[g_dev_idx].is_mta) {
             uint32_t i = g_dev_idx;
             log_raw("GATT handshake (selected) DEV#"); log_dec(i);
