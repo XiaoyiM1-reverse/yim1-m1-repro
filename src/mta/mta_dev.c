@@ -407,26 +407,50 @@ void dev_start_uvc_live(void) {
     dev_log_end(1);
 }
 
-void usb_plug_v(uint32_t arg) {
+int dev_usb_plug_hook(void) {
     if (dev_usb_mode == 1u) {
         dev_log_line("UVC", "plug_bypass -> start8", 1);
         dev_start_uvc_live();
-        return;
+        return 1;
     }
-    FW_USB_PLUG_ORIG(arg);
+    return 0;
 }
 
-void usb_unplug_v(uint32_t arg) {
+int dev_usb_unplug_hook(void) {
     if (g_uvc_nonblock) {
         g_uvc_nonblock = 0u;
         *(volatile uint8_t *)0xC14C76D7u = 0u;
         FW_UVC_STOP_ENC();
         FW_USB_STOP(8u);
         dev_log_line("UVC", "unplug stop8", 1);
-        return;
+        return 1;
     }
-    FW_USB_UNPLUG_ORIG(arg);
+    return 0;
 }
+
+__asm__(
+    ".text\n"
+    ".global usb_plug_v\n"
+    "usb_plug_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_usb_plug_hook\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  bxne lr\n"
+    "  push {r4, lr}\n"
+    "  ldr pc, =0x000B1C44\n"
+
+    ".global usb_unplug_v\n"
+    "usb_unplug_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_usb_unplug_hook\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  bxne lr\n"
+    "  push {r4, lr}\n"
+    "  ldr pc, =0x000B1CCC\n"
+    ".ltorg\n"
+);
 
 uint32_t dev_usb_override(uint32_t orig_mode) {
     uint32_t m = dev_usb_mode;
@@ -804,7 +828,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
 #ifdef EXT32PLUS
         {
             uint32_t paddr = PAGE_NOW;
-            rsp_str(&p, ",\"ota_chunk\":1024");
+            rsp_str(&p, ",\"ota_chunk\":768");
             rsp_str(&p, ",\"pid\":"); rsp_u32(&p, paddr ? MEM32(paddr) : 0u);
             rsp_str(&p, ",\"tab\":"); rsp_u32(&p, MEM32(0x416D6B24u) & 7u);
             rsp_str(&p, ",\"sub\":"); rsp_u32(&p, MEM32(0x416D5B40u));
@@ -908,37 +932,28 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         const char *vd = query_param(q, "d");
         if (vo && vd) {
             uint32_t off = parse_u32(vo);
-            char b64[1408];
-            uint8_t dec_buf[1024];
             size_t bl = 0;
-            while (vd[bl] && vd[bl] != '&' && bl + 1 < sizeof(b64)) {
-                char c = vd[bl];
-                if (c == '-') c = '+';
-                else if (c == '_') c = '/';
-                b64[bl++] = c;
-            }
-            b64[bl] = 0;
+            while (vd[bl] && vd[bl] != '&' && bl < 1408u) bl++;
             if (off == ota_len && off < OTA_MAX_F3) {
-                int dec = mta_b64_decode(b64, bl, dec_buf, sizeof(dec_buf));
+                if (ota_buf_used + 1024u > OTA_CHUNK_SZ) {
+                    if (ota_flush_tmp() != 0) {
+                        ota_st = 3u;
+                        ota_active = 0u;
+                        dev_log_line("OTA", "err_wr", 1);
+                        send_text(handle, "ERR_WR\n", 7, 1);
+                        return 1;
+                    }
+                }
+                uint8_t *dst = (uint8_t *)(OTA_STREAM_BUF + ota_buf_used);
+                int dec = mta_b64_decode(vd, bl, dst, OTA_CHUNK_SZ - ota_buf_used);
                 if (dec >= 0) {
                     uint32_t dlen = (uint32_t)dec;
-                    if (ota_buf_used + dlen > OTA_CHUNK_SZ) {
-                        if (ota_flush_tmp() != 0) {
-                            ota_st = 3u;
-                            ota_active = 0u;
-                            dev_log_line("OTA", "err_wr", 1);
-                            send_text(handle, "ERR_WR\n", 7, 1);
-                            return 1;
-                        }
-                    }
-                    volatile uint8_t *dst = (volatile uint8_t *)(OTA_STREAM_BUF + ota_buf_used);
-                    for (uint32_t i = 0u; i < dlen; i++) dst[i] = dec_buf[i];
                     if ((dlen & 3u) == 0u && (ota_len & 3u) == 0u) {
                         for (uint32_t i = 0u; i < dlen; i += 4u) {
-                            ota_rx_sum += (uint32_t)dec_buf[i] |
-                                          ((uint32_t)dec_buf[i + 1u] << 8) |
-                                          ((uint32_t)dec_buf[i + 2u] << 16) |
-                                          ((uint32_t)dec_buf[i + 3u] << 24);
+                            ota_rx_sum += (uint32_t)dst[i] |
+                                          ((uint32_t)dst[i + 1u] << 8) |
+                                          ((uint32_t)dst[i + 2u] << 16) |
+                                          ((uint32_t)dst[i + 3u] << 24);
                         }
                     }
                     ota_buf_used += dlen;

@@ -44,13 +44,17 @@ def cmd_push(path, max_attempts=2):
     print(f"Verified {path}: {len(data)} bytes ({len(data)/1024:.1f} KB)")
 
     chunk = CHUNK
-    try:
-        st0 = json.loads(http_get("/status"))
-        c0 = int(st0.get("ota_chunk", 0))
-        if 256 <= c0 <= 1024:
-            chunk = c0
-    except Exception:
-        pass
+    env_chunk = os.environ.get("M1_CHUNK")
+    if env_chunk:
+        chunk = int(env_chunk)
+    else:
+        try:
+            st0 = json.loads(http_get("/status"))
+            c0 = int(st0.get("ota_chunk", 0))
+            if 256 <= c0 <= 1024:
+                chunk = c0
+        except Exception:
+            pass
     print(f"Using OTA chunk size: {chunk} B")
 
     total = len(data)
