@@ -483,24 +483,44 @@ int dev_uvc_tx_hook(void *buf, uint32_t len) {
     return rc;
 }
 
-void dev_uvc_setcur_hook(const uint8_t *setup, const uint8_t *buf, uint32_t intf, uint32_t req) {
-    dev_log_begin("UVC");
-    dev_log_str("sc r="); dev_log_u32(req);
-    dev_log_str(" i="); dev_log_u32(intf);
-    if (setup) {
-        dev_log_str(" wl="); dev_log_u32((uint32_t)setup[6] | ((uint32_t)setup[7] << 8));
+int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf) {
+    int rc = ((int (*)(const uint8_t *, uint8_t *))0x0030B824u)(setup, buf);
+    if (!setup) return rc;
+    uint32_t req  = setup[1];
+    uint32_t wval = (uint32_t)setup[2] | ((uint32_t)setup[3] << 8);
+    uint32_t widx = (uint32_t)setup[4] | ((uint32_t)setup[5] << 8);
+    uint32_t wlen = (uint32_t)setup[6] | ((uint32_t)setup[7] << 8);
+    uint32_t mfs = 0u, mps = 0u, fi = 0u;
+    int is_vs = (widx == 1u && (wval == 0x0100u || wval == 0x0200u));
+    if (is_vs && buf && ((req == 1u && wlen >= 26u) || (req >= 0x81u && rc >= 26))) {
+        mfs = (uint32_t)buf[18] | ((uint32_t)buf[19] << 8) |
+              ((uint32_t)buf[20] << 16) | ((uint32_t)buf[21] << 24);
+        mps = (uint32_t)buf[22] | ((uint32_t)buf[23] << 8) |
+              ((uint32_t)buf[24] << 16) | ((uint32_t)buf[25] << 24);
+        if (rc >= 31 || wlen >= 31u) fi = buf[30];
+        if (req >= 0x81u && rc >= 26) {
+            if (mfs >= 512u && (mps == 0u || mps > mfs)) {
+                uint32_t nmps = mfs & ~511u;
+                buf[22] = (uint8_t)(nmps & 0xFFu);
+                buf[23] = (uint8_t)((nmps >> 8) & 0xFFu);
+                buf[24] = (uint8_t)((nmps >> 16) & 0xFFu);
+                buf[25] = (uint8_t)((nmps >> 24) & 0xFFu);
+            }
+            if (rc >= 31 && (buf[30] & 0xFCu)) buf[30] = 0x03u;
+        }
     }
-    if (buf) {
-        uint32_t mfs = (uint32_t)buf[18] | ((uint32_t)buf[19] << 8) |
-                       ((uint32_t)buf[20] << 16) | ((uint32_t)buf[21] << 24);
-        uint32_t mps = (uint32_t)buf[22] | ((uint32_t)buf[23] << 8) |
-                       ((uint32_t)buf[24] << 16) | ((uint32_t)buf[25] << 24);
-        dev_log_str(" fmt="); dev_log_u32(buf[2]);
-        dev_log_str(" frm="); dev_log_u32(buf[3]);
-        dev_log_str(" mfs="); dev_log_u32(mfs);
-        dev_log_str(" mps="); dev_log_u32(mps);
+    dev_log_begin("UVC");
+    dev_log_str("e r="); dev_log_u32(req);
+    dev_log_str(" v="); dev_log_u32(wval);
+    dev_log_str(" i="); dev_log_u32(widx);
+    dev_log_str(" rc="); dev_log_s32(rc);
+    if (is_vs && buf) {
+        dev_log_str(" m="); dev_log_u32(mfs);
+        dev_log_str("/"); dev_log_u32(mps);
+        dev_log_str("/"); dev_log_u32(fi);
     }
     dev_log_end(1);
+    return rc;
 }
 
 __asm__(
@@ -534,14 +554,6 @@ __asm__(
     "  bxne lr\n"
     "  push {r0, r1, r4, lr}\n"
     "  ldr pc, =0x00150AB0\n"
-
-    ".global uvc_setcur_v\n"
-    "uvc_setcur_v:\n"
-    "  push {r0-r3, r12, lr}\n"
-    "  bl dev_uvc_setcur_hook\n"
-    "  pop {r0-r3, r12, lr}\n"
-    "  push {r3, r4, r5, r6, r7, r8, sl, fp, lr}\n"
-    "  ldr pc, =0x0030B398\n"
     ".ltorg\n"
 );
 

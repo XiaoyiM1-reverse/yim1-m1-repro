@@ -19,7 +19,7 @@ extern void usb_sel_v(void);
 void usb_plug_v(uint32_t arg);
 void usb_unplug_v(uint32_t arg);
 extern void usb_ui_v(void);
-extern void uvc_setcur_v(void);
+int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf);
 int dev_uvc_tx_hook(void *buf, uint32_t len);
 
 /* Directly launch official UVC live-view streaming (0x0E6CB0 + 0x2FE0E8(0x12)) */
