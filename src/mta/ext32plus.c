@@ -1148,6 +1148,12 @@ void ext_begin(void) {
         dcache_drop(0x0B1958u, 0x0B195Bu);
         icache_flush();
     }
+    /* NOP bne #0x30a188 at 0x0030A160 so UVC mode 8 also starts the ISP live-view pump */
+    if (MEM32(VIEW + 0x30A160u) == 0x1A000008u) {
+        MEM32(VIEW + 0x30A160u) = 0xE1A00000u;
+        dcache_drop(0x30A160u, 0x30A163u);
+        icache_flush();
+    }
     ena_dsp();
 
     dev_log_begin("BOOT");

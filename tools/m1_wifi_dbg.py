@@ -43,6 +43,16 @@ def cmd_push(path, max_attempts=2):
     verify_m1plus(data)
     print(f"Verified {path}: {len(data)} bytes ({len(data)/1024:.1f} KB)")
 
+    chunk = CHUNK
+    try:
+        st0 = json.loads(http_get("/status"))
+        c0 = int(st0.get("ota_chunk", 0))
+        if 256 <= c0 <= 1024:
+            chunk = c0
+    except Exception:
+        pass
+    print(f"Using OTA chunk size: {chunk} B")
+
     total = len(data)
     for attempt in range(1, max_attempts + 1):
         if attempt > 1:
@@ -51,14 +61,14 @@ def cmd_push(path, max_attempts=2):
         if not r.startswith("OK"):
             raise RuntimeError(f"reset failed: {r}")
 
-        for off in range(0, total, CHUNK):
-            part = data[off:off + CHUNK]
+        for off in range(0, total, chunk):
+            part = data[off:off + chunk]
             b64 = base64.urlsafe_b64encode(part).decode("ascii")
             resp = http_get(f"/up?o={off}&d={b64}").strip()
             if not resp.startswith("OK"):
                 raise RuntimeError(f"chunk at {off} failed: {resp}")
-            done = min(off + CHUNK, total)
-            if off % (CHUNK * 16) == 0 or done == total:
+            done = min(off + chunk, total)
+            if off % (chunk * 16) == 0 or done == total:
                 print(f"\r  uploading: {done}/{total} bytes ({100*done//total}%)", end="", flush=True)
         print()
 

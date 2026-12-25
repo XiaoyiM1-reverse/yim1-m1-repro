@@ -401,27 +401,55 @@ void mta_aes256_ctr(const uint8_t key[32], const uint8_t iv[16],
 }
 
 /* ------------------------------------------------------------- AES-128-GCM */
-static void ghash_mul(uint8_t x[16], const uint8_t h[16]) {
-    uint8_t z[16], v[16];
-    mta_memset(z, 0, 16);
-    mta_memcpy(v, h, 16);
-    for (int i = 0; i < 128; i++) {
-        if ((x[i >> 3] >> (7 - (i & 7))) & 1) {
-            for (int j = 0; j < 16; j++) z[j] ^= v[j];
+/* 4-bit Shoup GHASH table (GF(2^128) mod x^128 + x^7 + x^2 + x + 1, reflected) */
+static const uint16_t GHASH_R4[16] = {
+    0x0000, 0x1C20, 0x3840, 0x2460, 0x7080, 0x6CA0, 0x48C0, 0x54E0,
+    0xE100, 0xFD20, 0xD940, 0xC560, 0x9180, 0x8DA0, 0xA9C0, 0xB5E0
+};
+
+static void ghash_init(uint8_t tbl[16][16], const uint8_t h[16]) {
+    mta_memset(tbl[0], 0, 16);
+    mta_memcpy(tbl[8], h, 16);
+    for (int i = 4; i >= 1; i >>= 1) {
+        int lsb = tbl[i << 1][15] & 1;
+        for (int j = 15; j > 0; j--)
+            tbl[i][j] = (uint8_t)((tbl[i << 1][j] >> 1) | (tbl[i << 1][j - 1] << 7));
+        tbl[i][0] = (uint8_t)(tbl[i << 1][0] >> 1);
+        if (lsb) tbl[i][0] ^= 0xE1;
+    }
+    for (int i = 2; i < 16; i <<= 1) {
+        for (int j = 1; j < i; j++) {
+            for (int k = 0; k < 16; k++)
+                tbl[i + j][k] = tbl[i][k] ^ tbl[j][k];
         }
-        int lsb = v[15] & 1;
-        for (int j = 15; j > 0; j--) v[j] = (uint8_t)((v[j] >> 1) | (v[j - 1] << 7));
-        v[0] >>= 1;
-        if (lsb) v[0] ^= 0xE1;
+    }
+}
+
+static void ghash_mul_tbl(uint8_t x[16], const uint8_t tbl[16][16]) {
+    uint8_t z[16];
+    mta_memset(z, 0, 16);
+    for (int i = 15; i >= 0; i--) {
+        uint8_t b = x[i];
+        for (int k = 0; k < 2; k++) {
+            uint8_t nib = (k == 0) ? (b & 0x0Fu) : (uint8_t)(b >> 4);
+            uint8_t c = z[15] & 0x0Fu;
+            for (int j = 15; j > 0; j--)
+                z[j] = (uint8_t)((z[j] >> 4) | (z[j - 1] << 4));
+            z[0] >>= 4;
+            uint16_t r = GHASH_R4[c];
+            z[0] ^= (uint8_t)(r >> 8);
+            z[1] ^= (uint8_t)(r & 0xFFu);
+            for (int j = 0; j < 16; j++) z[j] ^= tbl[nib][j];
+        }
     }
     mta_memcpy(x, z, 16);
 }
 
-static void ghash_update(uint8_t y[16], const uint8_t h[16], const uint8_t *d, size_t len) {
+static void ghash_update(uint8_t y[16], const uint8_t tbl[16][16], const uint8_t *d, size_t len) {
     while (len > 0) {
         size_t take = (len > 16) ? 16 : len;
         for (size_t i = 0; i < take; i++) y[i] ^= d[i];
-        ghash_mul(y, h);
+        ghash_mul_tbl(y, tbl);
         d += take; len -= take;
     }
 }
@@ -447,16 +475,17 @@ static void gcm_compute_tag(const mta_aes_ctx *ctx, const uint8_t h[16],
                             const uint8_t *aad, size_t aad_len,
                             const uint8_t *ct, size_t ct_len,
                             uint8_t tag[16]) {
-    uint8_t y[16], lens[16], s[16];
+    uint8_t y[16], lens[16], s[16], tbl[16][16];
+    ghash_init(tbl, h);
     mta_memset(y, 0, 16);
-    ghash_update(y, h, aad, aad_len);
-    ghash_update(y, h, ct, ct_len);
+    ghash_update(y, tbl, aad, aad_len);
+    ghash_update(y, tbl, ct, ct_len);
     uint64_t ab = (uint64_t)aad_len * 8, cb = (uint64_t)ct_len * 8;
     store_be32(lens + 0,  (uint32_t)(ab >> 32));
     store_be32(lens + 4,  (uint32_t)(ab));
     store_be32(lens + 8,  (uint32_t)(cb >> 32));
     store_be32(lens + 12, (uint32_t)(cb));
-    ghash_update(y, h, lens, 16);
+    ghash_update(y, tbl, lens, 16);
     mta_aes_encrypt_block(ctx, j0, s);
     for (int i = 0; i < 16; i++) tag[i] = y[i] ^ s[i];
 }

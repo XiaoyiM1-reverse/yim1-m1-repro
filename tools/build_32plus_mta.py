@@ -42,10 +42,10 @@ PLUS = 0xC15DA000
 PLUS_LOW = PLUS & 0x0FFFFFFF      # 0x015DA000
 PLUSMAX = 0xFD000
 EXT_BASE = 0x01632600             # Right after author's orig_main (0x58600)
-ADRP_OFF = 0x71000                # New file offset of untouched "ADRP" overlay (VA 0x0164B000)
-EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x18A00 = 100,864 B
-EXT_BSS = 0x416A0C00              # Strictly after ADRP end (0x416A09E4)
-EXT_BSS_SZ = 0x2400               # 9,216 B (0x416A0C00..0x416A2FFF)
+ADRP_OFF = 0x71400                # New file offset of untouched "ADRP" overlay (VA 0x0164B400)
+EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x18E00 = 101,888 B
+EXT_BSS = 0x416A0E00              # Strictly after ADRP end (0x416A0DE4)
+EXT_BSS_SZ = 0x2200               # 8,704 B (0x416A0E00..0x416A2FFF)
 MTA_RAM = 0x416A3000              # 0x416A3000..0x416AFFFF (52 KB, strictly < 0x416B0000!)
 
 SRC = [

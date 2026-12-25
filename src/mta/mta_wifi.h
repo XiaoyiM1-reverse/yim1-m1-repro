@@ -15,7 +15,6 @@ int  m1_wifi_start_ap(const char *ssid, const char *psk);
 void m1_wifi_stop_ap(void);
 void m1_wifi_get_mac_str(char out[18]);
 int  m1_wifi_get_ver(char *out, int cap);
-int  m1_wifi_inject_p2p_ie(void);
 int  m1_wifi_install_cpu2_p2p_hook(void);
 void m1_wifi_uninstall_cpu2_p2p_hook(void);
 void m1_wifi_set_p2p_enable(int enable);
