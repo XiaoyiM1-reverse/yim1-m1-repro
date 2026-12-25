@@ -23,6 +23,7 @@ void mta_start_send_dev(uint32_t mode, uint32_t dev_idx);
 void mta_set_target_file(const char *path);
 int  mta_get_dev_label(uint32_t idx, char *out, int cap);
 void mta_stop(void);
+void mta_close_session(void);
 void mta_tick(uint32_t restarted); /* called from pages_tick() on GUI/main task */
 void mta_step(void);               /* short non-blocking slices in worker task */
 const void *mta_log_ptr(void);

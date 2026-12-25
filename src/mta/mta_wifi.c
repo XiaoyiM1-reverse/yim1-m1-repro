@@ -6,10 +6,13 @@
 #define MEM32(a)         (*(volatile uint32_t *)(a))
 #define MEM8(a)          (*(volatile uint8_t *)(a))
 
-#define WIFI_STATE_ADDR  0xC1434550u
-#define WIFI_SSID_ADDR   0xC1434554u
-#define WIFI_PSK_ADDR    0xC1434575u
-#define WIFI_MAC_ADDR    0xC1557774u
+#define WIFI_CTX_ADDR      0xC1434548u
+#define WIFI_STOPPING_ADDR 0xC143454Cu
+#define WIFI_STATE_ADDR    0xC1434550u
+#define WIFI_SSID_ADDR     0xC1434554u
+#define WIFI_PSK_ADDR      0xC1434575u
+#define WIFI_ACTIVE_BYTE   0xC15149DAu
+#define WIFI_MAC_ADDR      0xC1557774u
 
 /* CPU2 Broadcom BCM43430A1 image in CPU1 DRAM (copied to 0xDFC90000 by 0x42EB90) */
 #define CPU2_HOOK_CPU1   0x0047FA08u  /* CPU2 0xDFCCEC08: bl #0xdfcd23e0 (closednet) */
@@ -33,13 +36,16 @@ typedef int  (*fn_wifi_state_t)(void);
 typedef void (*fn_wifi_start_t)(int);
 typedef void (*fn_wifi_stop_t)(void);
 typedef void (*fn_wifi_restore_t)(void);
+typedef void (*fn_wifi_worker_start_t)(const void *req);
 typedef int  (*fn_bcm_iovar_t)(const char *name, void *data, uint32_t data_len, uint8_t is_set, uint8_t if_idx);
 
-#define FW_WIFI_STATE    ((fn_wifi_state_t)0x00163A54u)
-#define FW_WIFI_START    ((fn_wifi_start_t)0x00163858u)
-#define FW_WIFI_STOP     ((fn_wifi_stop_t)0x001639ECu)
-#define FW_WIFI_RESTORE  ((fn_wifi_restore_t)0x00163620u)
-#define FW_BCM_IOVAR     ((fn_bcm_iovar_t)0x00435150u)
+#define FW_WIFI_STATE        ((fn_wifi_state_t)0x00163A54u)
+#define FW_WIFI_START        ((fn_wifi_start_t)0x00163858u)
+#define FW_WIFI_STOP         ((fn_wifi_stop_t)0x001639ECu)
+#define FW_WIFI_RESTORE      ((fn_wifi_restore_t)0x00163620u)
+#define FW_WIFI_WORKER_START ((fn_wifi_worker_start_t)0x00024BE8u)
+#define FW_WIFI_START_CB     0x001637A0u
+#define FW_BCM_IOVAR         ((fn_bcm_iovar_t)0x00435150u)
 
 /* Capstone-verified gated ARM32 hook placed at CPU2 0xDFD76C94..0xDFD76D73 (56 words):
  *   1. Calls original closednet(r0, r1, r2); aborts on non-zero return.
@@ -173,6 +179,10 @@ int m1_wifi_state(void) {
     return FW_WIFI_STATE();
 }
 
+int m1_wifi_is_stopping(void) {
+    return (MEM32(WIFI_STOPPING_ADDR) == 1u) ? 1 : 0;
+}
+
 int m1_wifi_start_ap(const char *ssid, const char *psk) {
     int st = FW_WIFI_STATE();
     int is_p2p = (ssid && mta_strncmp(ssid, "DIRECT-", 7) == 0) ? 1 : 0;
@@ -181,17 +191,24 @@ int m1_wifi_start_ap(const char *ssid, const char *psk) {
     dev_log_str(" cur_st="); dev_log_s32(st);
     dev_log_str(" p2p_en="); dev_log_s32(is_p2p);
     dev_log_end(1);
-    if (st != 0) return 0;
+    if (st != 0 || MEM32(WIFI_CTX_ADDR) == 1u) return 0;
     if (is_p2p) {
         m1_wifi_install_cpu2_p2p_hook();
         m1_wifi_set_p2p_enable(1);
     } else {
         m1_wifi_uninstall_cpu2_p2p_hook();
     }
-    mta_strcopy((char *)WIFI_SSID_ADDR, ssid, 33);
-    mta_strcopy((char *)WIFI_PSK_ADDR, psk, 65);
-    FW_WIFI_START(0);
-    FW_WIFI_RESTORE();
+    /* Headless SoftAP start (bypasses FW_WIFI_START's 0x001862D4(2) page switch to QR page 0x1D00) */
+    MEM32(WIFI_CTX_ADDR) = 1u;
+    MEM32(WIFI_STATE_ADDR) = 1u;
+    MEM8(WIFI_ACTIVE_BYTE) = 1u;
+    uint8_t req[0x6C];
+    mta_memset(req, 0, sizeof(req));
+    *(uint32_t *)(req + 0x00) = 0u;
+    mta_strcopy((char *)(req + 0x04), ssid, 33);
+    mta_strcopy((char *)(req + 0x25), psk, 65);
+    *(uint32_t *)(req + 0x68) = FW_WIFI_START_CB;
+    FW_WIFI_WORKER_START(req);
     return 1;
 }
 

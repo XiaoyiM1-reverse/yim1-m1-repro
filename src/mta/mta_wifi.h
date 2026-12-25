@@ -10,6 +10,7 @@
 
 /* 0 = off, 1 = on (no phone), 2 = phone has DHCP address */
 int  m1_wifi_state(void);
+int  m1_wifi_is_stopping(void);
 int  m1_wifi_start_ap(const char *ssid, const char *psk);
 void m1_wifi_stop_ap(void);
 void m1_wifi_get_mac_str(char out[18]);

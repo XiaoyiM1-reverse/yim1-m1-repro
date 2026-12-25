@@ -44,6 +44,10 @@ UI_STRINGS = [
     "选择手机",
     "重扫",
     "关闭",
+    "发送完成",
+    "等待接收",
+    "扫描中",
+    "连接中",
 ]
 
 # Full printable ASCII uppercase/digits/symbols (lowercase mapped to uppercase in C)

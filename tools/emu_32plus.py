@@ -269,6 +269,34 @@ def main():
         r = e.call(sym["dev_usb_select"], 0)
         assert r == want, f"BUG: dev_usb_select mode={mode} returned {r}, expected {want}"
     print("[PASS] dev_usb_select: mode 0->0 (MSC), 1->3 (UVC), 2->1 (PTP)")
+
+    # ------------------------------------------------------------------ Test 4: Headless SoftAP start
+    ap_reqs = []
+    qr_page_called = [0]
+    e.hooks[0x001862D4] = lambda m: (qr_page_called.__setitem__(0, qr_page_called[0] + 1), True)[1]
+    e.hooks[0x00024BE8] = lambda m: (ap_reqs.append(m.read_bytes(m.r[0], 0x6C)), True)[1]
+    e.hooks[0x00163A54] = lambda m: (m.r.__setitem__(0, 0), True)[1]  # FW_WIFI_STATE() == 0
+    e.w32(0xC1434548, 0)
+    e.w32(0xC1434550, 0)
+    e.write_bytes(0xC15149DA, b"\x00")
+    ssid_buf = 0xC1420300
+    psk_buf = 0xC1420340
+    e.write_bytes(ssid_buf, b"DIRECT-M1-YIM1\x00")
+    e.write_bytes(psk_buf, b"12345678\x00")
+    ret = e.call(sym["m1_wifi_start_ap"], ssid_buf, psk_buf)
+    assert ret == 1, f"BUG: m1_wifi_start_ap returned {ret}, expected 1"
+    assert qr_page_called[0] == 0, "BUG: headless SoftAP called QR page switch 0x001862D4!"
+    assert len(ap_reqs) == 1, f"BUG: expected 1 call to 0x00024BE8, got {len(ap_reqs)}"
+    req = ap_reqs[0]
+    mode = struct.unpack_from("<I", req, 0x00)[0]
+    got_ssid = req[0x04:0x25].split(b"\x00", 1)[0].decode("ascii")
+    got_psk = req[0x25:0x66].split(b"\x00", 1)[0].decode("ascii")
+    got_cb = struct.unpack_from("<I", req, 0x68)[0]
+    assert mode == 0, f"BUG: req.mode={mode}, expected 0"
+    assert got_ssid == "DIRECT-M1-YIM1", f"BUG: req.ssid={got_ssid!r}"
+    assert got_psk == "12345678", f"BUG: req.psk={got_psk!r}"
+    assert got_cb == 0x001637A0, f"BUG: req.cb=0x{got_cb:08X}, expected 0x001637A0"
+    print("[PASS] Headless SoftAP: 0x001862D4 NOT called, 0x00024BE8 req OK (mode=0, DIRECT-M1-YIM1, cb=0x001637A0)")
     print(f"[DONE] All ARM emulator checks PASSED! Screenshots saved to {SHOT_DIR}")
 
 

@@ -84,6 +84,8 @@ static volatile uint32_t g_dev_idx;
 static volatile uint32_t g_ap_wait_t0;
 static volatile uint32_t g_last_wst;  /* 0 unset, else wst + 1 */
 static volatile uint32_t g_saw_ap_up;
+static volatile uint32_t g_mta_owns_ap;
+static volatile uint32_t g_stop_wait_t0;
 static volatile uint32_t g_handshake_done;
 static volatile int32_t  g_srv_fd;    /* 0 closed, else fd + 1 */
 static volatile int32_t  g_ws_fd;     /* 0 closed, else fd + 1 */
@@ -467,6 +469,10 @@ int mta_get_dev_label(uint32_t idx, char *out, int cap) {
 /* ----------------------------------------------------------- Public triggers */
 void mta_start_scan(void) {
     if (mta_st.state >= 1 && mta_st.state <= 4) return;
+    if (g_mta_owns_ap) {
+        m1_wifi_stop_ap();
+        g_mta_owns_ap = 0;
+    }
     g_stop = 0;
     g_scan_only = 1;
     g_skip_ble_scan = 0;
@@ -522,11 +528,27 @@ void mta_start_send_dev(uint32_t mode, uint32_t dev_idx) {
 
 void mta_stop(void) {
     g_stop = 1;
-    m1_wifi_stop_ap();
+    if (!g_worker_busy) close_sockets();
+    if (g_mta_owns_ap) {
+        m1_wifi_stop_ap();
+        g_mta_owns_ap = 0;
+    }
     if (mta_st.state >= 1 && mta_st.state <= 4) {
         mta_log("USER STOP");
         mta_st.state = 6;
         if (!g_worker_busy) post_job(2);
+    }
+}
+
+void mta_close_session(void) {
+    g_stop = 1;
+    if (!g_worker_busy) close_sockets();
+    if (g_mta_owns_ap) {
+        m1_wifi_stop_ap();
+        g_mta_owns_ap = 0;
+    }
+    if (mta_st.state >= 1 && mta_st.state <= 4) {
+        mta_st.state = 6;
     }
 }
 
@@ -555,8 +577,14 @@ void mta_tick(uint32_t restarted) {
             post_job(2);
             return;
         }
+        if (m1_wifi_is_stopping()) {
+            if (g_stop_wait_t0 == 0) g_stop_wait_t0 = now_ms();
+            if (now_ms() - g_stop_wait_t0 < 3000u) return;
+        }
+        g_stop_wait_t0 = 0;
         mta_log("Starting SoftAP SSID=" MTA_AP_SSID " PSK=" MTA_AP_PSK " IP=" MTA_AP_IP);
         int ap_ok = m1_wifi_start_ap(MTA_AP_SSID, MTA_AP_PSK);
+        if (ap_ok == 1) g_mta_owns_ap = 1;
         log_raw("SoftAP start ret="); log_sdec(ap_ok);
         log_raw(" wifi_st="); log_sdec(m1_wifi_state()); log_nl();
         g_ap_wait_t0 = now_ms();
@@ -634,7 +662,6 @@ void mta_tick(uint32_t restarted) {
             }
             if (g_ws_stage == 3 && g_dl_done_t0 > 0 && (now_ms() - g_dl_done_t0 > 5000u)) {
                 close_sockets();
-                m1_wifi_uninstall_cpu2_p2p_hook();
                 mta_log("Transfer finished (post-download wait done)");
                 mta_st.state = 5;
                 post_job(2);
@@ -652,6 +679,8 @@ void mta_step(void) {
 
     if (kind == 1) {
         if (!g_skip_ble_scan) {
+            for (int w = 0; w < 20 && !g_stop && m1_wifi_is_stopping(); w++)
+                dly_tsk(50);
             mta_scan_diag diag;
             int n = m1_ble_scan(g_devs, MTA_BLE_MAX_DEVS, 4000, &g_stop,
                                 g_raw_evs, &diag, mta_log);
@@ -895,11 +924,9 @@ void mta_step(void) {
                 close_ws_socket();
                 if (g_ws_stage == 3) {
                     close_sockets();
-                    m1_wifi_set_p2p_enable(0);
                     mta_st.state = 5;
                 } else if (g_ws_stage > 0) {
                     close_sockets();
-                    m1_wifi_set_p2p_enable(0);
                     mta_st.state = 6;
                 }
                 mta_log_flush_sync();
@@ -937,12 +964,10 @@ void mta_step(void) {
                             if (stype == 1) {
                                 mta_log("TRANSFER COMPLETE");
                                 close_sockets();
-                                m1_wifi_set_p2p_enable(0);
                                 mta_st.state = 5;
                             } else if (stype == 3) {
                                 mta_log("USER REFUSED");
                                 close_sockets();
-                                m1_wifi_set_p2p_enable(0);
                                 mta_st.err = -3;
                                 mta_st.state = 6;
                             }

@@ -136,6 +136,7 @@ static u32 g_blen;
 static u32 g_pb_mode;      /* 0 none, 1 chooser, 2 MTA picker, 3 author AirDrop */
 static u32 g_pb_mode_t0;
 static u32 g_pb_last_pid;
+static u32 g_pb_last_dev;
 static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
 static s32 g_pb_down_x;
@@ -599,10 +600,14 @@ static void draw_pb_mta_picker(void) {
 
     ext_fill_rect(30, 290, 660, 78, C_HDR_BG);
     const char *hint = "安卓互传";
-    if (mta_st.state == 4u) hint = "发送中";
-    else if (mta_st.state == 5u && mta_st.sent_bytes > 0u) hint = "发送";
+    if (mta_st.state == 1u) hint = "扫描中";
+    else if (mta_st.state == 2u || mta_st.state == 3u) hint = "连接中";
+    else if (mta_st.state == 4u) hint = (mta_st.sent_bytes > 0u) ? "发送中" : "等待接收";
+    else if (mta_st.state == 5u && mta_st.sent_bytes > 0u) hint = "发送完成";
     else if (mta_st.state == 6u) hint = "重试 >";
-    ext_draw_utf8(280, 316, hint, k_ramp_amber, 660);
+    int hw = ext_measure_utf8(hint);
+    int hx = 30 + (660 - hw) / 2;
+    ext_draw_utf8(hx, 316, hint, k_ramp_amber, 680);
 
     ext_fill_rect(30, 400, 310, 62, C_HDR_BG);
     ext_draw_utf8(158, 419, "重扫", k_ramp_amber, 330);
@@ -661,8 +666,8 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
     if (!msg) return;
     u32 id = msg[2];
     if (id == 0x10054u || id == 0x10055u) {
-        if (g_pb_mode == 2u && mta_st.state >= 1u && mta_st.state <= 4u)
-            mta_stop();
+        if (g_pb_mode == 2u)
+            mta_close_session();
         clear_pb_overlay();
         g_pb_mode = 0u;
         g_pb_down = 0u;
@@ -721,21 +726,37 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
                 AUTHOR_PAGE_SWITCH(0xC09BBF58u, 0x0A00u);
             }
         } else if (g_pb_mode == 2u) {
-            if (y >= 124 && y < 264) {
+            if (y >= 60 && y < 120) {
+                if (mta_st.state >= 1u && mta_st.state <= 4u)
+                    mta_stop();
+                else
+                    mta_start_scan();
+                request_pb_redraw();
+            } else if (y >= 124 && y < 264) {
                 u32 idx = (u32)((y - 124) / 70);
                 char tmp[8];
-                if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
+                if (mta_st.state < 1u || mta_st.state > 4u) {
+                    if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
+                        g_pb_last_dev = idx;
+                        mta_set_target_file(g_pb_photo_path);
+                        mta_start_send_dev(0u, idx);
+                        request_pb_redraw();
+                    }
+                }
+            } else if (y >= 290 && y < 370) {
+                if (mta_st.state == 6u) {
                     mta_set_target_file(g_pb_photo_path);
-                    mta_start_send_dev(0u, idx);
+                    mta_start_send_dev(0u, g_pb_last_dev);
                     request_pb_redraw();
                 }
             } else if (y >= 400 && y <= 470) {
                 if (x < 360) {
+                    if (mta_st.state >= 1u && mta_st.state <= 4u)
+                        mta_stop();
                     mta_start_scan();
                     request_pb_redraw();
                 } else {
-                    if (mta_st.state >= 1u && mta_st.state <= 4u)
-                        mta_stop();
+                    mta_close_session();
                     clear_pb_overlay();
                     g_pb_mode = 0u;
                     AUTHOR_PAGE_SWITCH(0xC09BBF58u, 0x0A00u);
@@ -750,8 +771,7 @@ void ext_4004_exit(void) {
     if (g_pb_mode == 3u) {
         AUTHOR_4004_EXIT();
     } else {
-        if (g_pb_mode == 2u && mta_st.state >= 1u && mta_st.state <= 4u)
-            mta_stop();
+        mta_close_session();
         clear_pb_overlay();
     }
     g_pb_mode = 0u;
