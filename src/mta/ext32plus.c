@@ -30,6 +30,7 @@
 #endif
 
 #define PAGE_SETTINGS       0x0B00u   /* 全部设置 (6-tab Settings screen on Plane 3) */
+#define PAGE_PLAYBACK       0x4004u   /* Playback screen (author AirDrop swipe-up entry) */
 #define SUB_BASIC_SETTINGS  0x32u     /* 设置 -> 基础设置 (Rows 0..3 used, Row 4..5 free!) */
 #define GLOBAL_MSG_PTR      0xC09BBFD0u
 #define AUTHOR_OSD_PLANE    MEM32(0x416D6ACCu)
@@ -41,10 +42,14 @@ typedef void (*fn_osd_flush_t)(u32 zero, u32 mask);
 typedef void (*fn_void_t)(void);
 typedef u32  (*fn_u32_void_t)(void);
 typedef u32  (*fn_global_msg_t)(u32 ctx, const u32 *msg);
+typedef void (*fn_pb_name_t)(char *out, int idx);
+typedef void (*fn_airdrop_t)(u32 arg);
 
 #define FW_OSD_FLUSH(z, m)      ((fn_osd_flush_t)0x0004B5B8u)((z), (m))
 #define AUTHOR_DRAW_0B00_FULL() ((fn_void_t)0x015ED2D1u)()
 #define AUTHOR_NEW_UI_ON()      (((fn_u32_void_t)0x015F8798u)())
+#define FW_PLAYBACK_NAME        ((fn_pb_name_t)0x0015FB60u)
+#define AUTHOR_AIRDROP_OPEN     ((fn_airdrop_t)0x015F7875u)
 
 #define BL_OP           0xEB000000u
 #define B_OP            0xEA000000u
@@ -113,6 +118,14 @@ static u32 g_cpu2_rc;
 static u32 g_logged_tick;
 static char g_blog[1024];
 static u32 g_blen;
+
+/* Playback (0x4004) swipe-up 2-way chooser state (all zero-initialized in .bss) */
+static u32 g_pb_mode;      /* 0 none, 1 chooser (AirDrop vs MTA), 2 MTA phone picker */
+static u32 g_pb_down;
+static s32 g_pb_x0;
+static s32 g_pb_y0;
+static char g_pb_photo_path[64];
+static char g_pb_photo_name[20];
 
 __asm__(
     ".section .text.entry, \"ax\"\n"
@@ -410,6 +423,7 @@ static void handle_settings_click(int x, int y) {
     int row = (y - HDR_H) / ROW_H;
     if (row == 0) {
         dev_usb_mode = (dev_usb_mode + 1u) % 3u;
+        dev_apply_usb_mode();
         dev_log_begin("UI");
         dev_log_str("USB -> "); dev_log_u32(dev_usb_mode);
         dev_log_end(1);
@@ -455,7 +469,195 @@ static void log_ui_tap(u32 id, int x, int y, u32 sub, u32 pane) {
     dev_log_end(0);
 }
 
+static int ext_adrp_active(void) {
+    if (MEM32(0x416D6D64u) == 0u) return 0;
+    return (MEM32(0x4567A2BCu) != 0u ||
+            MEM32(0x4567A380u) != 0u ||
+            MEM32(0x4567A30Cu) != 0u ||
+            MEM32(0x4567B6C4u) != 0u ||
+            MEM32(0x4567B96Cu) != 0u) ? 1 : 0;
+}
+
+static void read_current_playback_photo(void) {
+    char fraw[8], nraw[20];
+    for (int i = 0; i < 8; i++) fraw[i] = ((volatile const char *)0xC14038D4u)[i];
+    for (int i = 0; i < 20; i++) nraw[i] = 0;
+    FW_PLAYBACK_NAME(nraw, -1);
+
+    int np = 0;
+    for (int i = 0; i < 12 && nraw[i] && nraw[i] != ' '; i++)
+        g_pb_photo_name[np++] = nraw[i];
+    g_pb_photo_name[np] = 0;
+
+    int p = 0;
+    const char *pfx = "\\DCIM\\";
+    while (*pfx) g_pb_photo_path[p++] = *pfx++;
+    for (int i = 0; i < 8 && fraw[i] && fraw[i] != ' ' && p + 2 < (int)sizeof(g_pb_photo_path); i++)
+        g_pb_photo_path[p++] = fraw[i];
+    if (p + 1 < (int)sizeof(g_pb_photo_path)) g_pb_photo_path[p++] = '\\';
+    for (int i = 0; i < np && p + 1 < (int)sizeof(g_pb_photo_path); i++)
+        g_pb_photo_path[p++] = g_pb_photo_name[i];
+    g_pb_photo_path[p] = 0;
+}
+
+static void clear_pb_overlay(void) {
+    ext_fill_rect(0, 120, SCREEN_W, SCREEN_H - 120, 0u);
+    FW_OSD_FLUSH(0u, 4u);
+}
+
+static void draw_pb_chooser(void) {
+    ext_fill_rect(0, 276, SCREEN_W, SCREEN_H - 276, C_BG_RIGHT);
+    ext_fill_rect(0, 276, SCREEN_W, 2, C_LINE);
+    ext_draw_utf8(28, 294, "发送当前照片", k_ramp_white, 260);
+    if (g_pb_photo_name[0])
+        ext_draw_utf8(200, 294, g_pb_photo_name, k_ramp_amber, SCREEN_W - 24);
+
+    /* 3 button cards: 隔空投送 | 安卓互传 | 取消 */
+    ext_fill_rect(30, 350, 225, 90, C_HDR_BG);
+    ext_draw_utf8(92, 382, "隔空投送", k_ramp_amber, 250);
+    ext_fill_rect(275, 350, 225, 90, C_HDR_BG);
+    ext_draw_utf8(337, 382, "安卓互传", k_ramp_amber, 495);
+    ext_fill_rect(520, 350, 170, 90, C_HDR_BG);
+    ext_draw_utf8(578, 382, "取消", k_ramp_white, 685);
+    FW_OSD_FLUSH(0u, 4u);
+}
+
+static void draw_pb_mta_picker(void) {
+    g_drawn_mta_st = mta_st.state;
+    g_drawn_devs = mta_st.dev_count;
+    ext_fill_rect(0, 130, SCREEN_W, SCREEN_H - 130, C_BG_RIGHT);
+    ext_fill_rect(0, 130, SCREEN_W, 56, C_HDR_BG);
+    ext_fill_rect(0, 130, SCREEN_W, 2, C_LINE);
+    ext_draw_utf8(28, 146, "安卓互传", k_ramp_white, 200);
+    if (g_pb_photo_name[0])
+        ext_draw_utf8(150, 146, g_pb_photo_name, k_ramp_amber, SCREEN_W - 24);
+
+    const char *st_txt = "扫描设备 >";
+    if (mta_st.state == 1u) st_txt = "扫描中 [停止]";
+    else if (mta_st.state >= 2u && mta_st.state <= 3u) st_txt = "连接中 [停止]";
+    else if (mta_st.state == 4u) st_txt = "发送中 [停止]";
+    else if (mta_st.state == 5u && mta_st.mta_count == 0u) st_txt = "未发现 [重扫]";
+    ext_draw_utf8(28, 200, "选择手机", k_ramp_white, 260);
+    ext_draw_utf8(450, 200, st_txt, k_ramp_amber, SCREEN_W - 24);
+    ext_fill_rect(24, 240, SCREEN_W - 48, 2, C_DIV_SUB);
+
+    for (int i = 0; i < 2; i++) {
+        int ry = 248 + i * 70;
+        char lbl[32];
+        int ok = mta_get_dev_label((u32)i, lbl, (int)sizeof(lbl));
+        if (ok) {
+            ext_draw_utf8(28, ry + 18, lbl, k_ramp_white, SCREEN_W - 140);
+            ext_draw_utf8(SCREEN_W - 120, ry + 18, "发送 >", k_ramp_amber, SCREEN_W - 24);
+        } else {
+            ext_draw_utf8(28, ry + 18, (i == 0) ? "附近手机 #1" : "附近手机 #2", k_ramp_white, 300);
+            ext_draw_utf8(SCREEN_W - 80, ry + 18, "---", k_ramp_grey, SCREEN_W - 24);
+        }
+        ext_fill_rect(24, ry + 66, SCREEN_W - 48, 2, C_DIV_SUB);
+    }
+
+    ext_fill_rect(30, 400, 310, 62, C_HDR_BG);
+    ext_draw_utf8(158, 419, "重扫", k_ramp_amber, 330);
+    ext_fill_rect(380, 400, 310, 62, C_HDR_BG);
+    ext_draw_utf8(508, 419, "关闭", k_ramp_white, 680);
+    FW_OSD_FLUSH(0u, 4u);
+}
+
 static u32 ext_global_msg(u32 ctx, const u32 *msg) {
+    u32 paddr = PAGE_NOW;
+    if (msg && paddr && MEM32(paddr) == PAGE_PLAYBACK && !ext_adrp_active()) {
+        u32 id = msg[2];
+        if (g_pb_mode == 0u) {
+            if (id == 0x400D0u) {
+                int x = 0, y = 0;
+                if (ext_read_touch_xy(msg, &x, &y)) {
+                    g_pb_down = 1u;
+                    g_pb_x0 = x;
+                    g_pb_y0 = y;
+                }
+            } else if (id == 0x400D1u && g_pb_down) {
+                int x = g_pb_x0, y = g_pb_y0;
+                int rx = 0, ry = 0;
+                g_pb_down = 0u;
+                if (ext_read_touch_xy(msg, &rx, &ry) && (rx != 0 || ry != 0)) {
+                    x = rx;
+                    y = ry;
+                }
+                int dy = g_pb_y0 - y;
+                int dx = x - g_pb_x0;
+                if (dx < 0) dx = -dx;
+                if (dy >= 60 && dx < dy) {
+                    read_current_playback_photo();
+                    g_pb_mode = 1u;
+                    dev_log_begin("PB");
+                    dev_log_str("SWIPE_UP photo="); dev_log_sstr(g_pb_photo_path, 48u);
+                    dev_log_end(1);
+                    draw_pb_chooser();
+                    return 0u;
+                }
+            }
+        } else if (g_pb_mode == 1u) {
+            if (id == 0x10054u || id == 0x10055u) {
+                clear_pb_overlay();
+                g_pb_mode = 0u;
+                return 0u;
+            }
+            if (id == 0x400D1u) {
+                int x = 0, y = 0;
+                if (ext_read_touch_xy(msg, &x, &y) && y >= 340 && y <= 450) {
+                    if (x >= 20 && x <= 260) {
+                        clear_pb_overlay();
+                        g_pb_mode = 0u;
+                        dev_log_line("PB", "-> AIRDROP", 1);
+                        AUTHOR_AIRDROP_OPEN(0u);
+                    } else if (x >= 270 && x <= 505) {
+                        g_pb_mode = 2u;
+                        dev_log_begin("PB");
+                        dev_log_str("-> MTA photo="); dev_log_sstr(g_pb_photo_path, 48u);
+                        dev_log_end(1);
+                        mta_set_target_file(g_pb_photo_path);
+                        mta_start_scan();
+                        draw_pb_mta_picker();
+                    } else if (x >= 515 && x <= 700) {
+                        clear_pb_overlay();
+                        g_pb_mode = 0u;
+                    }
+                }
+                return 0u;
+            }
+            if (id >= 0x400D0u && id <= 0x400DBu) return 0u;
+        } else if (g_pb_mode == 2u) {
+            if (id == 0x10054u || id == 0x10055u) {
+                clear_pb_overlay();
+                g_pb_mode = 0u;
+                return 0u;
+            }
+            if (id == 0x400D1u) {
+                int x = 0, y = 0;
+                if (ext_read_touch_xy(msg, &x, &y)) {
+                    if (y >= 248 && y < 388) {
+                        u32 idx = (u32)((y - 248) / 70);
+                        char tmp[8];
+                        if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
+                            mta_set_target_file(g_pb_photo_path);
+                            mta_start_send_dev(0u, idx);
+                            clear_pb_overlay();
+                            g_pb_mode = 0u;
+                        }
+                    } else if (y >= 395 && y <= 468) {
+                        if (x < 360) {
+                            mta_start_scan();
+                            draw_pb_mta_picker();
+                        } else {
+                            clear_pb_overlay();
+                            g_pb_mode = 0u;
+                        }
+                    }
+                }
+                return 0u;
+            }
+            if (id >= 0x400D0u && id <= 0x400DBu) return 0u;
+        }
+    }
     if (msg && in_0b00_new_ui()) {
         u32 id = msg[2];
         u32 sub = AUTHOR_MENU_SUB;
@@ -592,6 +794,17 @@ void ext_tick(void) {
 
     ensure_dynamic_hooks();
     mta_tick(restarted);
+
+    if (g_pb_mode != 0u) {
+        u32 paddr = PAGE_NOW;
+        if (!paddr || MEM32(paddr) != PAGE_PLAYBACK || ext_adrp_active()) {
+            g_pb_mode = 0u;
+            g_pb_down = 0u;
+        } else if (g_pb_mode == 2u &&
+                   (mta_st.state != g_drawn_mta_st || mta_st.dev_count != g_drawn_devs)) {
+            draw_pb_mta_picker();
+        }
+    }
 
     if (in_0b00_new_ui()) {
         u32 tab = AUTHOR_MENU_TAB;
@@ -770,14 +983,7 @@ void ext_begin(void) {
     blog_flush();
 
     g_cpu2_rc = 0u; /* Leave CPU2 100% stock at boot for AirDrop compatibility */
-
-    dis_dsp();
-    if (MEM32(VIEW + 0x0B4D14u) == OLD_USB) {
-        MEM32(VIEW + 0x0B4D14u) = encode_branch(BL_OP, 0x0B4D14u, (u32)usb_mode_v);
-        dcache_drop(0x0B4D14u, 0x0B4D17u);
-        icache_flush();
-    }
-    ena_dsp();
+    /* Do NOT patch 0x000B4D14; use firmware's official USB mode byte 0xC1401178 instead */
 
     dev_log_begin("BOOT");
     dev_log_str("[1] EXT_BEGIN cpu2_rc="); dev_log_hex(g_cpu2_rc);

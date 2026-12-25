@@ -262,13 +262,18 @@ static void prepare_mele_cmd(void) {
     *(volatile uint8_t  *)(BT_MEC_BASE + 0x264u) = 0x0Eu;
 }
 
+static int ptr_valid(uint32_t p) {
+    return (p >= 0x40000000u && (p & 3u) == 0u);
+}
+
 static void le_list_remove(struct bt_list_entry *e);
 
 static void le_list_insert_head(struct bt_list_entry *head, struct bt_list_entry *e) {
+    if (!head || !e) return;
     if (e->flink != 0u || e->blink != 0u)
         le_list_remove(e);
     uint32_t first = head->flink;
-    if (!first) {
+    if (!ptr_valid(first)) {
         head->flink = (uint32_t)head;
         head->blink = (uint32_t)head;
         first = (uint32_t)head;
@@ -279,20 +284,34 @@ static void le_list_insert_head(struct bt_list_entry *head, struct bt_list_entry
     head->flink = (uint32_t)e;
 }
 
-static void wait_hci_idle(uint32_t max_ms) {
+static int safe_me_hci(uint16_t opcode, const uint8_t *parms, uint8_t plen) {
     uint32_t waited = 0u;
-    while (*(volatile uint32_t *)BT_CMD_PEND_ADDR != 0u && waited < max_ms) {
+    while (*(volatile uint32_t *)BT_CMD_PEND_ADDR != 0u && waited < 600u) {
         OS_Sleep(20);
         waited += 20u;
     }
+    OS_LockStack();
+    if (*(volatile uint32_t *)BT_CMD_PEND_ADDR != 0u ||
+        *(volatile uint32_t *)BT_INITED_ADDR != 1u ||
+        *(volatile uint32_t *)0xC1559F28u == 0u) {
+        OS_UnlockStack();
+        return -31;
+    }
+    prepare_mele_cmd();
+    for (uint8_t i = 0; i < plen; i++)
+        MEC_CMD_PARM(i) = parms[i];
+    int rc = MeSendHciCommand(opcode, plen);
+    OS_UnlockStack();
+    return rc;
 }
 
 static void le_list_remove(struct bt_list_entry *e) {
-    struct bt_list_entry *next = (struct bt_list_entry *)e->flink;
-    struct bt_list_entry *prev = (struct bt_list_entry *)e->blink;
-    if (prev && next) {
-        prev->flink = (uint32_t)next;
-        next->blink = (uint32_t)prev;
+    if (!e) return;
+    uint32_t next = e->flink;
+    uint32_t prev = e->blink;
+    if (ptr_valid(prev) && ptr_valid(next)) {
+        ((struct bt_list_entry *)prev)->flink = next;
+        ((struct bt_list_entry *)next)->blink = prev;
     }
     e->flink = 0;
     e->blink = 0;
@@ -351,40 +370,39 @@ int m1_ble_scan(mta_ble_dev *out, int max_devs, uint32_t duration_ms,
     g_le_handler.callback = on_le_event;
     g_le_handler.mask = 0xFFFFFFFFu;
 
-    wait_hci_idle(300u);
     OS_LockStack();
     le_list_insert_head((struct bt_list_entry *)BT_LE_HANDLERS, &g_le_handler.node);
+    OS_UnlockStack();
 
     /* 0. Ensure any prior scan is disabled (avoids Command Disallowed 0x0C) */
-    prepare_mele_cmd();
-    MEC_CMD_PARM(0) = 0x00;
-    MEC_CMD_PARM(1) = 0x00;
-    int r0 = MeSendHciCommand(0x200Cu, 2);
-    OS_UnlockStack();
+    static const uint8_t p_dis[2] = {0x00, 0x00};
+    int r0 = safe_me_hci(0x200Cu, p_dis, 2);
+    if (r0 == -31) {
+        OS_LockStack(); le_list_remove(&g_le_handler.node); OS_UnlockStack();
+        if (log_fn) log_fn("BLE scan: abort r0=-31 (cmdPending/BT not ready)");
+        return -31;
+    }
     OS_Sleep(100);
 
     /* 1. HCI LE Set Scan Parameters (0x200B, 7 bytes): active=1, interval=0x0060, window=0x0030 */
-    wait_hci_idle(300u);
-    OS_LockStack();
-    prepare_mele_cmd();
-    MEC_CMD_PARM(0) = 0x01;
-    MEC_CMD_PARM(1) = 0x60; MEC_CMD_PARM(2) = 0x00;
-    MEC_CMD_PARM(3) = 0x30; MEC_CMD_PARM(4) = 0x00;
-    MEC_CMD_PARM(5) = 0x00;
-    MEC_CMD_PARM(6) = 0x00;
-    int r1 = MeSendHciCommand(0x200Bu, 7);
-    OS_UnlockStack();
+    static const uint8_t p_param[7] = {0x01, 0x60, 0x00, 0x30, 0x00, 0x00, 0x00};
+    int r1 = safe_me_hci(0x200Bu, p_param, 7);
+    if (r1 == -31) {
+        OS_LockStack(); le_list_remove(&g_le_handler.node); OS_UnlockStack();
+        if (log_fn) log_fn("BLE scan: abort r1=-31 (cmdPending/BT not ready)");
+        return -31;
+    }
     OS_Sleep(150);
     uint8_t st1 = *(volatile uint8_t *)BT_HCI_STATUS_ADDR;
 
     /* 2. HCI LE Set Scan Enable (0x200C, 2 bytes): enable=1, filter_dup=0 */
-    wait_hci_idle(300u);
-    OS_LockStack();
-    prepare_mele_cmd();
-    MEC_CMD_PARM(0) = 0x01;
-    MEC_CMD_PARM(1) = 0x00;
-    int r2 = MeSendHciCommand(0x200Cu, 2);
-    OS_UnlockStack();
+    static const uint8_t p_en[2] = {0x01, 0x00};
+    int r2 = safe_me_hci(0x200Cu, p_en, 2);
+    if (r2 == -31) {
+        OS_LockStack(); le_list_remove(&g_le_handler.node); OS_UnlockStack();
+        if (log_fn) log_fn("BLE scan: abort r2=-31 (cmdPending/BT not ready)");
+        return -31;
+    }
     OS_Sleep(150);
     uint8_t st2 = *(volatile uint8_t *)BT_HCI_STATUS_ADDR;
 
@@ -405,12 +423,8 @@ int m1_ble_scan(mta_ble_dev *out, int max_devs, uint32_t duration_ms,
 
     /* 3. Disable LE scan */
     OS_Sleep(150);
-    wait_hci_idle(300u);
+    (void)safe_me_hci(0x200Cu, p_dis, 2);
     OS_LockStack();
-    prepare_mele_cmd();
-    MEC_CMD_PARM(0) = 0x00;
-    MEC_CMD_PARM(1) = 0x00;
-    MeSendHciCommand(0x200Cu, 2);
     le_list_remove(&g_le_handler.node);
     OS_UnlockStack();
 

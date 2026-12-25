@@ -10,8 +10,13 @@
 #ifndef MTA_RAM
 #define MTA_RAM      0x41650000u
 #endif
-#define EXT_LOG_BUF  (MTA_RAM + 0xC000u)  /* 12 KB uncached log buffer (0x416AA000 / 0x4165C000) */
+#ifdef EXT32PLUS
+#define EXT_LOG_BUF  (MTA_RAM + 0xA000u)  /* 8 KB uncached log buffer (0x416AC000..0x416ADFFF) */
+#define EXT_LOG_MAX  0x2000u
+#else
+#define EXT_LOG_BUF  (MTA_RAM + 0xC000u)  /* 12 KB uncached log buffer (0x4165C000) */
 #define EXT_LOG_MAX  0x3000u
+#endif
 
 #define OTA_BUF      0x41660000u
 #define OTA_MAX      0x5A000u     /* 360 KB inside MTA_RAM (6_mta) */
@@ -22,7 +27,7 @@
 #define BATTERY_MEM  MEM32(0xC14010C4)
 
 #ifdef EXT32PLUS
-#define OTA_STREAM_BUF (MTA_RAM + 0xF000u)  /* 0x416AD000..0x416ADFFF (4 KB) */
+#define OTA_STREAM_BUF (MTA_RAM + 0xC000u)  /* 0x416AE000..0x416AEFFF (4 KB) */
 #define OTA_CHUNK_SZ   4096u
 #define OTA_MAX_F3     0xFD000u
 #endif
@@ -192,6 +197,7 @@ void dev_diag_tick(void) {
 #ifdef EXT32PLUS
     if (adrp_is_active()) return;
 #endif
+    dev_apply_usb_mode();
     int wst = m1_wifi_state();
     uint32_t wmem = MEM32(0xC1434550u);
     uint32_t cpu2 = MEM32(0xC0A02100u);
@@ -275,6 +281,20 @@ void dev_diag_tick(void) {
 }
 
 /* ----------------------------------------------------------- USB / UVC */
+void dev_apply_usb_mode(void) {
+    uint8_t want = 0u; /* 0 = MSC */
+    if (dev_usb_mode == 1u) want = 3u;      /* Official UVC */
+    else if (dev_usb_mode == 2u) want = 1u; /* Official PTP */
+    volatile uint8_t *reg = (volatile uint8_t *)0xC1401178u;
+    if (*reg != want) {
+        *reg = want;
+        dev_log_begin("USB");
+        dev_log_str("reg 0xC1401178 -> "); dev_log_u32(want);
+        dev_log_str(" mode="); dev_log_u32(dev_usb_mode);
+        dev_log_end(1);
+    }
+}
+
 void dev_start_uvc_live(void) {
     dev_log_line("USB", "uvc_live start 0x12", 1);
     FW_UVC_PREP();
@@ -568,6 +588,13 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
             send_text(handle, "no M1RADIO.TXT\n", 15, 1);
             return 1;
         }
+        u32 fsz = file_size(fh);
+        if (fsz > 4096u) {
+            u32 res = 0u;
+            fh[1] = fsz - 4096u;
+            fh[2] = 0u;
+            file_seek(fh, 0u, &res);
+        }
         file_read(fh, rbuf, 4096u);
         uint32_t got = fh[3];
         file_close(fh);
@@ -579,6 +606,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         dev_log_line("HTTP", "/status", 0);
         size_t p = 0; http_resp[0] = 0;
         rsp_str(&p, "{\"usb\":"); rsp_u32(&p, dev_usb_mode);
+        rsp_str(&p, ",\"usb_reg\":"); rsp_u32(&p, *(volatile uint8_t *)0xC1401178u);
         rsp_str(&p, ",\"hdmi\":"); rsp_u32(&p, dev_hdmi_live);
         rsp_str(&p, ",\"mta\":"); rsp_u32(&p, mta_st.state);
         rsp_str(&p, ",\"devs\":"); rsp_u32(&p, mta_st.dev_count);
@@ -617,6 +645,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         const char *v = query_param(q, "mode");
         if (v) dev_usb_mode = parse_u32(v) % 3u;
         else dev_usb_mode = (dev_usb_mode + 1u) % 3u;
+        dev_apply_usb_mode();
         dev_log_begin("HTTP");
         dev_log_str("/usb mode="); dev_log_u32(dev_usb_mode);
         dev_log_end(1);

@@ -16,12 +16,21 @@
 #ifndef MTA_RAM
 #define MTA_RAM       0x41650000u
 #endif
+#ifdef EXT32PLUS
+#define MTA_LOG_BUF   (MTA_RAM + 0x0000u)
+#define MTA_LOG_MAX   0x2000u
+#define MTA_ZIP_BUF   (MTA_RAM + 0x2000u)
+#define MTA_ZIP_SIZE  0x4000u
+#define MTA_TLS_WS    ((mta_tls_conn *)(MTA_RAM + 0x6000u))
+#define MTA_TLS_DL    ((mta_tls_conn *)(MTA_RAM + 0x8000u))
+#else
 #define MTA_LOG_BUF   (MTA_RAM + 0x0000u)
 #define MTA_LOG_MAX   0x4000u
 #define MTA_ZIP_BUF   (MTA_RAM + 0x4000u)
 #define MTA_ZIP_SIZE  0x4000u
 #define MTA_TLS_WS    ((mta_tls_conn *)(MTA_RAM + 0x8000u))
 #define MTA_TLS_DL    ((mta_tls_conn *)(MTA_RAM + 0xA000u))
+#endif
 
 #define FW_VER_MEM    0x00834674u
 #define BATTERY_MEM   MEM32(0xC14010C4)
@@ -49,6 +58,20 @@ static mta_file_item g_files[10];
 static mta_device_info g_peer_info;
 static mta_rng_ctx g_rng;
 static uint32_t g_log_len;
+static char g_target_path[64];
+
+void mta_set_target_file(const char *path) {
+    if (!path || !path[0]) {
+        g_target_path[0] = 0;
+        return;
+    }
+    int i = 0;
+    while (path[i] && i + 1 < (int)sizeof(g_target_path)) {
+        g_target_path[i] = path[i];
+        i++;
+    }
+    g_target_path[i] = 0;
+}
 
 static volatile uint32_t g_job_kind; /* 0 none, 1 ble+dcim scan, 2 flush_log, 3 ble_handshake, 4 tcp_slice */
 static volatile uint32_t g_stop;
@@ -170,6 +193,42 @@ static int scan_latest_dcim_files(int max_files) {
     mta_memset(g_files, 0, sizeof(g_files));
     mta_st.file_count = 0;
     mta_st.total_bytes = 0;
+
+    if (g_target_path[0] != 0) {
+        u32 fh[4] = {0, 0, 0, 0};
+        if (file_open(fh, g_target_path, 0u) == 0) {
+            u32 sz = file_size(fh);
+            file_close(fh);
+            if (sz > 0) {
+                mta_file_item *fi = &g_files[0];
+                mta_strcopy(fi->path, g_target_path, sizeof(fi->path));
+                const char *bn = g_target_path;
+                for (const char *p = g_target_path; *p; p++) {
+                    if (*p == '\\' || *p == '/') bn = p + 1;
+                }
+                int zn = 0;
+                fi->name[zn++] = '0';
+                fi->name[zn++] = '/';
+                for (int k = 0; bn[k] && zn + 1 < (int)sizeof(fi->name); k++)
+                    fi->name[zn++] = bn[k];
+                fi->name[zn] = 0;
+                int bl = (int)mta_strlen(bn);
+                if (bl >= 4 && (bn[bl - 3] == 'M' || bn[bl - 3] == 'm') &&
+                    (bn[bl - 2] == 'P' || bn[bl - 2] == 'p') && bn[bl - 1] == '4')
+                    mta_strcopy(fi->mime, "video/mp4", sizeof(fi->mime));
+                else
+                    mta_strcopy(fi->mime, "image/jpeg", sizeof(fi->mime));
+                fi->size = sz;
+                mta_st.file_count = 1;
+                mta_st.total_bytes = sz;
+                log_raw("TARGET FILE#0 path="); log_raw(fi->path);
+                log_raw(" size="); log_dec(sz); log_nl();
+                g_target_path[0] = 0;
+                return 1;
+            }
+        }
+        g_target_path[0] = 0;
+    }
 
     FW_DCF_SCAN(0);
     int total = FW_DCF_COUNT();
@@ -552,11 +611,24 @@ void mta_step(void) {
             mta_scan_diag diag;
             int n = m1_ble_scan(g_devs, MTA_BLE_MAX_DEVS, 4000, &g_stop,
                                 g_raw_evs, &diag, mta_log);
-            mta_st.dev_count = (n > 0) ? (uint32_t)n : 0;
-            uint32_t mc = 0;
-            for (int i = 0; i < n; i++) if (g_devs[i].is_mta) mc++;
-            mta_st.mta_count = mc;
-            log_scan_report(n, &diag);
+            if (n < 0) {
+                mta_st.err = n;
+                mta_st.dev_count = 0;
+                mta_st.mta_count = 0;
+                mta_log("BLE scan aborted/not ready");
+                mta_log_flush_sync();
+                if (g_scan_only || g_stop) {
+                    mta_st.state = 6;
+                    g_worker_busy = 0;
+                    return;
+                }
+            } else {
+                mta_st.dev_count = (uint32_t)n;
+                uint32_t mc = 0;
+                for (int i = 0; i < n; i++) if (g_devs[i].is_mta) mc++;
+                mta_st.mta_count = mc;
+                log_scan_report(n, &diag);
+            }
         } else {
             log_raw("Skipping BLE rescan; selected DEV#");
             log_dec(g_dev_idx);

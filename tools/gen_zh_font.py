@@ -37,6 +37,13 @@ UI_STRINGS = [
     "发送 >",
     "< 返回",
     "3.2+",
+    "发送当前照片",
+    "隔空投送",
+    "安卓互传",
+    "取消",
+    "选择手机",
+    "重扫",
+    "关闭",
 ]
 
 # Full printable ASCII uppercase/digits/symbols (lowercase mapped to uppercase in C)

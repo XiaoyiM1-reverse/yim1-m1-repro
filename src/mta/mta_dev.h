@@ -15,6 +15,9 @@ extern void usb_mode_v(void);
 /* Directly launch official UVC live-view streaming (0x0E6CB0 + 0x2FE0E8(0x12)) */
 void dev_start_uvc_live(void);
 
+/* Apply dev_usb_mode to firmware's official USB mode selector byte 0xC1401178 */
+void dev_apply_usb_mode(void);
+
 /* Called from pages.c photo_msg() when HAVE_MTA is enabled. */
 uint32_t dev_photo_msg_filter(uint32_t id);
 

@@ -42,11 +42,11 @@ PLUS = 0xC15DA000
 PLUS_LOW = PLUS & 0x0FFFFFFF      # 0x015DA000
 PLUSMAX = 0xFD000
 EXT_BASE = 0x01632600             # Right after author's orig_main (0x58600)
-ADRP_OFF = 0x6E000                # New file offset of untouched "ADRP" overlay (VA 0x01648000)
-EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x15A00 = 88,576 B
-EXT_BSS = 0x4169DC00              # Strictly after ADRP end (0x4169D9E4)
-EXT_BSS_SZ = 0x2400               # 9,216 B (0x4169DC00..0x4169FFFF)
-MTA_RAM = 0x416A0000              # 0x416A0000..0x416AFFFF (64 KB, strictly < 0x416B0000!)
+ADRP_OFF = 0x70000                # New file offset of untouched "ADRP" overlay (VA 0x0164A000)
+EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x17A00 = 96,768 B
+EXT_BSS = 0x4169FA00              # Strictly after ADRP end (0x4169F9E4)
+EXT_BSS_SZ = 0x2600               # 9,728 B (0x4169FA00..0x416A1FFF)
+MTA_RAM = 0x416A2000              # 0x416A2000..0x416AFFFF (56 KB, strictly < 0x416B0000!)
 
 SRC = [
     ROOT + "src/mta/" + f for f in (
@@ -66,7 +66,7 @@ SYMS = dict(
 KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
     "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_uvc_live mta_st mta_start_scan "
-    "mta_start_send mta_start_send_dev mta_stop mta_step mta_tick mta_get_dev_label "
+    "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
@@ -151,7 +151,7 @@ def main():
         f"ADRP end 0x{PLUS_LOW+ADRP_OFF+len(orig_adrp):08x} overlaps EXT_BSS 0x{EXT_BSS:08x}"
     )
     assert EXT_BSS + EXT_BSS_SZ <= MTA_RAM, "EXT_BSS overlaps MTA_RAM"
-    assert MTA_RAM + 0x10000 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
+    assert MTA_RAM + 0xE000 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
 
     # Verify entry symbol is right after "3-f3" tag at EXT_BASE
     entry_va = o.sym["ext_entry"]
