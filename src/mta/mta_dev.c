@@ -247,6 +247,8 @@ int dev_usb_unplug_hook(void);
 static void dev_usb_wd_disarm(void) {
     MEM32(0xC1510E8Cu) = 0u;
     MEM32(0xC1510E90u) = 0u;
+    if (MEM32(0xC159C940u) == 0u) MEM32(0xC159C940u) = 1u;       /* bFormatIndex = 1 (MJPEG) */
+    if (MEM32(0xC159C944u) == 0u) MEM32(0xC159C944u) = 0x10000u; /* dwMaxPayloadTransferSize = 64 KB */
 }
 
 void dev_diag_tick(void) {
@@ -909,6 +911,8 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         rsp_str(&p, ",\"uvc_cnt\":"); rsp_u32(&p, MEM32(0xC14E10B4u));
         rsp_str(&p, ",\"usb_conn\":"); rsp_u32(&p, MEM32(0xC159C7CCu));
         rsp_str(&p, ",\"uvc_t1\":"); rsp_u32(&p, MEM32(0xC1510E90u));
+        rsp_str(&p, ",\"uvc_st\":"); rsp_u32(&p, *(volatile uint8_t *)0xC159C8E0u);
+        rsp_str(&p, ",\"uvc_mps\":"); rsp_u32(&p, MEM32(0xC159C944u));
 #ifdef EXT32PLUS
         {
             uint32_t paddr = PAGE_NOW;
@@ -934,6 +938,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         if (v && *v == '1') {
             dev_log_line("UVC", "force_enc", 1);
             FW_UVC_START_ENC(2u, 1u);
+            *(volatile uint8_t *)0xC159C8E0u = 3u;
             send_text(handle, "OK ENC\n", 7, 1);
             return 1;
         }
