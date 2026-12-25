@@ -11,8 +11,8 @@
 #define MTA_RAM      0x41650000u
 #endif
 #ifdef EXT32PLUS
-#define EXT_LOG_BUF  (MTA_RAM + 0x9800u)  /* 8 KB uncached log buffer (0x416AC800..0x416AE7FF) */
-#define EXT_LOG_MAX  0x2000u
+#define EXT_LOG_BUF  (MTA_RAM + 0x9800u)  /* 4 KB uncached log buffer (0x416AD800..0x416AE7FF) */
+#define EXT_LOG_MAX  0x1000u
 #else
 #define EXT_LOG_BUF  (MTA_RAM + 0xC000u)  /* 12 KB uncached log buffer (0x4165C000) */
 #define EXT_LOG_MAX  0x3000u
@@ -27,15 +27,20 @@
 #define BATTERY_MEM  MEM32(0xC14010C4)
 
 #ifdef EXT32PLUS
-#define OTA_STREAM_BUF (MTA_RAM + 0xB800u)  /* 0x416AE800..0x416AF7FF (4 KB) */
+#define OTA_STREAM_BUF (MTA_RAM + 0xA800u)  /* 0x416AE800..0x416AF7FF (4 KB) */
 #define OTA_CHUNK_SZ   4096u
 #define OTA_MAX_F3     0xFD000u
 #endif
 
 typedef void (*fn_void_t)(void);
 typedef int  (*fn_usb_t)(uint32_t);
-#define FW_UVC_PREP  ((fn_void_t)0x000E6CB0u)
-#define FW_USB_START ((fn_usb_t)0x002FE0E8u)
+#define FW_UVC_PREP        ((fn_void_t)0x000E6CB0u)
+#define FW_USB_START       ((fn_usb_t)0x002FE0E8u)
+#define FW_USB_OPEN        ((fn_usb_t)0x000B4D00u)
+#define FW_USB_STOP        ((fn_usb_t)0x002FE1A8u)
+#define FW_UVC_STOP_ENC    ((fn_void_t)0x00015990u)
+#define FW_USB_PLUG_ORIG   ((fn_usb_t)0x000B1C40u)
+#define FW_USB_UNPLUG_ORIG ((fn_usb_t)0x000B1CC8u)
 
 extern s32 whole_file(char *path, const void *data, u32 n);
 extern s32 file_seek(u32 *fh, u32 mode, u32 *res);
@@ -77,6 +82,11 @@ static uint32_t g_prev_mta_st;
 static uint32_t g_prev_mta_devs;
 static uint32_t g_prev_mta_cnt;
 static int32_t  g_prev_mta_err;
+static volatile uint32_t g_uvc_nonblock;
+static uint32_t g_prev_usb_cur;
+static uint32_t g_prev_uvc_ev;
+static uint32_t g_prev_uvc_enc;
+static uint32_t g_prev_uvc_fsz;
 
 /* ----------------------------------------------------------- \EXT.LOG logger */
 static void extlog_ch(char c) {
@@ -295,6 +305,33 @@ void dev_diag_tick(void) {
 
     g_diag_inited = 1u;
 
+    {
+        uint32_t ucur = MEM32(0xC146184Cu);
+        if (ucur == 8u || g_uvc_nonblock) {
+            uint32_t uev = MEM32(0xC159C8E4u);
+            uint32_t uenc = MEM32(0xC140E8A8u);
+            uint32_t ufsz = MEM32(0xC140E894u);
+            if (ucur != g_prev_usb_cur || uev != g_prev_uvc_ev ||
+                uenc != g_prev_uvc_enc || (ufsz != 0u) != (g_prev_uvc_fsz != 0u)) {
+                dev_log_begin("UVC");
+                dev_log_str("cur="); dev_log_u32(ucur);
+                dev_log_str(" rtp="); dev_log_u32(MEM32(0xC159C90Cu));
+                dev_log_str(" ev="); dev_log_hex(MEM32(0xC159C8E0u));
+                dev_log_str("/"); dev_log_u32(uev);
+                dev_log_str(" enc="); dev_log_hex(uenc);
+                dev_log_str(" st="); dev_log_u32(MEM32(0xC140E884u));
+                dev_log_str(" w="); dev_log_u32(MEM32(0xC140E8ACu));
+                dev_log_str(" fsz="); dev_log_u32(ufsz);
+                dev_log_str(" cnt="); dev_log_u32(MEM32(0xC14E10B4u));
+                dev_log_end(1);
+                g_prev_usb_cur = ucur;
+                g_prev_uvc_ev = uev;
+                g_prev_uvc_enc = uenc;
+                g_prev_uvc_fsz = ufsz;
+            }
+        }
+    }
+
 #ifdef EXT32PLUS
     if (ota_active || ota_fh_open || ota_st == 1u) return;
 #else
@@ -354,9 +391,37 @@ __asm__(
 );
 
 void dev_start_uvc_live(void) {
-    dev_log_line("USB", "uvc_live start 8", 1);
-    FW_UVC_PREP();
-    FW_USB_START(8u);
+    dev_usb_mode = 1u;
+    dev_apply_usb_mode();
+    g_uvc_nonblock = 1u;
+    *(volatile uint8_t *)0xC14C76D7u = 1u;
+    int rc = FW_USB_OPEN(8u);
+    dev_log_begin("UVC");
+    dev_log_str("start8 rc="); dev_log_s32(rc);
+    dev_log_str(" cur="); dev_log_u32(MEM32(0xC146184Cu));
+    dev_log_str(" rtp="); dev_log_u32(MEM32(0xC159C90Cu));
+    dev_log_end(1);
+}
+
+void usb_plug_v(uint32_t arg) {
+    if (dev_usb_mode == 1u) {
+        dev_log_line("UVC", "plug_bypass -> start8", 1);
+        dev_start_uvc_live();
+        return;
+    }
+    FW_USB_PLUG_ORIG(arg);
+}
+
+void usb_unplug_v(uint32_t arg) {
+    if (g_uvc_nonblock) {
+        g_uvc_nonblock = 0u;
+        *(volatile uint8_t *)0xC14C76D7u = 0u;
+        FW_UVC_STOP_ENC();
+        FW_USB_STOP(8u);
+        dev_log_line("UVC", "unplug stop8", 1);
+        return;
+    }
+    FW_USB_UNPLUG_ORIG(arg);
 }
 
 uint32_t dev_usb_override(uint32_t orig_mode) {
@@ -646,6 +711,39 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         else send_text(handle, "EMPTY\n", 6, 1);
         return 1;
     }
+    if (mta_strcmp(uri, "/sdlog") == 0) {
+#ifdef EXT32PLUS
+        if (ota_active || ota_fh_open || ota_st == 1u) {
+            send_text(handle, "busy\n", 5, 1);
+            return 1;
+        }
+        uint8_t *rbuf = (uint8_t *)OTA_STREAM_BUF;
+#else
+        if (ota_st == 1u) {
+            send_text(handle, "busy\n", 5, 1);
+            return 1;
+        }
+        uint8_t *rbuf = (uint8_t *)OTA_BUF;
+#endif
+        u32 fh[4] = {0u, 0u, 0u, 0u};
+        if (file_open(fh, "\\EXT.LOG", 0u) != 0) {
+            send_text(handle, "no EXT.LOG\n", 11, 1);
+            return 1;
+        }
+        u32 fsz = file_size(fh);
+        if (fsz > 4096u) {
+            u32 res = 0u;
+            fh[1] = fsz - 4096u;
+            fh[2] = 0u;
+            file_seek(fh, 0u, &res);
+        }
+        file_read(fh, rbuf, 4096u);
+        uint32_t got = fh[3];
+        file_close(fh);
+        if (got > 0u) send_text(handle, rbuf, got, 1);
+        else send_text(handle, "no EXT.LOG\n", 11, 1);
+        return 1;
+    }
     if (mta_strcmp(uri, "/radio") == 0) {
 #ifdef EXT32PLUS
         if (ota_fh_open || ota_st == 1u) {
@@ -692,6 +790,13 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         rsp_str(&p, ",\"wifi\":"); rsp_u32(&p, (uint32_t)m1_wifi_state());
         rsp_str(&p, ",\"ota\":"); rsp_u32(&p, ota_len);
         rsp_str(&p, ",\"ota_st\":"); rsp_u32(&p, ota_st);
+        rsp_str(&p, ",\"usb_cur\":"); rsp_u32(&p, MEM32(0xC146184Cu));
+        rsp_str(&p, ",\"uvc_nb\":"); rsp_u32(&p, g_uvc_nonblock);
+        rsp_str(&p, ",\"uvc_rtp\":"); rsp_u32(&p, MEM32(0xC159C90Cu));
+        rsp_str(&p, ",\"uvc_ev\":"); rsp_u32(&p, MEM32(0xC159C8E4u));
+        rsp_str(&p, ",\"uvc_enc\":"); rsp_u32(&p, MEM32(0xC140E8A8u));
+        rsp_str(&p, ",\"uvc_fsz\":"); rsp_u32(&p, MEM32(0xC140E894u));
+        rsp_str(&p, ",\"uvc_cnt\":"); rsp_u32(&p, MEM32(0xC14E10B4u));
 #ifdef EXT32PLUS
         {
             uint32_t paddr = PAGE_NOW;
@@ -715,7 +820,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
     if (mta_strcmp(uri, "/uvc") == 0) {
         dev_log_line("HTTP", "/uvc", 1);
         dev_start_uvc_live();
-        send_text(handle, "OK UVC12\n", 9, 1);
+        send_text(handle, "OK UVC8\n", 8, 1);
         return 1;
     }
     if (mta_strcmp(uri, "/usb") == 0) {

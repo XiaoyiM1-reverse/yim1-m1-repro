@@ -102,6 +102,8 @@ def main():
         print(http_get("/log"), end="")
     elif cmd == "extlog":
         print(http_get("/extlog"), end="")
+    elif cmd == "sdlog":
+        print(http_get("/sdlog"), end="")
     elif cmd == "radio":
         print(http_get("/radio"), end="")
     elif cmd == "mta":

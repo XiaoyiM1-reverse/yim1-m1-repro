@@ -15,6 +15,10 @@ extern void usb_mode_v(void);
 /* Hook veneer for 0x000B1958 (ldrb r0, [r3, #0xc]) */
 extern void usb_sel_v(void);
 
+/* Non-blocking USB plug/unplug hooks (0x0001D260 / 0x0001D26C) */
+void usb_plug_v(uint32_t arg);
+void usb_unplug_v(uint32_t arg);
+
 /* Directly launch official UVC live-view streaming (0x0E6CB0 + 0x2FE0E8(0x12)) */
 void dev_start_uvc_live(void);
 

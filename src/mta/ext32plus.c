@@ -67,6 +67,8 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define B_OP            0xEA000000u
 #define OLD_USB         0xEB0924F3u
 #define OLD_USB_SEL     0xE5D3000Cu   /* ldrb r0, [r3, #0xc] at 0x000B1958 */
+#define OLD_USB_PLUG    0xEB025276u   /* bl #0xb1c40 at 0x0001D260 */
+#define OLD_USB_UNPLUG  0xEB025295u   /* bl #0xb1cc8 at 0x0001D26C */
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
 
@@ -1146,14 +1148,16 @@ void ext_begin(void) {
     if (MEM32(VIEW + 0x0B1958u) == OLD_USB_SEL) {
         MEM32(VIEW + 0x0B1958u) = encode_branch(BL_OP, 0x0B1958u, (u32)usb_sel_v);
         dcache_drop(0x0B1958u, 0x0B195Bu);
-        icache_flush();
     }
-    /* NOP bne #0x30a188 at 0x0030A160 so UVC mode 8 also starts the ISP live-view pump */
-    if (MEM32(VIEW + 0x30A160u) == 0x1A000008u) {
-        MEM32(VIEW + 0x30A160u) = 0xE1A00000u;
-        dcache_drop(0x30A160u, 0x30A163u);
-        icache_flush();
+    if (MEM32(VIEW + 0x01D260u) == OLD_USB_PLUG) {
+        MEM32(VIEW + 0x01D260u) = encode_branch(BL_OP, 0x01D260u, (u32)usb_plug_v);
+        dcache_drop(0x01D260u, 0x01D263u);
     }
+    if (MEM32(VIEW + 0x01D26Cu) == OLD_USB_UNPLUG) {
+        MEM32(VIEW + 0x01D26Cu) = encode_branch(BL_OP, 0x01D26Cu, (u32)usb_unplug_v);
+        dcache_drop(0x01D26Cu, 0x01D26Fu);
+    }
+    icache_flush();
     ena_dsp();
 
     dev_log_begin("BOOT");
