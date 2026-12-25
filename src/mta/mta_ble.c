@@ -243,16 +243,51 @@ static void on_le_event(void *ctx, const void *ev) {
         for (int i = 0; i < g_scan_cnt; i++) {
             if (mta_memcmp(g_scan_out[i].addr, addr, 6) == 0) { found = i; break; }
         }
-        if (found < 0 && g_scan_cnt < g_scan_max) {
-            found = g_scan_cnt++;
-            mta_memset(&g_scan_out[found], 0, sizeof(mta_ble_dev));
-            mta_memcpy(g_scan_out[found].addr, addr, 6);
-            g_scan_out[found].addr_type = addr_type;
-            g_scan_out[found].adv_type = adv_type;
-        }
         if (found >= 0) {
             g_scan_out[found].rssi = rssi;
+            if (adv_type != 4u) g_scan_out[found].adv_type = adv_type;
             parse_ad_data(&g_scan_out[found], e + 0x2A, dlen);
+        } else {
+            mta_ble_dev probe;
+            mta_memset(&probe, 0, sizeof(probe));
+            parse_ad_data(&probe, e + 0x2A, dlen);
+            if (g_scan_cnt < g_scan_max) {
+                found = g_scan_cnt++;
+            } else if (probe.is_mta) {
+                /* Evict worst non-MTA slot: prefer unnamed lowest RSSI, then named lowest RSSI */
+                int best = -1, best_named = 1;
+                int8_t best_rssi = 127;
+                for (int i = 0; i < g_scan_cnt; i++) {
+                    if (g_scan_out[i].is_mta) continue;
+                    int named = (g_scan_out[i].name[0] != 0);
+                    if (best < 0 || (named < best_named) ||
+                        (named == best_named && g_scan_out[i].rssi < best_rssi)) {
+                        best = i;
+                        best_named = named;
+                        best_rssi = g_scan_out[i].rssi;
+                    }
+                }
+                found = best;
+            } else if (probe.name[0] != 0) {
+                /* Evict worst unnamed non-MTA slot so named devices stay visible */
+                int best = -1;
+                int8_t best_rssi = 127;
+                for (int i = 0; i < g_scan_cnt; i++) {
+                    if (g_scan_out[i].is_mta || g_scan_out[i].name[0] != 0) continue;
+                    if (best < 0 || g_scan_out[i].rssi < best_rssi) {
+                        best = i;
+                        best_rssi = g_scan_out[i].rssi;
+                    }
+                }
+                found = best;
+            }
+            if (found >= 0) {
+                mta_memcpy(probe.addr, addr, 6);
+                probe.addr_type = addr_type;
+                probe.adv_type = adv_type;
+                probe.rssi = rssi;
+                g_scan_out[found] = probe;
+            }
         }
     }
 }
@@ -406,8 +441,8 @@ int m1_ble_scan(mta_ble_dev *out, int max_devs, uint32_t duration_ms,
     }
     OS_Sleep(100);
 
-    /* 1. HCI LE Set Scan Parameters (0x200B, 7 bytes): active=1, interval=0x0060, window=0x0030 */
-    static const uint8_t p_param[7] = {0x01, 0x60, 0x00, 0x30, 0x00, 0x00, 0x00};
+    /* 1. HCI LE Set Scan Parameters (0x200B, 7 bytes): active=1, interval=0x0030 (30ms), window=0x002E (28.75ms, 96% duty) */
+    static const uint8_t p_param[7] = {0x01, 0x30, 0x00, 0x2E, 0x00, 0x00, 0x00};
     int r1 = safe_me_hci(0x200Bu, p_param, 7);
     if (r1 == -31) {
         OS_LockStack(); le_list_remove(&g_le_handler.node); OS_UnlockStack();
