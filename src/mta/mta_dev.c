@@ -286,14 +286,39 @@ void dev_apply_usb_mode(void) {
     if (dev_usb_mode == 1u) want = 3u;      /* Official UVC */
     else if (dev_usb_mode == 2u) want = 1u; /* Official PTP */
     volatile uint8_t *reg = (volatile uint8_t *)0xC1401178u;
-    if (*reg != want) {
+    volatile uint8_t *reg2 = (volatile uint8_t *)0xC14C8DF8u;
+    if (*reg != want || *reg2 != want) {
         *reg = want;
+        *reg2 = want;
         dev_log_begin("USB");
-        dev_log_str("reg 0xC1401178 -> "); dev_log_u32(want);
+        dev_log_str("reg 0xC1401178/C14C8DF8 -> "); dev_log_u32(want);
         dev_log_str(" mode="); dev_log_u32(dev_usb_mode);
         dev_log_end(1);
     }
 }
+
+uint32_t dev_usb_select(uint32_t orig_byte) {
+    uint32_t ret = orig_byte;
+    if (dev_usb_mode == 1u) ret = 3u;       /* Official UVC */
+    else if (dev_usb_mode == 2u) ret = 1u;  /* Official PTP */
+    dev_log_begin("USB");
+    dev_log_str("sel orig="); dev_log_u32(orig_byte);
+    dev_log_str(" mode="); dev_log_u32(dev_usb_mode);
+    dev_log_str(" -> "); dev_log_u32(ret);
+    dev_log_end(1);
+    return ret;
+}
+
+__asm__(
+    ".text\n"
+    ".global usb_sel_v\n"
+    "usb_sel_v:\n"
+    "  ldrb r0, [r3, #0xc]\n"
+    "  push {r1-r3, r12, lr}\n"
+    "  bl dev_usb_select\n"
+    "  pop {r1-r3, r12, lr}\n"
+    "  bx lr\n"
+);
 
 void dev_start_uvc_live(void) {
     dev_log_line("USB", "uvc_live start 0x12", 1);

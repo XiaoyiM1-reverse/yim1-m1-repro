@@ -66,7 +66,7 @@ SYMS = dict(
 KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
     "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_uvc_live mta_st mta_start_scan "
-    "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode mta_stop mta_step mta_tick mta_get_dev_label "
+    "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode ext_pb_airdrop_hook usb_sel_v mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
@@ -177,6 +177,15 @@ def main():
         assert got == expected, f"{name} at 0x{va:08x}: got 0x{got:08x}, expected 0x{expected:08x}"
         struct.pack_into("<I", combined, off, 0xE12FFF1E)  # bx lr
         print(f"  patched {name} (0x{va:08X}): 0x{got:08X} -> 0xE12FFF1E (bx lr)")
+
+    # Patch author's playback swipe-up AirDrop function pointer slot (0x015DC7F4)
+    pb_slot_va = 0x015DC7F4
+    pb_slot_off = pb_slot_va - PLUS_LOW
+    pb_got = struct.unpack_from("<I", combined, pb_slot_off)[0]
+    assert pb_got == 0x015F7875, f"pb_airdrop_slot at 0x{pb_slot_va:08x}: got 0x{pb_got:08x}, expected 0x015F7875"
+    pb_new = o.sym["ext_pb_airdrop_hook"]
+    struct.pack_into("<I", combined, pb_slot_off, pb_new)
+    print(f"  patched pb_airdrop_slot (0x{pb_slot_va:08X}): 0x{pb_got:08X} -> 0x{pb_new:08X}")
 
     total_len = len(combined)
     new_entry = entry_va | 0xC0000000

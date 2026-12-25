@@ -54,6 +54,7 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define BL_OP           0xEB000000u
 #define B_OP            0xEA000000u
 #define OLD_USB         0xEB0924F3u
+#define OLD_USB_SEL     0xE5D3000Cu   /* ldrb r0, [r3, #0xc] at 0x000B1958 */
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
 
@@ -121,9 +122,8 @@ static u32 g_blen;
 
 /* Playback (0x4004) swipe-up 2-way chooser state (all zero-initialized in .bss) */
 static u32 g_pb_mode;      /* 0 none, 1 chooser (AirDrop vs MTA), 2 MTA phone picker */
+static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
-static s32 g_pb_x0;
-static s32 g_pb_y0;
 static char g_pb_photo_path[64];
 static char g_pb_photo_name[20];
 
@@ -562,40 +562,39 @@ static void draw_pb_mta_picker(void) {
     FW_OSD_FLUSH(0u, 4u);
 }
 
+static int pb_read_touch_xy(const u32 *msg, int *ox, int *oy) {
+    /* Hardware touch track used by author's ADRP (0x055F93BC..0x055F93D8) */
+    u32 cnt = MEM32(0xC142459Cu);
+    if (cnt >= 1u && cnt <= 32u) {
+        u32 pt = MEM32(0xC142459Cu + cnt * 16u + 0x78u);
+        *ox = (int)(s16)(pt & 0xFFFFu);
+        *oy = (int)((s32)pt >> 16);
+        return 1;
+    }
+    return ext_read_touch_xy(msg, ox, oy);
+}
+
+void ext_pb_airdrop_hook(u32 arg) {
+    if (ext_adrp_active()) {
+        AUTHOR_AIRDROP_OPEN(arg);
+        return;
+    }
+    g_pb_airdrop_arg = arg;
+    read_current_playback_photo();
+    g_pb_mode = 1u;
+    g_last_redraw_ms = now_ms();
+    dev_log_begin("PB");
+    dev_log_str("AIRDROP_HOOK arg="); dev_log_hex(arg);
+    dev_log_str(" photo="); dev_log_sstr(g_pb_photo_path, 48u);
+    dev_log_end(1);
+    draw_pb_chooser();
+}
+
 static u32 ext_global_msg(u32 ctx, const u32 *msg) {
     u32 paddr = PAGE_NOW;
     if (msg && paddr && MEM32(paddr) == PAGE_PLAYBACK && !ext_adrp_active()) {
         u32 id = msg[2];
-        if (g_pb_mode == 0u) {
-            if (id == 0x400D0u) {
-                int x = 0, y = 0;
-                if (ext_read_touch_xy(msg, &x, &y)) {
-                    g_pb_down = 1u;
-                    g_pb_x0 = x;
-                    g_pb_y0 = y;
-                }
-            } else if (id == 0x400D1u && g_pb_down) {
-                int x = g_pb_x0, y = g_pb_y0;
-                int rx = 0, ry = 0;
-                g_pb_down = 0u;
-                if (ext_read_touch_xy(msg, &rx, &ry) && (rx != 0 || ry != 0)) {
-                    x = rx;
-                    y = ry;
-                }
-                int dy = g_pb_y0 - y;
-                int dx = x - g_pb_x0;
-                if (dx < 0) dx = -dx;
-                if (dy >= 60 && dx < dy) {
-                    read_current_playback_photo();
-                    g_pb_mode = 1u;
-                    dev_log_begin("PB");
-                    dev_log_str("SWIPE_UP photo="); dev_log_sstr(g_pb_photo_path, 48u);
-                    dev_log_end(1);
-                    draw_pb_chooser();
-                    return 0u;
-                }
-            }
-        } else if (g_pb_mode == 1u) {
+        if (g_pb_mode == 1u) {
             if (id == 0x10054u || id == 0x10055u) {
                 clear_pb_overlay();
                 g_pb_mode = 0u;
@@ -603,12 +602,12 @@ static u32 ext_global_msg(u32 ctx, const u32 *msg) {
             }
             if (id == 0x400D1u) {
                 int x = 0, y = 0;
-                if (ext_read_touch_xy(msg, &x, &y) && y >= 340 && y <= 450) {
+                if (pb_read_touch_xy(msg, &x, &y) && y >= 340 && y <= 450) {
                     if (x >= 20 && x <= 260) {
                         clear_pb_overlay();
                         g_pb_mode = 0u;
                         dev_log_line("PB", "-> AIRDROP", 1);
-                        AUTHOR_AIRDROP_OPEN(0u);
+                        AUTHOR_AIRDROP_OPEN(g_pb_airdrop_arg);
                     } else if (x >= 270 && x <= 505) {
                         g_pb_mode = 2u;
                         dev_log_begin("PB");
@@ -633,7 +632,7 @@ static u32 ext_global_msg(u32 ctx, const u32 *msg) {
             }
             if (id == 0x400D1u) {
                 int x = 0, y = 0;
-                if (ext_read_touch_xy(msg, &x, &y)) {
+                if (pb_read_touch_xy(msg, &x, &y)) {
                     if (y >= 248 && y < 388) {
                         u32 idx = (u32)((y - 248) / 70);
                         char tmp[8];
@@ -800,6 +799,12 @@ void ext_tick(void) {
         if (!paddr || MEM32(paddr) != PAGE_PLAYBACK || ext_adrp_active()) {
             g_pb_mode = 0u;
             g_pb_down = 0u;
+        } else if (g_pb_mode == 1u) {
+            volatile u8 *fb = menu_fb();
+            if (fb && fb[300 * SCREEN_W + 10] != C_BG_RIGHT && (t - g_last_redraw_ms) >= 200u) {
+                g_last_redraw_ms = t;
+                draw_pb_chooser();
+            }
         } else if (g_pb_mode == 2u &&
                    (mta_st.state != g_drawn_mta_st || mta_st.dev_count != g_drawn_devs)) {
             draw_pb_mta_picker();
@@ -983,7 +988,14 @@ void ext_begin(void) {
     blog_flush();
 
     g_cpu2_rc = 0u; /* Leave CPU2 100% stock at boot for AirDrop compatibility */
-    /* Do NOT patch 0x000B4D14; use firmware's official USB mode byte 0xC1401178 instead */
+    /* Hook native USB mode selector byte read at 0x000B1958 (ldrb r0, [r3, #0xc]) */
+    dis_dsp();
+    if (MEM32(VIEW + 0x0B1958u) == OLD_USB_SEL) {
+        MEM32(VIEW + 0x0B1958u) = encode_branch(BL_OP, 0x0B1958u, (u32)usb_sel_v);
+        dcache_drop(0x0B1958u, 0x0B195Bu);
+        icache_flush();
+    }
+    ena_dsp();
 
     dev_log_begin("BOOT");
     dev_log_str("[1] EXT_BEGIN cpu2_rc="); dev_log_hex(g_cpu2_rc);

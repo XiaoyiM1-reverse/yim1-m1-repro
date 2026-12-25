@@ -257,11 +257,6 @@ static void on_le_event(void *ctx, const void *ev) {
     }
 }
 
-static void prepare_mele_cmd(void) {
-    *(volatile uint32_t *)(BT_MEC_BASE + 0x260u) = BT_MELE_CMD_CB;
-    *(volatile uint8_t  *)(BT_MEC_BASE + 0x264u) = 0x0Eu;
-}
-
 static int ptr_valid(uint32_t p) {
     return (p >= 0x40000000u && (p & 3u) == 0u);
 }
@@ -284,25 +279,52 @@ static void le_list_insert_head(struct bt_list_entry *head, struct bt_list_entry
     head->flink = (uint32_t)e;
 }
 
+static uint8_t g_hci_parms[16];
+
 static int safe_me_hci(uint16_t opcode, const uint8_t *parms, uint8_t plen) {
+    /* Exact async BlueSDK HCI path used by author's ADRP (0x056111C0..0x05611308) */
+    volatile uint32_t *const tok = (volatile uint32_t *)0xC1559754u;
+    volatile uint32_t *const flag = (volatile uint32_t *)(0xC1559754u - 0x340u);
+    volatile uint32_t *const stw = (volatile uint32_t *)(0xC1559754u - 0x31Cu);
+
     uint32_t waited = 0u;
-    while (*(volatile uint32_t *)BT_CMD_PEND_ADDR != 0u && waited < 600u) {
+    while ((*flag & 0x10000u) != 0u && waited < 600u) {
         OS_Sleep(20);
         waited += 20u;
     }
     OS_LockStack();
-    if (*(volatile uint32_t *)BT_CMD_PEND_ADDR != 0u ||
-        *(volatile uint32_t *)BT_INITED_ADDR != 1u ||
-        *(volatile uint32_t *)0xC1559F28u == 0u) {
+    if ((*flag & 0x10000u) != 0u ||
+        *(volatile uint32_t *)0xC1559DC0u != 1u ||
+        *(volatile uint32_t *)0xC1559F28u == 0u ||
+        *(volatile uint16_t *)0xC1559F24u != 0u) {
         OS_UnlockStack();
         return -31;
     }
-    prepare_mele_cmd();
+    if (plen > 16u) plen = 16u;
     for (uint8_t i = 0; i < plen; i++)
-        MEC_CMD_PARM(i) = parms[i];
-    int rc = MeSendHciCommand(opcode, plen);
+        g_hci_parms[i] = parms[i];
+    for (int i = 0; i < 17; i++)
+        tok[i] = 0u;
+    tok[0x1Cu / 4u] = 0x0019D39Cu;
+    tok[0x20u / 4u] = (uint32_t)opcode | ((uint32_t)plen << 16);
+    tok[0x24u / 4u] = (uint32_t)g_hci_parms;
+    tok[0x28u / 4u] = 0x0Eu;
+    int rc = ((int (*)(void *))0x001C91B0u)((void *)tok);
+    if (rc == 2) {
+        *flag |= 0x10000u;
+        OS_UnlockStack();
+        waited = 0u;
+        while ((*flag & 0x10000u) != 0u && waited < 1000u) {
+            OS_Sleep(10);
+            waited += 10u;
+        }
+        if ((*flag & 0x10000u) != 0u) return -31;
+        uint32_t sv = *stw;
+        if (sv == 0u) return 0;
+        return (int)((sv >> 16) & 0xFFu);
+    }
     OS_UnlockStack();
-    return rc;
+    return -31;
 }
 
 static void le_list_remove(struct bt_list_entry *e) {
@@ -345,7 +367,7 @@ int m1_ble_scan(mta_ble_dev *out, int max_devs, uint32_t duration_ms,
         int f24_busy = (*(volatile uint16_t *)0xC1559F24u == 0u);
         int h7788_flags = ((*(volatile uint16_t *)0xC145778Cu & 0x0FEFu) == 0u);
         int bt_rdy = (*(volatile uint32_t *)0xC1559EB4u != 0u || *(volatile uint8_t *)0xC1457788u != 0u);
-        int cmd_idle = (*(volatile uint32_t *)BT_CMD_PEND_ADDR == 0u);
+        int cmd_idle = ((*(volatile uint32_t *)(0xC1559754u - 0x340u) & 0x10000u) == 0u);
         int adrp_idle = 1;
 #ifdef EXT32PLUS
         if (*(volatile uint32_t *)0x416D6D64u != 0u) {
