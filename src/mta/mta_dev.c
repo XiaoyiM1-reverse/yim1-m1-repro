@@ -89,6 +89,10 @@ static uint32_t g_prev_mta_cnt;
 static int32_t  g_prev_mta_err;
 static volatile uint32_t g_uvc_nonblock;
 static volatile uint32_t g_uvc_want; /* 1=start8, 2=stop8 (deferred from GUI hook) */
+static volatile uint32_t g_uvc_tx_cnt;
+static volatile uint32_t g_uvc_tx_ok;
+static volatile int32_t  g_uvc_tx_rc;
+static volatile uint32_t g_uvc_tx_len;
 static uint32_t g_prev_usb_cur;
 static uint32_t g_prev_uvc_ev;
 static uint32_t g_prev_uvc_enc;
@@ -470,6 +474,35 @@ int dev_usb_ui_hook(const uint32_t *ev) {
     return 0;
 }
 
+int dev_uvc_tx_hook(void *buf, uint32_t len) {
+    g_uvc_tx_cnt++;
+    g_uvc_tx_len = len;
+    int rc = ((int (*)(void *, uint32_t))0x00309DFCu)(buf, len);
+    g_uvc_tx_rc = rc;
+    if (rc == 0) g_uvc_tx_ok++;
+    return rc;
+}
+
+void dev_uvc_setcur_hook(const uint8_t *setup, const uint8_t *buf, uint32_t intf, uint32_t req) {
+    dev_log_begin("UVC");
+    dev_log_str("sc r="); dev_log_u32(req);
+    dev_log_str(" i="); dev_log_u32(intf);
+    if (setup) {
+        dev_log_str(" wl="); dev_log_u32((uint32_t)setup[6] | ((uint32_t)setup[7] << 8));
+    }
+    if (buf) {
+        uint32_t mfs = (uint32_t)buf[18] | ((uint32_t)buf[19] << 8) |
+                       ((uint32_t)buf[20] << 16) | ((uint32_t)buf[21] << 24);
+        uint32_t mps = (uint32_t)buf[22] | ((uint32_t)buf[23] << 8) |
+                       ((uint32_t)buf[24] << 16) | ((uint32_t)buf[25] << 24);
+        dev_log_str(" fmt="); dev_log_u32(buf[2]);
+        dev_log_str(" frm="); dev_log_u32(buf[3]);
+        dev_log_str(" mfs="); dev_log_u32(mfs);
+        dev_log_str(" mps="); dev_log_u32(mps);
+    }
+    dev_log_end(1);
+}
+
 __asm__(
     ".text\n"
     ".global usb_plug_v\n"
@@ -501,6 +534,14 @@ __asm__(
     "  bxne lr\n"
     "  push {r0, r1, r4, lr}\n"
     "  ldr pc, =0x00150AB0\n"
+
+    ".global uvc_setcur_v\n"
+    "uvc_setcur_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_uvc_setcur_hook\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  push {r3, r4, r5, r6, r7, r8, sl, fp, lr}\n"
+    "  ldr pc, =0x0030B398\n"
     ".ltorg\n"
 );
 
@@ -913,6 +954,14 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         rsp_str(&p, ",\"uvc_t1\":"); rsp_u32(&p, MEM32(0xC1510E90u));
         rsp_str(&p, ",\"uvc_st\":"); rsp_u32(&p, *(volatile uint8_t *)0xC159C8E0u);
         rsp_str(&p, ",\"uvc_mps\":"); rsp_u32(&p, MEM32(0xC159C944u));
+        rsp_str(&p, ",\"tx_n\":"); rsp_u32(&p, g_uvc_tx_cnt);
+        rsp_str(&p, ",\"tx_ok\":"); rsp_u32(&p, g_uvc_tx_ok);
+        rsp_str(&p, ",\"tx_rc\":");
+        if (g_uvc_tx_rc < 0) { rsp_ch(&p, '-'); rsp_u32(&p, (uint32_t)(-g_uvc_tx_rc)); }
+        else rsp_u32(&p, (uint32_t)g_uvc_tx_rc);
+        rsp_str(&p, ",\"tx_len\":"); rsp_u32(&p, g_uvc_tx_len);
+        rsp_str(&p, ",\"u148\":"); rsp_u32(&p, MEM32(0x21000148u));
+        rsp_str(&p, ",\"uspd\":"); rsp_u32(&p, *(volatile uint8_t *)0xC14CB186u);
 #ifdef EXT32PLUS
         {
             uint32_t paddr = PAGE_NOW;

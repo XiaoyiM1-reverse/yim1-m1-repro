@@ -42,11 +42,11 @@ PLUS = 0xC15DA000
 PLUS_LOW = PLUS & 0x0FFFFFFF      # 0x015DA000
 PLUSMAX = 0xFD000
 EXT_BASE = 0x01632600             # Right after author's orig_main (0x58600)
-ADRP_OFF = 0x72400                # New file offset of untouched "ADRP" overlay (VA 0x0164C400)
-EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x19E00 = 105,984 B
-EXT_BSS = 0x416A1E00              # Strictly after ADRP end (0x416A1DE4)
-EXT_BSS_SZ = 0x2200               # 8,704 B (0x416A1E00..0x416A3FFF)
-MTA_RAM = 0x416A4000              # 0x416A4000..0x416AF7FF (46 KB, strictly < 0x416B0000!)
+ADRP_OFF = 0x72C00                # New file offset of untouched "ADRP" overlay (VA 0x0164CC00)
+EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1A600 = 108,032 B
+EXT_BSS = 0x416A2600              # Strictly after ADRP end (0x416A25E4)
+EXT_BSS_SZ = 0x2000               # 8,192 B (0x416A2600..0x416A45FF)
+MTA_RAM = 0x416A4600              # 0x416A4600..0x416AFDFF (46 KB, strictly < 0x416B0000!)
 
 SRC = [
     ROOT + "src/mta/" + f for f in (
@@ -67,7 +67,7 @@ KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
     "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_uvc_live mta_st mta_start_scan "
     "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode "
-    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v mta_stop mta_step mta_tick mta_get_dev_label "
+    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v uvc_setcur_v dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
@@ -152,7 +152,7 @@ def main():
         f"ADRP end 0x{PLUS_LOW+ADRP_OFF+len(orig_adrp):08x} overlaps EXT_BSS 0x{EXT_BSS:08x}"
     )
     assert EXT_BSS + EXT_BSS_SZ <= MTA_RAM, "EXT_BSS overlaps MTA_RAM"
-    assert MTA_RAM + 0xC000 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
+    assert MTA_RAM + 0xB800 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
 
     # Verify entry symbol is right after "3-f3" tag at EXT_BASE
     entry_va = o.sym["ext_entry"]

@@ -70,6 +70,8 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_PLUG    0xE92D4010u   /* push {r4, lr} at 0x000B1C40 */
 #define OLD_USB_UNPLUG  0xE92D4010u   /* push {r4, lr} at 0x000B1CC8 */
 #define OLD_USB_UI      0xE92D4013u   /* push {r0, r1, r4, lr} at 0x00150AAC */
+#define OLD_UVC_SETCUR  0xE92D4DF8u   /* push {r3..r8, sl, fp, lr} at 0x0030B394 */
+#define OLD_UVC_TX      0xEB0BD008u   /* bl #0x309dfc at 0x00015DD4 */
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
 
@@ -1170,6 +1172,14 @@ void ext_begin(void) {
     if (MEM32(VIEW + 0x150AACu) == OLD_USB_UI) {
         MEM32(VIEW + 0x150AACu) = encode_branch(B_OP, 0x150AACu, (u32)usb_ui_v);
         dcache_drop(0x150AACu, 0x150AAFu);
+    }
+    if (MEM32(VIEW + 0x30B394u) == OLD_UVC_SETCUR) {
+        MEM32(VIEW + 0x30B394u) = encode_branch(B_OP, 0x30B394u, (u32)uvc_setcur_v);
+        dcache_drop(0x30B394u, 0x30B397u);
+    }
+    if (MEM32(VIEW + 0x015DD4u) == OLD_UVC_TX) {
+        MEM32(VIEW + 0x015DD4u) = encode_branch(BL_OP, 0x015DD4u, (u32)dev_uvc_tx_hook);
+        dcache_drop(0x015DD4u, 0x015DD7u);
     }
     icache_flush();
     ena_dsp();
