@@ -55,6 +55,13 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define AUTHOR_NEW_UI_ON()      (((fn_u32_void_t)0x015F8798u)())
 #define FW_PLAYBACK_NAME        ((fn_pb_name_t)0x0015FB60u)
 #define AUTHOR_AIRDROP_OPEN     ((fn_airdrop_t)0x015F7875u)
+#define AUTHOR_4004_ENTER       ((fn_void_t)0x015F781Du)
+#define AUTHOR_4004_DRAW        ((fn_airdrop_t)0x015F7875u)
+#define AUTHOR_4004_MSG         ((void (*)(u32, const u32 *))0x015F78F9u)
+#define AUTHOR_4004_EXIT        ((fn_void_t)0x015F7989u)
+#define AUTHOR_PAGE_SWITCH      ((void (*)(u32, u32))0x0160B500u)
+#define AUTHOR_TOUCH_UP_ACK     ((fn_void_t)0x0160B510u)
+#define C_TRANS                 0x18u
 
 #define BL_OP           0xEB000000u
 #define B_OP            0xEA000000u
@@ -126,9 +133,11 @@ static char g_blog[1024];
 static u32 g_blen;
 
 /* Playback (0x4004) swipe-up 2-way chooser state (all zero-initialized in .bss) */
-static u32 g_pb_mode;      /* 0 none, 1 chooser (AirDrop vs MTA), 2 MTA phone picker */
+static u32 g_pb_mode;      /* 0 none, 1 chooser, 2 MTA picker, 3 author AirDrop */
 static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
+static s32 g_pb_down_x;
+static s32 g_pb_down_y;
 static volatile u8 *g_draw_fb;
 static char g_pb_photo_path[64];
 static char g_pb_photo_name[20];
@@ -481,15 +490,6 @@ static void log_ui_tap(u32 id, int x, int y, u32 sub, u32 pane) {
     dev_log_end(0);
 }
 
-static int ext_adrp_active(void) {
-    if (MEM32(0x416D6D64u) == 0u) return 0;
-    return (MEM32(0x4567A2BCu) != 0u ||
-            MEM32(0x4567A380u) != 0u ||
-            MEM32(0x4567A30Cu) != 0u ||
-            MEM32(0x4567B6C4u) != 0u ||
-            MEM32(0x4567B96Cu) != 0u) ? 1 : 0;
-}
-
 static void read_current_playback_photo(void) {
     char fraw[8], nraw[20];
     for (int i = 0; i < 8; i++) fraw[i] = ((volatile const char *)0xC14038D4u)[i];
@@ -513,16 +513,19 @@ static void read_current_playback_photo(void) {
 }
 
 static void clear_pb_overlay(void) {
-    g_draw_fb = pb_fb();
-    ext_fill_rect(0, 120, SCREEN_W, SCREEN_H - 120, 0u);
-    g_draw_fb = 0;
     FW_OSD_FLUSH(1u, 0xFu);
+    g_draw_fb = pb_fb();
+    ext_fill_rect(0, 0, SCREEN_W, SCREEN_H, C_TRANS);
+    g_draw_fb = 0;
+    FW_OSD_FLUSH(0u, 0xFu);
 }
 
 static void draw_pb_chooser(void) {
     AUTHOR_PB_OSD_PREP();
     FW_OSD_PLANE_SHOW(1u, 2u);
+    FW_OSD_FLUSH(1u, 0xFu);
     g_draw_fb = pb_fb();
+    ext_fill_rect(0, 0, SCREEN_W, 276, C_TRANS);
     ext_fill_rect(0, 276, SCREEN_W, SCREEN_H - 276, C_BG_RIGHT);
     ext_fill_rect(0, 276, SCREEN_W, 2, C_LINE);
     ext_draw_utf8(28, 294, "发送当前照片", k_ramp_white, 260);
@@ -537,7 +540,7 @@ static void draw_pb_chooser(void) {
     ext_fill_rect(520, 350, 170, 90, C_HDR_BG);
     ext_draw_utf8(578, 382, "取消", k_ramp_white, 685);
     g_draw_fb = 0;
-    FW_OSD_FLUSH(1u, 0xFu);
+    FW_OSD_FLUSH(0u, 0xFu);
 }
 
 static void draw_pb_mta_picker(void) {
@@ -545,7 +548,9 @@ static void draw_pb_mta_picker(void) {
     g_drawn_devs = mta_st.dev_count;
     AUTHOR_PB_OSD_PREP();
     FW_OSD_PLANE_SHOW(1u, 2u);
+    FW_OSD_FLUSH(1u, 0xFu);
     g_draw_fb = pb_fb();
+    ext_fill_rect(0, 0, SCREEN_W, 130, C_TRANS);
     ext_fill_rect(0, 130, SCREEN_W, SCREEN_H - 130, C_BG_RIGHT);
     ext_fill_rect(0, 130, SCREEN_W, 56, C_HDR_BG);
     ext_fill_rect(0, 130, SCREEN_W, 2, C_LINE);
@@ -581,7 +586,7 @@ static void draw_pb_mta_picker(void) {
     ext_fill_rect(380, 400, 310, 62, C_HDR_BG);
     ext_draw_utf8(508, 419, "关闭", k_ramp_white, 680);
     g_draw_fb = 0;
-    FW_OSD_FLUSH(1u, 0xFu);
+    FW_OSD_FLUSH(0u, 0xFu);
 }
 
 static int pb_read_touch_xy(const u32 *msg, int *ox, int *oy) {
@@ -596,89 +601,133 @@ static int pb_read_touch_xy(const u32 *msg, int *ox, int *oy) {
     return ext_read_touch_xy(msg, ox, oy);
 }
 
-void ext_pb_airdrop_hook(u32 arg) {
-    if (ext_adrp_active()) {
-        AUTHOR_AIRDROP_OPEN(arg);
+/* Native 4-callback hooks for author's Page 0x4004 (AirDrop swipe-up entry) */
+void ext_4004_enter(void) {
+    read_current_playback_photo();
+    g_pb_mode = 1u;
+    g_pb_down = 0u;
+    g_pb_airdrop_arg = 0xFu;
+    dev_log_begin("PB");
+    dev_log_str("4004_ENTER photo="); dev_log_sstr(g_pb_photo_path, 48u);
+    dev_log_end(1);
+}
+
+void ext_4004_draw(u32 arg) {
+    if (g_pb_mode == 3u) {
+        AUTHOR_4004_DRAW(arg);
         return;
     }
     g_pb_airdrop_arg = arg;
-    read_current_playback_photo();
-    g_pb_mode = 1u;
-    g_last_redraw_ms = now_ms();
-    dev_log_begin("PB");
-    dev_log_str("AIRDROP_HOOK arg="); dev_log_hex(arg);
-    dev_log_str(" photo="); dev_log_sstr(g_pb_photo_path, 48u);
-    dev_log_end(1);
-    draw_pb_chooser();
+    if (g_pb_mode == 0u) {
+        read_current_playback_photo();
+        g_pb_mode = 1u;
+    }
+    if (g_pb_mode == 1u) {
+        draw_pb_chooser();
+    } else if (g_pb_mode == 2u) {
+        draw_pb_mta_picker();
+    }
+}
+
+void ext_4004_msg(u32 ctx, const u32 *msg) {
+    if (g_pb_mode == 3u) {
+        AUTHOR_4004_MSG(ctx, msg);
+        return;
+    }
+    if (!msg) return;
+    u32 id = msg[2];
+    if (id == 0x10054u || id == 0x10055u) {
+        if (g_pb_mode == 2u && mta_st.state >= 1u && mta_st.state <= 4u)
+            mta_stop();
+        clear_pb_overlay();
+        g_pb_mode = 0u;
+        g_pb_down = 0u;
+        AUTHOR_PAGE_SWITCH(0xC09BBF58u, 0x0A00u);
+        return;
+    }
+    if (id == 0x400D0u) {
+        int x = 0, y = 0;
+        if (pb_read_touch_xy(msg, &x, &y)) {
+            g_pb_down = 1u;
+            g_pb_down_x = x;
+            g_pb_down_y = y;
+        }
+        return;
+    }
+    if (id == 0x400D1u) {
+        AUTHOR_TOUCH_UP_ACK();
+        int x = 0, y = 0;
+        if (!pb_read_touch_xy(msg, &x, &y) || (x == 0 && y == 0)) {
+            if (g_pb_down) {
+                x = g_pb_down_x;
+                y = g_pb_down_y;
+            }
+        }
+        g_pb_down = 0u;
+        dev_log_begin("PB");
+        dev_log_str("TAP mode="); dev_log_u32(g_pb_mode);
+        dev_log_str(" x="); dev_log_s32(x);
+        dev_log_str(" y="); dev_log_s32(y);
+        dev_log_end(1);
+        if (g_pb_mode == 1u && y >= 340 && y <= 460) {
+            if (x >= 20 && x <= 260) {
+                clear_pb_overlay();
+                g_pb_mode = 3u;
+                dev_log_line("PB", "-> AIRDROP", 1);
+                AUTHOR_4004_ENTER();
+                AUTHOR_4004_DRAW(g_pb_airdrop_arg);
+            } else if (x >= 270 && x <= 505) {
+                g_pb_mode = 2u;
+                dev_log_begin("PB");
+                dev_log_str("-> MTA photo="); dev_log_sstr(g_pb_photo_path, 48u);
+                dev_log_end(1);
+                mta_set_target_file(g_pb_photo_path);
+                mta_start_scan();
+                draw_pb_mta_picker();
+            } else if (x >= 515 && x <= 700) {
+                clear_pb_overlay();
+                g_pb_mode = 0u;
+                AUTHOR_PAGE_SWITCH(0xC09BBF58u, 0x0A00u);
+            }
+        } else if (g_pb_mode == 2u) {
+            if (y >= 248 && y < 388) {
+                u32 idx = (u32)((y - 248) / 70);
+                char tmp[8];
+                if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
+                    mta_set_target_file(g_pb_photo_path);
+                    mta_start_send_dev(0u, idx);
+                    draw_pb_mta_picker();
+                }
+            } else if (y >= 395 && y <= 468) {
+                if (x < 360) {
+                    mta_start_scan();
+                    draw_pb_mta_picker();
+                } else {
+                    if (mta_st.state >= 1u && mta_st.state <= 4u)
+                        mta_stop();
+                    clear_pb_overlay();
+                    g_pb_mode = 0u;
+                    AUTHOR_PAGE_SWITCH(0xC09BBF58u, 0x0A00u);
+                }
+            }
+        }
+        return;
+    }
+}
+
+void ext_4004_exit(void) {
+    if (g_pb_mode == 3u) {
+        AUTHOR_4004_EXIT();
+    } else {
+        if (g_pb_mode == 2u && mta_st.state >= 1u && mta_st.state <= 4u)
+            mta_stop();
+        clear_pb_overlay();
+    }
+    g_pb_mode = 0u;
+    g_pb_down = 0u;
 }
 
 static u32 ext_global_msg(u32 ctx, const u32 *msg) {
-    u32 paddr = PAGE_NOW;
-    if (msg && paddr && MEM32(paddr) == PAGE_PLAYBACK && !ext_adrp_active()) {
-        u32 id = msg[2];
-        if (g_pb_mode == 1u) {
-            if (id == 0x10054u || id == 0x10055u) {
-                clear_pb_overlay();
-                g_pb_mode = 0u;
-                return 0u;
-            }
-            if (id == 0x400D1u) {
-                int x = 0, y = 0;
-                if (pb_read_touch_xy(msg, &x, &y) && y >= 340 && y <= 450) {
-                    if (x >= 20 && x <= 260) {
-                        clear_pb_overlay();
-                        g_pb_mode = 0u;
-                        dev_log_line("PB", "-> AIRDROP", 1);
-                        AUTHOR_AIRDROP_OPEN(g_pb_airdrop_arg);
-                    } else if (x >= 270 && x <= 505) {
-                        g_pb_mode = 2u;
-                        dev_log_begin("PB");
-                        dev_log_str("-> MTA photo="); dev_log_sstr(g_pb_photo_path, 48u);
-                        dev_log_end(1);
-                        mta_set_target_file(g_pb_photo_path);
-                        mta_start_scan();
-                        draw_pb_mta_picker();
-                    } else if (x >= 515 && x <= 700) {
-                        clear_pb_overlay();
-                        g_pb_mode = 0u;
-                    }
-                }
-                return 0u;
-            }
-            if (id >= 0x400D0u && id <= 0x400DBu) return 0u;
-        } else if (g_pb_mode == 2u) {
-            if (id == 0x10054u || id == 0x10055u) {
-                clear_pb_overlay();
-                g_pb_mode = 0u;
-                return 0u;
-            }
-            if (id == 0x400D1u) {
-                int x = 0, y = 0;
-                if (pb_read_touch_xy(msg, &x, &y)) {
-                    if (y >= 248 && y < 388) {
-                        u32 idx = (u32)((y - 248) / 70);
-                        char tmp[8];
-                        if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
-                            mta_set_target_file(g_pb_photo_path);
-                            mta_start_send_dev(0u, idx);
-                            clear_pb_overlay();
-                            g_pb_mode = 0u;
-                        }
-                    } else if (y >= 395 && y <= 468) {
-                        if (x < 360) {
-                            mta_start_scan();
-                            draw_pb_mta_picker();
-                        } else {
-                            clear_pb_overlay();
-                            g_pb_mode = 0u;
-                        }
-                    }
-                }
-                return 0u;
-            }
-            if (id >= 0x400D0u && id <= 0x400DBu) return 0u;
-        }
-    }
     if (msg && in_0b00_new_ui()) {
         u32 id = msg[2];
         u32 sub = AUTHOR_MENU_SUB;
@@ -816,21 +865,9 @@ void ext_tick(void) {
     ensure_dynamic_hooks();
     mta_tick(restarted);
 
-    if (g_pb_mode != 0u) {
-        u32 paddr = PAGE_NOW;
-        if (!paddr || MEM32(paddr) != PAGE_PLAYBACK || ext_adrp_active()) {
-            g_pb_mode = 0u;
-            g_pb_down = 0u;
-        } else if (g_pb_mode == 1u) {
-            volatile u8 *fb = pb_fb();
-            if (fb && fb[300 * SCREEN_W + 10] != C_BG_RIGHT && (t - g_last_redraw_ms) >= 200u) {
-                g_last_redraw_ms = t;
-                draw_pb_chooser();
-            }
-        } else if (g_pb_mode == 2u &&
-                   (mta_st.state != g_drawn_mta_st || mta_st.dev_count != g_drawn_devs)) {
-            draw_pb_mta_picker();
-        }
+    if (g_pb_mode == 2u &&
+        (mta_st.state != g_drawn_mta_st || mta_st.dev_count != g_drawn_devs)) {
+        draw_pb_mta_picker();
     }
 
     if (in_0b00_new_ui()) {
