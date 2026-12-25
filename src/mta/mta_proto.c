@@ -25,15 +25,6 @@ static int append_u32(char *dst, size_t cap, size_t *pos, uint32_t v) {
     return 0;
 }
 
-static int append_hex(char *dst, size_t cap, size_t *pos, uint32_t v) {
-    static const char H[] = "0123456789abcdef";
-    char tmp[8]; int n = 0;
-    if (!v) return append_ch(dst, cap, pos, '0');
-    while (v) { tmp[n++] = H[v & 15]; v >>= 4; }
-    while (n > 0) { if (append_ch(dst, cap, pos, tmp[--n]) < 0) return -1; }
-    return 0;
-}
-
 static void put_le16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 static void put_le32(uint8_t *p, uint32_t v) {
     p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
@@ -378,51 +369,16 @@ int mta_ws_parse_msg(const char *text,
     return 0;
 }
 
-/* ------------------------------------------- Chunked HTTP + ZIP Store */
-static int send_chunk(mta_tls_conn *tls, const uint8_t *data, size_t len) {
-    if (!len) return 0;
-    char hdr[16];
-    size_t hp = 0; hdr[0] = 0;
-    append_hex(hdr, sizeof(hdr), &hp, (uint32_t)len);
-    append_str(hdr, sizeof(hdr), &hp, "\r\n");
-    if (mta_tls_write(tls, (const uint8_t *)hdr, (int)hp) < 0) return -1;
-    if (mta_tls_write(tls, data, (int)len) < 0) return -1;
-    if (mta_tls_write(tls, (const uint8_t *)"\r\n", 2) < 0) return -1;
-    return 0;
-}
-
+/* ------------------------------------------- Standard STORED ZIP (flags=0x0000) */
 int mta_http_send_zip(mta_tls_conn *tls,
                       mta_file_item *files, int file_count,
                       void *file_ctx, mta_file_read_fn read_fn,
                       mta_progress_fn progress_fn,
                       uint8_t *scratch, int scratch_size) {
-    static const char HDR[] =
-        "HTTP/1.1 200 OK\r\n"
-        "Content-Type: application/zip\r\n"
-        "Transfer-Encoding: chunked\r\n"
-        "Connection: close\r\n\r\n";
-    if (mta_tls_write(tls, (const uint8_t *)HDR, (int)mta_strlen(HDR)) < 0)
-        return -1;
-
-    uint32_t total_bytes = 0, sent_bytes = 0;
-    for (int i = 0; i < file_count; i++) total_bytes += files[i].size;
-
-    uint32_t zip_off = 0;
+    /* Pass 1: compute exact CRC32 and Content-Length for Android ZipInputStream compatibility */
+    uint32_t total_bytes = 0, total_zip = 22u;
     for (int i = 0; i < file_count; i++) {
         uint16_t nlen = (uint16_t)mta_strlen(files[i].name);
-        uint8_t lfh[30];
-        mta_memset(lfh, 0, sizeof(lfh));
-        put_le32(lfh + 0,  0x04034B50u); /* Local file header */
-        put_le16(lfh + 4,  20);          /* version needed 2.0 */
-        put_le16(lfh + 6,  0x0008);      /* data descriptor follows */
-        put_le16(lfh + 8,  0);           /* method = STORED */
-        put_le16(lfh + 26, nlen);
-        files[i].local_off = zip_off;
-        if (send_chunk(tls, lfh, 30) < 0) return -1;
-        if (send_chunk(tls, (const uint8_t *)files[i].name, nlen) < 0) return -1;
-        zip_off += 30u + nlen;
-
-        /* Stream raw file bytes */
         uint32_t crc = 0xFFFFFFFFu;
         uint32_t pos = 0;
         while (pos < files[i].size) {
@@ -431,22 +387,57 @@ int mta_http_send_zip(mta_tls_conn *tls,
             int got = read_fn(file_ctx, i, pos, scratch, ask);
             if (got <= 0) return -2;
             crc = mta_crc32_update(crc, scratch, (size_t)got);
-            if (send_chunk(tls, scratch, (size_t)got) < 0) return -3;
+            pos += (uint32_t)got;
+        }
+        files[i].crc32 = mta_crc32_final(crc);
+        total_bytes += files[i].size;
+        total_zip += (30u + nlen + files[i].size) + (46u + nlen);
+    }
+
+    char hdr[160];
+    size_t hp = 0;
+    hdr[0] = 0;
+    append_str(hdr, sizeof(hdr), &hp,
+               "HTTP/1.1 200 OK\r\n"
+               "Content-Type: application/zip\r\n"
+               "Content-Length: ");
+    append_u32(hdr, sizeof(hdr), &hp, total_zip);
+    append_str(hdr, sizeof(hdr), &hp, "\r\nConnection: close\r\n\r\n");
+    if (mta_tls_write(tls, (const uint8_t *)hdr, (int)hp) < 0)
+        return -1;
+
+    /* Pass 2: stream Local File Header (flags=0x0000, CRC32 & size filled) + raw file bytes */
+    uint32_t sent_bytes = 0;
+    uint32_t zip_off = 0;
+    for (int i = 0; i < file_count; i++) {
+        uint16_t nlen = (uint16_t)mta_strlen(files[i].name);
+        uint8_t lfh[30];
+        mta_memset(lfh, 0, sizeof(lfh));
+        put_le32(lfh + 0,  0x04034B50u); /* Local file header */
+        put_le16(lfh + 4,  20);          /* version needed 2.0 */
+        put_le16(lfh + 6,  0x0000);      /* NO data descriptor (required by Android ZipInputStream for STORED) */
+        put_le16(lfh + 8,  0);           /* method = STORED */
+        put_le32(lfh + 14, files[i].crc32);
+        put_le32(lfh + 18, files[i].size);
+        put_le32(lfh + 22, files[i].size);
+        put_le16(lfh + 26, nlen);
+        files[i].local_off = zip_off;
+        if (mta_tls_write(tls, lfh, 30) < 0) return -1;
+        if (mta_tls_write(tls, (const uint8_t *)files[i].name, nlen) < 0) return -1;
+        zip_off += 30u + nlen;
+
+        uint32_t pos = 0;
+        while (pos < files[i].size) {
+            uint32_t rem = files[i].size - pos;
+            int ask = (rem > (uint32_t)scratch_size) ? scratch_size : (int)rem;
+            int got = read_fn(file_ctx, i, pos, scratch, ask);
+            if (got <= 0) return -2;
+            if (mta_tls_write(tls, scratch, got) < 0) return -3;
             pos += (uint32_t)got;
             sent_bytes += (uint32_t)got;
             if (progress_fn) progress_fn(file_ctx, sent_bytes, total_bytes);
         }
-        files[i].crc32 = mta_crc32_final(crc);
         zip_off += files[i].size;
-
-        /* Data descriptor (16 bytes) */
-        uint8_t dd[16];
-        put_le32(dd + 0,  0x08074B50u);
-        put_le32(dd + 4,  files[i].crc32);
-        put_le32(dd + 8,  files[i].size);
-        put_le32(dd + 12, files[i].size);
-        if (send_chunk(tls, dd, 16) < 0) return -1;
-        zip_off += 16u;
     }
 
     /* Central directory */
@@ -459,15 +450,15 @@ int mta_http_send_zip(mta_tls_conn *tls,
         put_le32(cdh + 0,  0x02014B50u); /* Central directory header */
         put_le16(cdh + 4,  20);
         put_le16(cdh + 6,  20);
-        put_le16(cdh + 8,  0x0008);
+        put_le16(cdh + 8,  0x0000);
         put_le16(cdh + 10, 0);
         put_le32(cdh + 16, files[i].crc32);
         put_le32(cdh + 20, files[i].size);
         put_le32(cdh + 24, files[i].size);
         put_le16(cdh + 28, nlen);
         put_le32(cdh + 42, files[i].local_off);
-        if (send_chunk(tls, cdh, 46) < 0) return -1;
-        if (send_chunk(tls, (const uint8_t *)files[i].name, nlen) < 0) return -1;
+        if (mta_tls_write(tls, cdh, 46) < 0) return -1;
+        if (mta_tls_write(tls, (const uint8_t *)files[i].name, nlen) < 0) return -1;
         cd_size += 46u + nlen;
     }
 
@@ -479,9 +470,6 @@ int mta_http_send_zip(mta_tls_conn *tls,
     put_le16(eocd + 10, (uint16_t)file_count);
     put_le32(eocd + 12, cd_size);
     put_le32(eocd + 16, cd_off);
-    if (send_chunk(tls, eocd, 22) < 0) return -1;
-
-    /* Final zero-length chunk */
-    if (mta_tls_write(tls, (const uint8_t *)"0\r\n\r\n", 5) < 0) return -1;
+    if (mta_tls_write(tls, eocd, 22) < 0) return -1;
     return 0;
 }

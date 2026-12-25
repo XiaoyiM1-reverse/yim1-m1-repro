@@ -339,20 +339,41 @@ static int m1_tls_wr(void *ctx, const uint8_t *buf, int len) {
     int fd = (int)(uintptr_t)ctx, err = 0;
     return m1_send(fd, buf, len, 0, &err);
 }
+static u32 g_rd_fh[4];
+static uint32_t g_rd_open;
+static int g_rd_idx;
+static uint32_t g_rd_pos;
+
+static void m1_file_rd_close(void) {
+    if (g_rd_open) {
+        file_close(g_rd_fh);
+        g_rd_open = 0u;
+    }
+}
+
 static int m1_file_rd(void *ctx, int idx, uint32_t off, uint8_t *buf, int len) {
     (void)ctx;
     if (idx < 0 || idx >= (int)mta_st.file_count) return -1;
-    u32 fh[4] = {0, 0, 0, 0};
-    if (file_open(fh, g_files[idx].path, 0u) != 0) return -2;
-    if (off > 0) {
-        u32 res = 0;
-        fh[1] = off;
-        fh[2] = 0;
-        file_seek(fh, 0u, &res);
+    if (g_rd_open && (g_rd_idx != idx || g_rd_pos != off))
+        m1_file_rd_close();
+    if (!g_rd_open) {
+        mta_memset(g_rd_fh, 0, sizeof(g_rd_fh));
+        if (file_open(g_rd_fh, g_files[idx].path, 0u) != 0) return -2;
+        if (off > 0u) {
+            u32 res = 0u;
+            g_rd_fh[1] = off;
+            g_rd_fh[2] = 0u;
+            file_seek(g_rd_fh, 0u, &res);
+        }
+        g_rd_open = 1u;
+        g_rd_idx = idx;
+        g_rd_pos = off;
     }
-    file_read(fh, buf, (u32)len);
-    int got = (int)fh[3];
-    file_close(fh);
+    file_read(g_rd_fh, buf, (u32)len);
+    int got = (int)g_rd_fh[3];
+    if (got > 0) g_rd_pos += (uint32_t)got;
+    if (got <= 0 || g_rd_pos >= g_files[idx].size)
+        m1_file_rd_close();
     return got;
 }
 static void on_progress(void *ctx, uint32_t sent, uint32_t total) {
@@ -810,7 +831,12 @@ void mta_step(void) {
                         int zrc = mta_http_send_zip(tls, g_files, (int)mta_st.file_count,
                                                     NULL, m1_file_rd, on_progress,
                                                     (uint8_t *)MTA_ZIP_BUF, MTA_ZIP_SIZE);
+                        m1_file_rd_close();
                         log_raw("HTTP /download rc="); log_sdec(zrc); log_nl();
+                        dev_log_begin("MTA");
+                        dev_log_str("DL rc="); dev_log_s32(zrc);
+                        dev_log_str(" sent="); dev_log_u32(mta_st.sent_bytes);
+                        dev_log_end(1);
                         mta_tls_close(tls);
                         m1_closesocket(cli, &err);
                         g_ws_stage = 3;
