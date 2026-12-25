@@ -589,11 +589,66 @@ static void mod_inv(fe *r, const fe *a, const fe *m) {
     mod_pow(r, a, &e, m);
 }
 
+static void fp_mul(fe *r, const fe *a, const fe *b) {
+    uint32_t c[16];
+    for (int i = 0; i < 16; i++) c[i] = 0;
+    for (int i = 0; i < 8; i++) {
+        uint64_t carry = 0, ai = a->d[i];
+        for (int j = 0; j < 8; j++) {
+            uint64_t t = (uint64_t)c[i + j] + ai * b->d[j] + carry;
+            c[i + j] = (uint32_t)t;
+            carry = t >> 32;
+        }
+        c[i + 8] = (uint32_t)carry;
+    }
+
+    int64_t c0=c[0], c1=c[1], c2=c[2], c3=c[3], c4=c[4], c5=c[5], c6=c[6], c7=c[7];
+    int64_t c8=c[8], c9=c[9], c10=c[10], c11=c[11], c12=c[12], c13=c[13], c14=c[14], c15=c[15];
+    int64_t acc[8];
+    acc[0] = c0 + c8 + c9 - c11 - c12 - c13 - c14;
+    acc[1] = c1 + c9 + c10 - c12 - c13 - c14 - c15;
+    acc[2] = c2 + c10 + c11 - c13 - c14 - c15;
+    acc[3] = c3 + 2*c11 + 2*c12 + c13 - c15 - c8 - c9;
+    acc[4] = c4 + 2*c12 + 2*c13 + c14 - c9 - c10;
+    acc[5] = c5 + 2*c13 + 2*c14 + c15 - c10 - c11;
+    acc[6] = c6 + c13 + 3*c14 + 2*c15 - c8 - c9;
+    acc[7] = c7 + c8 + 3*c15 - c10 - c11 - c12 - c13;
+
+    int64_t carry = 0;
+    for (int i = 0; i < 8; i++) {
+        acc[i] += carry;
+        r->d[i] = (uint32_t)acc[i];
+        carry = acc[i] >> 32;
+    }
+    while (carry > 0) {
+        carry -= (int64_t)fe_sub_raw(r, r, &P256_P);
+    }
+    while (carry < 0) {
+        carry += (int64_t)fe_add_raw(r, r, &P256_P);
+    }
+    if (fe_cmp(r, &P256_P) >= 0) {
+        fe_sub_raw(r, r, &P256_P);
+    }
+}
+
+static void fp_sqr(fe *r, const fe *a) { fp_mul(r, a, a); }
+
+static void fp_inv(fe *r, const fe *a) {
+    fe e = P256_P;
+    fe two; mta_memset(&two, 0, sizeof(two)); two.d[0] = 2;
+    fe_sub_raw(&e, &e, &two);
+    fe res; mta_memset(&res, 0, sizeof(res)); res.d[0] = 1;
+    fe base = *a;
+    for (int i = 0; i < 256; i++) {
+        if ((e.d[i >> 5] >> (i & 31)) & 1u)
+            fp_mul(&res, &res, &base);
+        fp_mul(&base, &base, &base);
+    }
+    *r = res;
+}
+
 #define fp_add(r,a,b) mod_add((r),(a),(b),&P256_P)
 #define fp_sub(r,a,b) mod_sub((r),(a),(b),&P256_P)
-#define fp_mul(r,a,b) mod_mul((r),(a),(b),&P256_P)
-#define fp_sqr(r,a)   mod_mul((r),(a),(a),&P256_P)
-#define fp_inv(r,a)   mod_inv((r),(a),&P256_P)
 
 typedef struct { fe x, y, z; } jpt;
 

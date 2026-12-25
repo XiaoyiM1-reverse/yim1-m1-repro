@@ -290,7 +290,7 @@ int mta_tls_read(mta_tls_conn *c, uint8_t *buf, int max_len) {
             return -1;
         }
         if (ct == TLS_CT_ALERT) {
-            c->closed = 1;
+            c->closed = (plen >= 2) ? (0x10000 | ((int)c->rx_buf[0] << 8) | (int)c->rx_buf[1]) : 1;
             return 0;
         }
         if (ct == TLS_CT_APPDATA) {

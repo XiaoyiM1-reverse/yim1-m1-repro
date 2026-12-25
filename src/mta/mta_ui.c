@@ -828,15 +828,27 @@ void mta_step(void) {
             dev_log_end(1);
             if (cli >= 0) {
                 mta_tls_conn *tls = (g_ws_fd <= 0) ? MTA_TLS_WS : MTA_TLS_DL;
+                uint32_t t0 = now_ms();
                 int trc = mta_tls_accept(tls, (void *)(uintptr_t)cli, m1_tls_rd, m1_tls_wr, &g_rng);
-                log_raw("mta_tls_accept() = "); log_sdec(trc); log_nl();
+                uint32_t tls_ms = now_ms() - t0;
+                log_raw("mta_tls_accept() = "); log_sdec(trc);
+                log_raw(" ms="); log_dec(tls_ms); log_nl();
                 dev_log_begin("MTA");
                 dev_log_str("tls_accept rc="); dev_log_s32(trc);
+                dev_log_str(" ms="); dev_log_u32(tls_ms);
                 dev_log_end(1);
                 if (trc == 0) {
-                    char hdr[512];
+                    char hdr[768];
                     int hlen = mta_http_read_headers(tls, hdr, sizeof(hdr));
-                    log_raw("HTTP hdr len="); log_sdec(hlen); log_nl();
+                    log_raw("HTTP hdr len="); log_sdec(hlen);
+                    if (hlen <= 0) {
+                        log_raw(" closed=0x"); log_hex((uint32_t)tls->closed, 6);
+                    } else {
+                        log_raw(" req=");
+                        for (int q = 0; q < hlen && q < 64 && hdr[q] != '\r' && hdr[q] != '\n'; q++)
+                            log_ch(hdr[q]);
+                    }
+                    log_nl();
                     if (hlen > 0 && mta_strncmp(hdr, "GET /websocket", 14) == 0) {
                         close_ws_socket();
                         g_ws_fd = cli + 1;
