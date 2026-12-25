@@ -69,6 +69,7 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_SEL     0xE5D3000Cu   /* ldrb r0, [r3, #0xc] at 0x000B1958 */
 #define OLD_USB_PLUG    0xE92D4010u   /* push {r4, lr} at 0x000B1C40 */
 #define OLD_USB_UNPLUG  0xE92D4010u   /* push {r4, lr} at 0x000B1CC8 */
+#define OLD_USB_UI      0xE92D4013u   /* push {r0, r1, r4, lr} at 0x00150AAC */
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
 
@@ -451,7 +452,7 @@ static void handle_settings_click(int x, int y) {
     }
 
     if (x < PANE_X || x >= OPEN_RIGHT || y < 0 || y >= SCREEN_H) return;
-    if (y < HDR_H) {
+    if (y < HDR_H + 6) {
         dev_log_line("UI", "CLOSE_PANE_HDR", 0);
         close_pane_and_restore();
         return;
@@ -1166,6 +1167,10 @@ void ext_begin(void) {
         MEM32(VIEW + 0x0B1CC8u) = encode_branch(B_OP, 0x0B1CC8u, (u32)usb_unplug_v);
         dcache_drop(0x0B1CC8u, 0x0B1CCBu);
     }
+    if (MEM32(VIEW + 0x150AACu) == OLD_USB_UI) {
+        MEM32(VIEW + 0x150AACu) = encode_branch(B_OP, 0x150AACu, (u32)usb_ui_v);
+        dcache_drop(0x150AACu, 0x150AAFu);
+    }
     icache_flush();
     ena_dsp();
 
@@ -1173,6 +1178,7 @@ void ext_begin(void) {
     dev_log_str("[1] EXT_BEGIN cpu2_rc="); dev_log_hex(g_cpu2_rc);
     dev_log_str(" usb_insn="); dev_log_hex(MEM32(VIEW + 0x0B4D14u));
     dev_log_str(" plug="); dev_log_hex(MEM32(VIEW + 0x0B1C40u));
+    dev_log_str(" uui="); dev_log_hex(MEM32(VIEW + 0x150AACu));
     dev_log_end(1);
 
     u32 a = 0;

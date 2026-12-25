@@ -428,6 +428,17 @@ int dev_usb_unplug_hook(void) {
     return 0;
 }
 
+int dev_usb_ui_hook(const uint32_t *ev) {
+    uint32_t id = ev ? ev[0] : 0u;
+    if ((dev_usb_mode == 1u || g_uvc_nonblock) && (id == 0x10090u || id == 0x10091u)) {
+        dev_log_begin("UVC");
+        dev_log_str("skip_usb_ui ev="); dev_log_hex(id);
+        dev_log_end(1);
+        return 1;
+    }
+    return 0;
+}
+
 __asm__(
     ".text\n"
     ".global usb_plug_v\n"
@@ -449,6 +460,16 @@ __asm__(
     "  bxne lr\n"
     "  push {r4, lr}\n"
     "  ldr pc, =0x000B1CCC\n"
+
+    ".global usb_ui_v\n"
+    "usb_ui_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_usb_ui_hook\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  bxne lr\n"
+    "  push {r0, r1, r4, lr}\n"
+    "  ldr pc, =0x00150AB0\n"
     ".ltorg\n"
 );
 
