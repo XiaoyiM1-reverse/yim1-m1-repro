@@ -74,6 +74,8 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_UVC_EP0_SET 0xEBFFFFA5u   /* bl #0x30b824 at 0x0030B988 */
 #define OLD_USB_SETUP   0xEB0002A3u   /* bl #0x2ecd00 at 0x002EC26C */
 #define OLD_UVC_TX      0xEB0BD008u   /* bl #0x309dfc at 0x00015DD4 */
+#define OLD_EP0_OUT_ACK 0x05810000u   /* streq r0, [r1] at 0x002ED74C (premature 0x21000120|=1) */
+#define ARM_NOP         0xE1A00000u
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
 
@@ -1191,6 +1193,10 @@ void ext_begin(void) {
         MEM32(VIEW + 0x015DD4u) = encode_branch(BL_OP, 0x015DD4u, (u32)dev_uvc_tx_hook);
         dcache_drop(0x015DD4u, 0x015DD7u);
     }
+    if (MEM32(VIEW + 0x2ED74Cu) == OLD_EP0_OUT_ACK) {
+        MEM32(VIEW + 0x2ED74Cu) = ARM_NOP;
+        dcache_drop(0x2ED74Cu, 0x2ED74Fu);
+    }
     icache_flush();
     ena_dsp();
 
@@ -1199,6 +1205,7 @@ void ext_begin(void) {
     dev_log_str(" usb_insn="); dev_log_hex(MEM32(VIEW + 0x0B4D14u));
     dev_log_str(" plug="); dev_log_hex(MEM32(VIEW + 0x0B1C40u));
     dev_log_str(" uui="); dev_log_hex(MEM32(VIEW + 0x150AACu));
+    dev_log_str(" ep0a="); dev_log_hex(MEM32(VIEW + 0x2ED74Cu));
     dev_log_end(1);
 
     u32 a = 0;

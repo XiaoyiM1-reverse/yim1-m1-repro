@@ -11,7 +11,7 @@
 #define MTA_RAM      0x41650000u
 #endif
 #ifdef EXT32PLUS
-#define EXT_LOG_BUF  (MTA_RAM + 0x9800u)  /* 4 KB uncached log buffer (0x416AD800..0x416AE7FF) */
+#define EXT_LOG_BUF  (MTA_RAM + 0x8800u)  /* 4 KB uncached log buffer */
 #define EXT_LOG_MAX  0x1000u
 #else
 #define EXT_LOG_BUF  (MTA_RAM + 0xC000u)  /* 12 KB uncached log buffer (0x4165C000) */
@@ -27,7 +27,7 @@
 #define BATTERY_MEM  MEM32(0xC14010C4)
 
 #ifdef EXT32PLUS
-#define OTA_STREAM_BUF (MTA_RAM + 0xA800u)  /* 0x416AE800..0x416AF7FF (4 KB) */
+#define OTA_STREAM_BUF (MTA_RAM + 0x9800u)  /* 4 KB */
 #define OTA_CHUNK_SZ   4096u
 #define OTA_MAX_F3     0xFD000u
 #endif
@@ -426,6 +426,10 @@ void dev_start_uvc_live(void) {
     dev_usb_mode = 1u;
     dev_apply_usb_mode();
     g_uvc_nonblock = 1u;
+    g_uvc_tx_cnt = 0u;
+    g_uvc_tx_ok = 0u;
+    g_uvc_tx_rc = 0;
+    g_uvc_tx_len = 0u;
     *(volatile uint8_t *)0xC14C76D7u = 1u;
     dev_usb_wd_disarm();
     int rc = FW_USB_OPEN(8u);
@@ -449,6 +453,10 @@ int dev_usb_plug_hook(void) {
 int dev_usb_unplug_hook(void) {
     if (g_uvc_nonblock) {
         g_uvc_nonblock = 0u;
+        g_uvc_tx_cnt = 0u;
+        g_uvc_tx_ok = 0u;
+        g_uvc_tx_rc = 0;
+        g_uvc_tx_len = 0u;
         *(volatile uint8_t *)0xC14C76D7u = 0u;
         FW_UVC_STOP_ENC();
         FW_USB_STOP(8u);
@@ -474,17 +482,33 @@ int dev_usb_ui_hook(const uint32_t *ev) {
     return 0;
 }
 
+static uint32_t rd_le32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static void wr_le32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
+    p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
+}
+
 int dev_uvc_tx_hook(void *buf, uint32_t len) {
     g_uvc_tx_cnt++;
     g_uvc_tx_len = len;
-    int rc = ((int (*)(void *, uint32_t))0x00309DFCu)(buf, len);
+    MEM32(0xC159C33Cu) = 0u; /* Clear HS CLEAR_FEATURE(ENDPOINT_HALT) -6 flag on EP1 */
+    if (g_uvc_tx_cnt == 1u && buf && len >= 16u) {
+        const uint8_t *b = (const uint8_t *)buf;
+        dev_log_begin("UVC_F1");
+        dev_log_str("len="); dev_log_u32(len);
+        dev_log_str(" h0="); dev_log_hex(rd_le32(b));
+        dev_log_str(" h1="); dev_log_hex(rd_le32(b + 4));
+        dev_log_str(" h2="); dev_log_hex(rd_le32(b + 8));
+        dev_log_str(" h3="); dev_log_hex(rd_le32(b + 12));
+        dev_log_end(1);
+    }
+    int rc = ((int (*)(void *, uint32_t, uint32_t, uint32_t, uint32_t))0x0042CA54u)(buf, len, 0u, 0u, 0u);
     g_uvc_tx_rc = rc;
     if (rc == 0) g_uvc_tx_ok++;
     return rc;
-}
-
-static uint32_t rd_le32(const uint8_t *p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
 int dev_usb_setup_hook(uint8_t *s) {
@@ -499,25 +523,25 @@ int dev_usb_setup_hook(uint8_t *s) {
     return rc;
 }
 
-static void wr_le32(uint8_t *p, uint32_t v) {
-    p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
-    p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
-}
-
 int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf) {
+    uint32_t req = setup ? setup[1] : 0u;
+    uint32_t wval = setup ? ((uint32_t)setup[2] | ((uint32_t)setup[3] << 8)) : 0u;
+    uint32_t widx = setup ? ((uint32_t)setup[4] | ((uint32_t)setup[5] << 8)) : 0u;
+    if (setup && widx == 1u && wval == 0x0200u && req == 1u && buf) {
+        if (rd_le32(buf + 22) == 0u) wr_le32(buf + 22, 0x7800u);
+    }
     int rc = ((int (*)(const uint8_t *, uint8_t *))0x0030B824u)(setup, buf);
     if (!setup) return rc;
-    uint32_t req = setup[1];
-    uint32_t wval = (uint32_t)setup[2] | ((uint32_t)setup[3] << 8);
-    uint32_t widx = (uint32_t)setup[4] | ((uint32_t)setup[5] << 8);
     if (widx == 1u && (wval == 0x0100u || wval == 0x0200u) && buf && (req == 1u || req >= 0x81u)) {
         if (req >= 0x81u && rc >= 26) {
             wr_le32(buf + 18, 0x7800u);
             wr_le32(buf + 22, 0x7800u);
-            if (rc >= 34) wr_le32(buf + 30, 0x00000003u);
+            if (rc >= 34) buf[30] = 0x03u; /* FID + EOF; preserve bPreferedVersion/Min/Max at [31..33] */
         }
         dev_log_begin("EP0");
-        dev_log_s32(rc);
+        dev_log_str("r="); dev_log_hex(req);
+        dev_log_str(" v="); dev_log_hex(wval);
+        dev_log_str(" rc="); dev_log_s32(rc);
         dev_log_str(" "); dev_log_hex(rd_le32(buf));
         dev_log_str(" "); dev_log_u32(rd_le32(buf + 4));
         dev_log_str(" "); dev_log_hex(rd_le32(buf + 22));

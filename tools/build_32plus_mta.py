@@ -42,11 +42,11 @@ PLUS = 0xC15DA000
 PLUS_LOW = PLUS & 0x0FFFFFFF      # 0x015DA000
 PLUSMAX = 0xFD000
 EXT_BASE = 0x01632600             # Right after author's orig_main (0x58600)
-ADRP_OFF = 0x72C00                # New file offset of untouched "ADRP" overlay (VA 0x0164CC00)
-EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1A600 = 108,032 B
-EXT_BSS = 0x416A2600              # Strictly after ADRP end (0x416A25E4)
-EXT_BSS_SZ = 0x2000               # 8,192 B (0x416A2600..0x416A45FF)
-MTA_RAM = 0x416A4600              # 0x416A4600..0x416AFDFF (46 KB, strictly < 0x416B0000!)
+ADRP_OFF = 0x73C00                # New file offset of untouched "ADRP" overlay (VA 0x0164DC00)
+EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1B600 = 112,128 B
+EXT_BSS = 0x416A3600              # Strictly after ADRP end (0x416A35E4)
+EXT_BSS_SZ = 0x2000               # 8,192 B (0x416A3600..0x416A55FF)
+MTA_RAM = 0x416A5600              # 0x416A5600..0x416AFDFF (42 KB, strictly < 0x416B0000!)
 
 SRC = [
     ROOT + "src/mta/" + f for f in (
@@ -152,7 +152,7 @@ def main():
         f"ADRP end 0x{PLUS_LOW+ADRP_OFF+len(orig_adrp):08x} overlaps EXT_BSS 0x{EXT_BSS:08x}"
     )
     assert EXT_BSS + EXT_BSS_SZ <= MTA_RAM, "EXT_BSS overlaps MTA_RAM"
-    assert MTA_RAM + 0xB800 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
+    assert MTA_RAM + 0xA800 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
 
     # Verify entry symbol is right after "3-f3" tag at EXT_BASE
     entry_va = o.sym["ext_entry"]
