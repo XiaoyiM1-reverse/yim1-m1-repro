@@ -717,6 +717,7 @@ void mta_step(void) {
             }
         } else {
             int tries = 0;
+            log_raw("Direct vndr_ie rc="); log_sdec(m1_wifi_inject_p2p_ie()); log_nl();
             for (uint32_t i = 0; i < mta_st.dev_count && tries < 4 && !g_stop; i++) {
                 if (!g_devs[i].is_mta) continue;
                 tries++;

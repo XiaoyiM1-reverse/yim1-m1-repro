@@ -134,6 +134,7 @@ static u32 g_blen;
 
 /* Playback (0x4004) swipe-up 2-way chooser state (all zero-initialized in .bss) */
 static u32 g_pb_mode;      /* 0 none, 1 chooser, 2 MTA picker, 3 author AirDrop */
+static u32 g_pb_mode_t0;
 static u32 g_pb_airdrop_arg;
 static u32 g_pb_down;
 static s32 g_pb_down_x;
@@ -141,6 +142,15 @@ static s32 g_pb_down_y;
 static volatile u8 *g_draw_fb;
 static char g_pb_photo_path[64];
 static char g_pb_photo_name[20];
+void ext_4004_draw(u32 arg);
+
+static void request_pb_redraw(void) {
+    u32 q[3];
+    q[0] = (u32)ext_4004_draw;
+    q[1] = 0xFu;
+    q[2] = 0u;
+    osd_request(q);
+}
 
 __asm__(
     ".section .text.entry, \"ax\"\n"
@@ -522,8 +532,11 @@ static void clear_pb_overlay(void) {
 
 static void draw_pb_chooser(void) {
     AUTHOR_PB_OSD_PREP();
-    FW_OSD_PLANE_SHOW(1u, 2u);
     FW_OSD_FLUSH(1u, 0xFu);
+    FW_OSD_PLANE_SHOW(2u, 0u);
+    FW_OSD_PLANE_SHOW(3u, 0u);
+    FW_OSD_PLANE_SHOW(4u, 0u);
+    FW_OSD_PLANE_SHOW(1u, 2u);
     g_draw_fb = pb_fb();
     ext_fill_rect(0, 0, SCREEN_W, 276, C_TRANS);
     ext_fill_rect(0, 276, SCREEN_W, SCREEN_H - 276, C_BG_RIGHT);
@@ -547,8 +560,11 @@ static void draw_pb_mta_picker(void) {
     g_drawn_mta_st = mta_st.state;
     g_drawn_devs = mta_st.dev_count;
     AUTHOR_PB_OSD_PREP();
-    FW_OSD_PLANE_SHOW(1u, 2u);
     FW_OSD_FLUSH(1u, 0xFu);
+    FW_OSD_PLANE_SHOW(2u, 0u);
+    FW_OSD_PLANE_SHOW(3u, 0u);
+    FW_OSD_PLANE_SHOW(4u, 0u);
+    FW_OSD_PLANE_SHOW(1u, 2u);
     g_draw_fb = pb_fb();
     ext_fill_rect(0, 0, SCREEN_W, 130, C_TRANS);
     ext_fill_rect(0, 130, SCREEN_W, SCREEN_H - 130, C_BG_RIGHT);
@@ -605,6 +621,7 @@ static int pb_read_touch_xy(const u32 *msg, int *ox, int *oy) {
 void ext_4004_enter(void) {
     read_current_playback_photo();
     g_pb_mode = 1u;
+    g_pb_mode_t0 = now_ms();
     g_pb_down = 0u;
     g_pb_airdrop_arg = 0xFu;
     dev_log_begin("PB");
@@ -664,6 +681,7 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
             }
         }
         g_pb_down = 0u;
+        if ((u32)(now_ms() - g_pb_mode_t0) < 250u) return;
         dev_log_begin("PB");
         dev_log_str("TAP mode="); dev_log_u32(g_pb_mode);
         dev_log_str(" x="); dev_log_s32(x);
@@ -673,17 +691,23 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
             if (x >= 20 && x <= 260) {
                 clear_pb_overlay();
                 g_pb_mode = 3u;
-                dev_log_line("PB", "-> AIRDROP", 1);
+                g_pb_mode_t0 = now_ms();
+                dev_log_line("PB", "-> AIRDROP", 0);
                 AUTHOR_4004_ENTER();
-                AUTHOR_4004_DRAW(g_pb_airdrop_arg);
+                u32 q[3];
+                q[0] = 0x015F7875u;
+                q[1] = g_pb_airdrop_arg;
+                q[2] = 0u;
+                osd_request(q);
             } else if (x >= 270 && x <= 505) {
                 g_pb_mode = 2u;
+                g_pb_mode_t0 = now_ms();
                 dev_log_begin("PB");
                 dev_log_str("-> MTA photo="); dev_log_sstr(g_pb_photo_path, 48u);
                 dev_log_end(1);
                 mta_set_target_file(g_pb_photo_path);
                 mta_start_scan();
-                draw_pb_mta_picker();
+                request_pb_redraw();
             } else if (x >= 515 && x <= 700) {
                 clear_pb_overlay();
                 g_pb_mode = 0u;
@@ -696,12 +720,12 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
                 if (mta_get_dev_label(idx, tmp, (int)sizeof(tmp))) {
                     mta_set_target_file(g_pb_photo_path);
                     mta_start_send_dev(0u, idx);
-                    draw_pb_mta_picker();
+                    request_pb_redraw();
                 }
-            } else if (y >= 395 && y <= 468) {
+            } else if (y >= 400 && y <= 470) {
                 if (x < 360) {
                     mta_start_scan();
-                    draw_pb_mta_picker();
+                    request_pb_redraw();
                 } else {
                     if (mta_st.state >= 1u && mta_st.state <= 4u)
                         mta_stop();
@@ -850,6 +874,7 @@ static void ensure_dynamic_hooks(void) {
 }
 
 void ext_tick(void) {
+    if (g_pb_mode == 3u) return;
     if (!g_logged_tick) {
         g_logged_tick = 1u;
         blog_str("[5] EXT_TICK page="); blog_hex(PAGE_NOW); blog_nl();
@@ -867,7 +892,7 @@ void ext_tick(void) {
 
     if (g_pb_mode == 2u &&
         (mta_st.state != g_drawn_mta_st || mta_st.dev_count != g_drawn_devs)) {
-        draw_pb_mta_picker();
+        request_pb_redraw();
     }
 
     if (in_0b00_new_ui()) {

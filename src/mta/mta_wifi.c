@@ -19,6 +19,10 @@
 #define CPU2_TMPL_CPU1   0x00527BC0u  /* CPU2 0xDFD76DC0 (32 B vndr_ie_setbuf_t) */
 #define CPU2_STAT_CPU1   0x00527BE0u  /* CPU2 0xDFD76DE0 (32 B status + enable word) */
 #define CPU2_STAT_ADDR   0x5FD76DE0u  /* CPU1 uncached view of CPU2 0xDFD76DE0 (addr - 0x80000000) */
+#define CPU2_LIVE_HOOK   0x5FCCEC08u  /* CPU1 uncached view of live CPU2 0xDFCCEC08 */
+#define CPU2_LIVE_CODE   0x5FD76C94u  /* CPU1 uncached view of live CPU2 0xDFD76C94 */
+#define CPU2_LIVE_TMPL   0x5FD76DC0u  /* CPU1 uncached view of live CPU2 0xDFD76DC0 */
+#define CPU2_LIVE_STAT   0x5FD76DE0u  /* CPU1 uncached view of live CPU2 0xDFD76DE0 */
 #define CPU2_EN_CPU1     0x00527BFCu  /* CPU2 0xDFD76DFC (status word [7]: p2p_enable) */
 #define CPU2_EN_ADDR     0x5FD76DFCu  /* CPU1 uncached view of CPU2 0xDFD76DFC */
 #define CPU2_P2P_MAGIC   0x50325021u  /* "P2P!" */
@@ -77,21 +81,42 @@ static const uint8_t k_p2p_ie_tmpl[32] = {
 };
 
 int m1_wifi_install_cpu2_p2p_hook(void) {
+    int rc = 0;
     uint32_t w = MEM32(VIEW + CPU2_HOOK_CPU1);
-    if (w == CPU2_PATCH_WORD) return 2;
-    if (w != CPU2_ORIG_WORD) return -1;
+    if (w == CPU2_ORIG_WORD) {
+        for (uint32_t i = 0; i < 73u; i++)
+            MEM32(VIEW + CPU2_CODE_CPU1 + i * 4u) = k_cpu2_p2p_hook[i];
+        for (uint32_t i = 0; i < 32u; i++)
+            MEM8(VIEW + CPU2_TMPL_CPU1 + i) = k_p2p_ie_tmpl[i];
+        for (uint32_t i = 0; i < 8u; i++)
+            MEM32(VIEW + CPU2_STAT_CPU1 + i * 4u) = 0u;
+        MEM32(VIEW + CPU2_HOOK_CPU1) = CPU2_PATCH_WORD;
+        dcache_drop(CPU2_HOOK_CPU1, CPU2_HOOK_CPU1 + 3u);
+        dcache_drop(CPU2_CODE_CPU1, CPU2_CODE_CPU1 + (0x16Cu - 1u));
+        rc = 1;
+    } else if (w == CPU2_PATCH_WORD) {
+        rc = 2;
+    } else {
+        rc = -1;
+    }
 
-    for (uint32_t i = 0; i < 73u; i++)
-        MEM32(VIEW + CPU2_CODE_CPU1 + i * 4u) = k_cpu2_p2p_hook[i];
-    for (uint32_t i = 0; i < 32u; i++)
-        MEM8(VIEW + CPU2_TMPL_CPU1 + i) = k_p2p_ie_tmpl[i];
-    for (uint32_t i = 0; i < 8u; i++)
-        MEM32(VIEW + CPU2_STAT_CPU1 + i * 4u) = 0u; /* p2p_enable [7] = 0 by default */
-    MEM32(VIEW + CPU2_HOOK_CPU1) = CPU2_PATCH_WORD;
-
-    dcache_drop(CPU2_HOOK_CPU1, CPU2_HOOK_CPU1 + 3u);
-    dcache_drop(CPU2_CODE_CPU1, CPU2_CODE_CPU1 + (0x16Cu - 1u));
-    return 1;
+    /* Also patch live CPU2 RAM directly when CPU2 has already booted (0xC0A02100 != 0) */
+    if (MEM32(0xC0A02100u) != 0u) {
+        uint32_t lw = MEM32(CPU2_LIVE_HOOK);
+        if (lw == CPU2_ORIG_WORD) {
+            for (uint32_t i = 0; i < 73u; i++)
+                MEM32(CPU2_LIVE_CODE + i * 4u) = k_cpu2_p2p_hook[i];
+            for (uint32_t i = 0; i < 32u; i++)
+                MEM8(CPU2_LIVE_TMPL + i) = k_p2p_ie_tmpl[i];
+            for (uint32_t i = 0; i < 8u; i++)
+                MEM32(CPU2_LIVE_STAT + i * 4u) = 0u;
+            MEM32(CPU2_LIVE_HOOK) = CPU2_PATCH_WORD;
+            rc = 1;
+        } else if (lw == CPU2_PATCH_WORD && rc <= 0) {
+            rc = 2;
+        }
+    }
+    return rc;
 }
 
 void m1_wifi_set_p2p_enable(int enable) {
@@ -116,6 +141,17 @@ void m1_wifi_uninstall_cpu2_p2p_hook(void) {
 
     dcache_drop(CPU2_HOOK_CPU1, CPU2_HOOK_CPU1 + 3u);
     dcache_drop(CPU2_CODE_CPU1, CPU2_CODE_CPU1 + (0x16Cu - 1u));
+
+    if (MEM32(0xC0A02100u) != 0u) {
+        if (MEM32(CPU2_LIVE_HOOK) == CPU2_PATCH_WORD)
+            MEM32(CPU2_LIVE_HOOK) = CPU2_ORIG_WORD;
+        for (uint32_t i = 0; i < 73u; i++)
+            MEM32(CPU2_LIVE_CODE + i * 4u) = 0u;
+        for (uint32_t i = 0; i < 32u; i++)
+            MEM8(CPU2_LIVE_TMPL + i) = 0u;
+        for (uint32_t i = 0; i < 8u; i++)
+            MEM32(CPU2_LIVE_STAT + i * 4u) = 0u;
+    }
 }
 
 void m1_wifi_get_cpu2_p2p_status(uint32_t out[7]) {

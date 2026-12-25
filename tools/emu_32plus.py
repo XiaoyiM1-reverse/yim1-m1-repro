@@ -107,7 +107,10 @@ def main():
     e.hooks[0x515C] = lambda m: (setattr(m, "dis", m.dis - 1), True)[1]
     e.hooks[0x2D40] = lambda m: (m.dcache.clear(), True)[1]
     e.hooks[0x2CE8] = lambda m: True
-    e.hooks[0x000254E8] = lambda m: (m.r.__setitem__(0, 1000), True)[1]  # now_ms stub
+    # Monotonic simulated now_ms (at 0x191BF0)
+    clock = [1000]
+    e.hooks[0x00191BF0] = lambda m: (m.r.__setitem__(0, clock[0]), True)[1]
+    e.hooks[0x00040000] = lambda m: (m.r.__setitem__(0, 1), True)[1]  # dummy g_orig_global_msg
 
     # Track OSD lock depth via FW_OSD_FLUSH(mode, mask) at 0x0004B5B8
     e.w32(OSD_LOCK_DEPTH, 0)
@@ -149,12 +152,15 @@ def main():
     e.hooks[0x0015FB60] = pb_name_stub
     e.write_bytes(0xC14038D4, b"100YICAM")
 
-    # Stub osd_request / file_job at 0x00026C8C (only call valid code pointers)
-    def osd_req_stub(m):
-        if 0x015DA000 <= m.r[0] < 0x016D0000:
-            pass  # skip background file_job worker in unit shot
+    # True osd_request at 0x00056984: queue (cb, arg) to run on OSD thread after msg returns
+    osd_reqs = []
+    def osd_req_hook(m):
+        cb = m.r32(m.r[0])
+        arg = m.r32(m.r[0] + 4)
+        osd_reqs.append((cb, arg))
         return True
-    e.hooks[0x00026C8C] = osd_req_stub
+    e.hooks[0x00056984] = osd_req_hook
+    e.hooks[0x00026C8C] = lambda m: True  # skip background file_job worker in unit shot
 
     # Prepare synthetic page struct + scratch touch buffers
     page_buf = e.alloc(64)
@@ -188,19 +194,25 @@ def main():
     assert bot_non_trans > 50000, f"BUG: chooser bottom area only has {bot_non_trans} drawn pixels!"
     print(f"[PASS] 0x4004 DRAW chooser rendered (OSD depth=0, top_non_trans=0, bot_px={bot_non_trans})")
 
-    # 1c. Inject mock phone into mta_st & tap 安卓互传 (380, 390)
+    # 1c. Inject mock phone into mta_st & tap 安卓互传 (380, 390) after debounce (>250ms)
+    clock[0] += 500
     e.w32(sym["mta_st"] + 0, 1)  # state=1 (scanning)
     calls.clear()
+    osd_reqs.clear()
     make_msg(e, msg_buf, 0x400D0, 380, 390, inner_buf, outer_buf)
     e.call(sym["ext_4004_msg"], 0, msg_buf)
     make_msg(e, msg_buf, 0x400D1, 380, 390, inner_buf, outer_buf)
     e.call(sym["ext_4004_msg"], 0, msg_buf)
     assert any(c[0] == "mta_start_scan" for c in calls), "BUG: tap 安卓互传 did not call mta_start_scan!"
+    assert any(r[0] == sym["ext_4004_draw"] for r in osd_reqs), "BUG: tap 安卓互传 did not queue osd_request!"
+    for cb, arg in list(osd_reqs):
+        e.call(cb, arg)
     assert e.r32(OSD_LOCK_DEPTH) == 0, f"BUG: OSD lock depth={e.r32(OSD_LOCK_DEPTH)} after picker draw!"
     save_plane_png(e, 1, os.path.join(SHOT_DIR, "04_pb_mta_picker.png"))
-    print("[PASS] 0x4004 tap 安卓互传 -> mta_start_scan + picker rendered (OSD depth=0)")
+    print("[PASS] 0x4004 tap 安卓互传 -> mta_start_scan + osd_request(ext_4004_draw) + picker rendered (OSD depth=0)")
 
-    # 1d. Tap 关闭 (530, 430)
+    # 1d. Tap 关闭 (530, 430) after debounce (>250ms)
+    clock[0] += 500
     calls.clear()
     make_msg(e, msg_buf, 0x400D1, 530, 430, inner_buf, outer_buf)
     e.call(sym["ext_4004_msg"], 0, msg_buf)
@@ -209,17 +221,22 @@ def main():
     assert all(v == C_TRANS for v in p1_after_close), "BUG: Plane 1 not cleared to 0x18 on close!"
     print("[PASS] 0x4004 tap 关闭 -> switched to 0x0A00 and Plane 1 cleared to 0x18")
 
-    # 1e. Re-enter and tap 隔空投送 (140, 390) -> must call AUTHOR_4004_ENTER + AUTHOR_4004_DRAW + EXIT
+    # 1e. Re-enter and tap 隔空投送 (140, 390) -> must call AUTHOR_4004_ENTER + osd_request(0x015F7875) + EXIT
+    clock[0] += 500
     calls.clear()
+    osd_reqs.clear()
     e.call(sym["ext_4004_enter"])
     e.call(sym["ext_4004_draw"], 0xF)
+    clock[0] += 500
     make_msg(e, msg_buf, 0x400D1, 140, 390, inner_buf, outer_buf)
     e.call(sym["ext_4004_msg"], 0, msg_buf)
     assert any(c[0] == "AUTHOR_4004_ENTER" for c in calls), "BUG: tap 隔空投送 did not call AUTHOR_4004_ENTER!"
-    assert any(c[0] == "AUTHOR_4004_DRAW" for c in calls), "BUG: tap 隔空投送 did not call AUTHOR_4004_DRAW!"
+    for cb, arg in list(osd_reqs):
+        e.call(cb, arg)
+    assert any(c[0] == "AUTHOR_4004_DRAW" for c in calls), "BUG: tap 隔空投送 did not queue AUTHOR_4004_DRAW!"
     e.call(sym["ext_4004_exit"])
     assert any(c[0] == "AUTHOR_4004_EXIT" for c in calls), "BUG: EXIT did not call AUTHOR_4004_EXIT!"
-    print("[PASS] 0x4004 tap 隔空投送 -> AUTHOR_4004_ENTER + DRAW + EXIT all called cleanly")
+    print("[PASS] 0x4004 tap 隔空投送 -> AUTHOR_4004_ENTER + osd_request(0x015F7875) + EXIT all called cleanly")
 
     # ------------------------------------------------------------------ Test 2: Settings UI (Plane 3)
     gui.clear(e)
