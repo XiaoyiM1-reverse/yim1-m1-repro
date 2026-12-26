@@ -25,6 +25,7 @@
 | 5 | [`tools/m1_wifi_dbg.py`](tools/m1_wifi_dbg.py) | 相机热点无线调试与安全分片 OTA 推送工具 |
 | 6 | [`地址参考/说明.md`](地址参考/说明.md) | 函数地址表（`函数地址.csv`）、内存和硬件、设置编号、界面和事件速查 |
 | 7 | [`WORKFLOW.md`](WORKFLOW.md) | 协作分工、构建验证、OTA 与 GitHub 同步规范 |
+| 8 | [`rescue/README.md`](rescue/README.md) | 社区实测 BOOT USB（`296b:0001`）救砖工具、事件 `0x12` 协议与安全红线 |
 
 ---
 
@@ -37,6 +38,7 @@
    - `0x0164FF00..0x016A58E3`：原版 `ADRP` 覆盖层（`ADRP_OFF = 0x75F00`，`hdr[7]` 必须与偏移一致，32-bit 校验和必须 `sum == 0`）。
    - `0x416A5900..0x416AFFFF`：扩展 `.bss` + `MTA_RAM`，**严格不得越过 `0x416B0000`**（原作者高位副本区，越界即崩溃）。
 3. **禁止恢复音频环形缓冲**：构建期补丁已将 `snd_step`（`0x015DFA84`）与 `snd_zero`（`0x015E053C`）设为 `bx lr`，严禁恢复，否则 Live Photo 音频缓冲会踩坏扩展与 RAM 区。
+4. **变砖救援兜底（BOOT 完好时）**：若主固件损坏但仍能进入 `296b:0001 XACTI DSC (for BOOT)`，可使用 [`rescue/kit/救砖工具.py`](rescue/kit/救砖工具.py) 按 `doctor` → `probe` → `rehearse` → `flash --confirm-write` 刷回官方 `3.2-cn` `firmware.bin`（详见 [`rescue/README.md`](rescue/README.md)）。**严禁发送 cmd `0x66`（写 BOOT）或 cmd `0x64`（写 IPL）。**
 
 ---
 

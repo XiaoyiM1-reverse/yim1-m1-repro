@@ -19,6 +19,11 @@
 
 Python、[Capstone](https://www.capstone-engine.org/)（反汇编）、[Zig](https://ziglang.org/)（里面的 clang 用来编译 C）、NumPy、Pillow。
 
+## 社区救砖实测与逆向贡献
+
+- **饿的薛定猫**：[`rescue/小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md`](rescue/小蚁M1%20BOOT固件USB救砖通道与MAIN侧逆向成果.md)、[`rescue/救砖脚本(先读指南).zip`](rescue/救砖脚本(先读指南).zip)（及解包目录 [`rescue/kit/`](rescue/kit/) 内的跨平台救砖工具、操作指南与 AI 排障提示词）。
+- **ر番茄君ر**：[`rescue/YI_M1_救砖完整文档.md`](rescue/YI_M1_救砖完整文档.md)（Windows + Zadig BOOT USB 救砖完整文档与参考脚本）。
+
 ## 前人的公开工作
 
 - [protyposis/yi-mirrorless-firmware-tools](https://github.com/protyposis/yi-mirrorless-firmware-tools)：最早公开的 M1 固件拆包工具和讨论
