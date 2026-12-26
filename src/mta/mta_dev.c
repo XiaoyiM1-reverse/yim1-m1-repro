@@ -275,6 +275,9 @@ static void dev_usb_set_product_name(void) {
 static void dev_usb_wd_disarm(void) {
     MEM32(0xC1510E8Cu) = 0u;
     MEM32(0xC1510E90u) = 0u;
+    MEM32(0xC1510E94u) = 0u;
+    MEM32(0xC1510E98u) = 0u;
+    MEM32(0xC1510E9Cu) = 0u;
     if (dev_usb_mode == 1u || g_usb_nb_mode == 8u) {
         if (MEM32(0xC159C940u) == 0u) MEM32(0xC159C940u) = 1u;       /* bFormatIndex = 1 (MJPEG) */
         if (MEM32(0xC159C944u) == 0u) MEM32(0xC159C944u) = 0x10000u; /* dwMaxPayloadTransferSize = 64 KB */
@@ -1210,6 +1213,8 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
             rsp_str(&p, ",\"tab\":"); rsp_u32(&p, MEM32(0x416D6B24u) & 7u);
             rsp_str(&p, ",\"sub\":"); rsp_u32(&p, MEM32(0x416D5B40u));
             rsp_str(&p, ",\"plane\":"); rsp_u32(&p, MEM32(0x416D6ACCu));
+        rsp_str(&p, ",\"tmask\":"); rsp_u32(&p, MEM32(0xC14E1250u));
+        rsp_str(&p, ",\"u414\":"); rsp_u32(&p, *(volatile uint8_t *)0xC1514A14u);
         }
 #endif
         rsp_str(&p, "}\n");
