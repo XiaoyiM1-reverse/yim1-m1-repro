@@ -8,6 +8,7 @@
 >   - 官方固件原包：[`official/3.2-cn.zip`](official/3.2-cn.zip)（9.90 MB，SHA-256 `7E0CDC1B9D49A087C29372C550F7E6E40F37846134C31D91506699071C8EF348`，内置 `3.2-cn/firmware.bin` SHA-256 `92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`）
 >   - 真机 16 分区 NAND Dump 备份：[`dump/DUMP.zip`](dump/README.md)（8.11 MB，SHA-256 `8E28E3B2F360CABDC829E6468D4D41B9593105B624EDC03B12DE52C0D223AB54`，含 `dump/PROBE.LOG` 与 [`dump/README.md`](dump/README.md)，长期保留在本公开仓库中）
 >   - 编译产物：`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/M1PLUS.BIN`
+> - **开源协议**：本仓库采用 [MIT License](LICENSE) 开源（第三方依赖与原作者原始声明见下方「许可和感谢」与 [LICENSES.md](LICENSES.md)）。
 
 > 双击 `教程.html` 可以在浏览器里看全部说明，有目录，命令旁边有复制按钮。内容和这些 `.md` 文件完全一样。
 
@@ -160,4 +161,4 @@ python simulator.py build/my_text/firmware.bin
 
 ## 许可和感谢
 
-原作者为 **@李叶（小红书 `@奶狗酸奶`）**。作者自己写的程序和教程还没有选定许可：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者。三款胶卷色彩的数据来自开源项目 spektrafilm，许可是 CC BY-SA 4.0，转发这些数据时要带上它的说明文件。感谢 yi-mirrorless-firmware-tools、XIAOYI_M1 和 xiaoyi_m1_re_liveview 三个项目公开的研究。地址和完整的清单在 [LICENSES.md](LICENSES.md)。
+本仓库采用 [MIT License](LICENSE) 开源。原作者为 **@李叶（小红书 `@奶狗酸奶`）**。作者自己写的程序和教程还没有选定许可：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者。三款胶卷色彩的数据来自开源项目 spektrafilm，许可是 CC BY-SA 4.0，转发这些数据时要带上它的说明文件。感谢 yi-mirrorless-firmware-tools、XIAOYI_M1 和 xiaoyi_m1_re_liveview 三个项目公开的研究。地址和完整的清单在 [LICENSES.md](LICENSES.md)。
