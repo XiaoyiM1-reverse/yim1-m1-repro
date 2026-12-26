@@ -1225,6 +1225,9 @@ void ext_begin(void) {
         {0x0267DCu, OLD_TOUCH_USB,      NEW_TOUCH_USB},
         {0x129138u, OLD_LV_1D02_A,      NEW_LV_1D02_A},
         {0x128E38u, OLD_LV_1D02_B,      NEW_LV_1D02_B},
+        {0x150988u, 0xE92D4030u,        0xE12FFF1Eu},
+        {0x12A3F8u, 0x0AFFFF5Au,        0xEAFFFF5Au},
+        {0x12AAC8u, 0x0A000001u,        0xEA000001u},
     };
     dis_dsp();
     patch_br(0x0B1958u, OLD_USB_SEL,     BL_OP,   (u32)usb_sel_v);
