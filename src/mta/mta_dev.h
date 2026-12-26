@@ -10,9 +10,6 @@ extern volatile uint32_t dev_usb_mode;
 extern volatile uint32_t dev_hdmi_live;
 extern volatile uint32_t dev_keep_wifi;
 
-/* Hook veneer for 0x000B4D14 (bl 0x2fe0e8) */
-extern void usb_mode_v(void);
-
 /* Hook veneer for 0x000B1958 (ldrb r0, [r3, #0xc]) */
 extern void usb_sel_v(void);
 
@@ -22,7 +19,8 @@ void usb_unplug_v(uint32_t arg);
 extern void usb_ui_v(void);
 extern void usb_1d00_v(void);
 extern void usb_pgsw_v(void);
-void dev_wifi_stop_guard(void);
+extern void wifi_stop_v(void);
+void dev_wifi_force_stop(void);
 void dev_wifi_sess_guard(void);
 int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf);
 void dev_uvc_cfgdesc_hook(uint8_t *buf, uint32_t *out_len, uint32_t desc_type);
@@ -31,7 +29,6 @@ int dev_uvc_tx_hook(void *buf, uint32_t len);
 
 /* Directly launch non-blocking USB modes (UVC=8, PTP=5, Vendor Debug=0x0D) */
 void dev_start_usb_nb(void);
-void dev_start_uvc_live(void);
 uint32_t dev_uvc_is_nonblock(void);
 
 /* Apply dev_usb_mode to firmware's official USB mode selector byte 0xC1401178 */

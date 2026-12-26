@@ -42,11 +42,11 @@ PLUS = 0xC15DA000
 PLUS_LOW = PLUS & 0x0FFFFFFF      # 0x015DA000
 PLUSMAX = 0xFD000
 EXT_BASE = 0x01632600             # Right after author's orig_main (0x58600)
-ADRP_OFF = 0x73F00                # New file offset of untouched "ADRP" overlay (VA 0x0164DF00)
-EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1B900 = 112,896 B
-EXT_BSS = 0x416A3900              # Strictly after ADRP end (0x416A38E4)
-EXT_BSS_SZ = 0x1F00               # 7,936 B (0x416A3900..0x416A57FF)
-MTA_RAM = 0x416A5800              # 0x416A5800..0x416AFFFF (42 KB, strictly < 0x416B0000!)
+ADRP_OFF = 0x75F00                # New file offset of untouched "ADRP" overlay (VA 0x0164FF00)
+EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1D900 = 121,088 B
+EXT_BSS = 0x416A5900              # Strictly after ADRP end (0x416A58E4)
+EXT_BSS_SZ = 0x1F00               # 7,936 B (0x416A5900..0x416A77FF)
+MTA_RAM = 0x416A7800              # 0x416A7800..0x416AFFFF (34 KB, strictly < 0x416B0000!)
 
 SRC = [
     ROOT + "src/mta/" + f for f in (
@@ -65,9 +65,9 @@ SYMS = dict(
 
 KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
-    "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_usb_nb dev_start_uvc_live mta_st mta_start_scan "
+    "dev_usb_mode dev_hdmi_live dev_http_request dev_start_usb_nb mta_st mta_start_scan "
     "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode "
-    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v usb_1d00_v usb_pgsw_v dev_wifi_stop_guard dev_wifi_sess_guard dev_keep_wifi dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
+    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v usb_1d00_v usb_pgsw_v wifi_stop_v dev_wifi_force_stop dev_wifi_sess_guard dev_keep_wifi dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
@@ -152,7 +152,7 @@ def main():
         f"ADRP end 0x{PLUS_LOW+ADRP_OFF+len(orig_adrp):08x} overlaps EXT_BSS 0x{EXT_BSS:08x}"
     )
     assert EXT_BSS + EXT_BSS_SZ <= MTA_RAM, "EXT_BSS overlaps MTA_RAM"
-    assert MTA_RAM + 0xA800 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
+    assert MTA_RAM + 0x8800 <= 0x416B0000, "MTA_RAM overlaps author's 0x416B0000"
 
     # Verify entry symbol is right after "3-f3" tag at EXT_BASE
     entry_va = o.sym["ext_entry"]

@@ -32,6 +32,7 @@
 #define PAGE_SETTINGS       0x0B00u   /* 全部设置 (6-tab Settings screen on Plane 3) */
 #define PAGE_PLAYBACK       0x4004u   /* Playback screen (author AirDrop swipe-up entry) */
 #define SUB_BASIC_SETTINGS  0x32u     /* 设置 -> 基础设置 (Rows 0..3 used, Row 4..5 free!) */
+#define SUB_CONN_SETTINGS   0x48u     /* 设置 -> 视频/连接 -> 连接设置 */
 #define GLOBAL_MSG_PTR      0xC09BBFD0u
 #define AUTHOR_OSD_PLANE    MEM32(0x416D6ACCu)
 #define AUTHOR_OSD_FB       MEM32(0x416D6AD0u)
@@ -64,8 +65,8 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define C_TRANS                 0x18u
 
 #define BL_OP           0xEB000000u
-#define BLNE_OP         0x1B000000u
 #define B_OP            0xEA000000u
+#define OLD_WIFI_STOP   0xE92D4003u   /* push {r0, r1, lr} at 0x001639EC */
 #define OLD_USB         0xEB0924F3u
 #define OLD_USB_SEL     0xE5D3000Cu   /* ldrb r0, [r3, #0xc] at 0x000B1958 */
 #define OLD_USB_PLUG    0xE92D4010u   /* push {r4, lr} at 0x000B1C40 */
@@ -73,7 +74,6 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_UI      0xE92D4013u   /* push {r0, r1, r4, lr} at 0x00150AAC */
 #define OLD_1D00_OPEN   0xE92D4070u   /* push {r4, r5, r6, lr} at 0x001862D4 */
 #define OLD_PGSW        0xE92D40F0u   /* push {r4, r5, r6, r7, lr} at 0x0014930C */
-#define OLD_1D00_WSTOP  0x1BFF76C3u   /* blne #0x1639ec at 0x00185ED8 */
 #define OLD_1D00_WSESS  0xEBFF71C7u   /* bl #0x162624 at 0x00185F00 */
 #define OLD_WIFI_USB_CMP   0xE3510001u /* cmp r1, #1 at 0x000AAEF8 */
 #define NEW_WIFI_USB_CMP   0xE3510063u /* cmp r1, #99 (allow Wi-Fi toggle while USB active) */
@@ -159,6 +159,7 @@ static s32 g_down_x;
 static s32 g_down_y;
 static u32 g_drawn_mta_st;
 static u32 g_drawn_devs;
+static int g_drawn_wst;
 static u32 g_last_ms;
 static u32 g_cpu2_rc;
 static u32 g_logged_tick;
@@ -370,9 +371,31 @@ static void draw_settings_entry(void) {
     ext_fill_rect(TEXT_X, BTN_Y + BTN_H - 2, ENTRY_DIV_W, 2, C_DIV_SUB);
 }
 
+static void draw_conn_wifi_row(void) {
+    int wst = m1_wifi_state();
+    g_drawn_wst = wst;
+    int y = 410;
+    int ty = y + (ROW_H - ZH_LINE_H) / 2;
+    const char *lbl = (wst == 2) ? "WI-FI 开启" :
+                      (wst == 1) ? "WI-FI 连接中" : "WI-FI 关闭";
+    ext_fill_rect(PANE_X, y, ENTRY_PANE_W, ROW_H, C_BG_RIGHT);
+    ext_fill_rect(PANE_X, y, 2, ROW_H, C_LINE);
+    ext_fill_rect(TEXT_X, y, ENTRY_DIV_W, 2, C_DIV_SUB);
+    ext_draw_utf8(TEXT_X, ty, lbl, (wst > 0) ? k_ramp_amber : k_ramp_grey, ENTRY_RIGHT - 90);
+    if (wst > 0) {
+        int rw = ext_measure_utf8("关闭 >");
+        ext_draw_utf8(ENTRY_RIGHT - 20 - rw, ty, "关闭 >", k_ramp_amber, ENTRY_RIGHT - 8);
+    } else {
+        int rw = ext_measure_utf8("---");
+        ext_draw_utf8(ENTRY_RIGHT - 20 - rw, ty, "---", k_ramp_grey, ENTRY_RIGHT - 8);
+    }
+}
+
 static void draw_settings_pane(void) {
+    int wst = m1_wifi_state();
     g_drawn_mta_st = mta_st.state;
     g_drawn_devs = mta_st.dev_count;
+    g_drawn_wst = wst;
 
     /* Full-width right pane x=176..719: seamless header (60px) + 6 rows (70px) = 480px */
     ext_fill_rect(PANE_X, 0, OPEN_PANE_W, SCREEN_H, C_BG_RIGHT);
@@ -410,8 +433,10 @@ static void draw_settings_pane(void) {
         }
     }
 
-    /* Row 5: BACK */
-    draw_row(5, "< 返回", "3.2+", k_ramp_white);
+    /* Row 5: BACK + live Wi-Fi status / 1-tap OFF */
+    const char *w_val = (wst == 2) ? "WI-FI 开启 [关闭]" :
+                        (wst == 1) ? "WI-FI 连接中 [关闭]" : "WI-FI 关闭";
+    draw_row(5, "< 返回", w_val, (wst > 0) ? k_ramp_amber : k_ramp_grey);
 }
 
 static void ext_osd_draw_cb(u32 arg) {
@@ -430,6 +455,8 @@ static void ext_osd_draw_cb(u32 arg) {
         AUTHOR_DRAW_0B00_FULL();
         if (AUTHOR_MENU_SUB == SUB_BASIC_SETTINGS)
             draw_settings_entry();
+        else if (AUTHOR_MENU_SUB == SUB_CONN_SETTINGS)
+            draw_conn_wifi_row();
         FW_OSD_FLUSH(0u, 4u);
         return;
     }
@@ -438,6 +465,9 @@ static void ext_osd_draw_cb(u32 arg) {
         FW_OSD_FLUSH(0u, 4u);
     } else if (AUTHOR_MENU_SUB == SUB_BASIC_SETTINGS) {
         draw_settings_entry();
+        FW_OSD_FLUSH(0u, 4u);
+    } else if (AUTHOR_MENU_SUB == SUB_CONN_SETTINGS) {
+        draw_conn_wifi_row();
         FW_OSD_FLUSH(0u, 4u);
     }
 }
@@ -509,6 +539,7 @@ static void handle_settings_click(int x, int y) {
             mta_stop();
         } else {
             dev_log_line("UI", "MTA_SCAN", 1);
+            dev_wifi_force_stop();
             mta_start_scan();
         }
         request_redraw();
@@ -523,6 +554,11 @@ static void handle_settings_click(int x, int y) {
             request_redraw();
         }
     } else if (row == 5) {
+        if (x >= 440 && m1_wifi_state() > 0) {
+            dev_wifi_force_stop();
+            request_redraw();
+            return;
+        }
         dev_log_line("UI", "CLOSE_PANE", 0);
         close_pane_and_restore();
     }
@@ -771,6 +807,7 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
         dev_log_end(1);
         if (g_pb_mode == 1u && y >= 340 && y <= 460) {
             if (x >= 20 && x <= 260) {
+                dev_wifi_force_stop();
                 clear_pb_overlay();
                 g_pb_mode = 3u;
                 g_pb_mode_t0 = now_ms();
@@ -782,6 +819,7 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
                 q[2] = 0u;
                 osd_request(q);
             } else if (x >= 270 && x <= 505) {
+                dev_wifi_force_stop();
                 g_pb_mode = 2u;
                 g_pb_mode_t0 = now_ms();
                 dev_log_begin("PB");
@@ -823,6 +861,7 @@ void ext_4004_msg(u32 ctx, const u32 *msg) {
                 if (x < 360) {
                     if (mta_st.state >= 1u && mta_st.state <= 4u)
                         mta_stop();
+                    dev_wifi_force_stop();
                     mta_start_scan();
                     request_pb_redraw();
                 } else {
@@ -862,9 +901,8 @@ static u32 ext_global_msg(u32 ctx, const u32 *msg) {
             if (paddr && MEM32(paddr) == 0x1D00u) {
                 if (id == 0x10054u || id == 0x400D1u) {
                     dev_log_line("USB_NB", "1D00_EXIT -> 0B00", 1);
-                    dev_keep_wifi = 1u;
+                    if (m1_wifi_state() > 0) dev_keep_wifi = 1u;
                     AUTHOR_PAGE_SWITCH(0xC09BBF58u, PAGE_SETTINGS);
-                    dev_keep_wifi = 0u;
                     MEM32(0xC14E1250u) = 0u;
                     return 0u;
                 }
@@ -944,6 +982,21 @@ static u32 ext_global_msg(u32 ctx, const u32 *msg) {
                 int x = 0, y = 0;
                 if (g_down_in_ext || (ext_read_touch_xy(msg, &x, &y) && in_btn(x, y)))
                     return 0u;
+            }
+        } else if (sub == SUB_CONN_SETTINGS) {
+            if (id == 0x400D0u) {
+                int x = 0, y = 0;
+                if (ext_read_touch_xy(msg, &x, &y) && x >= PANE_X && x < ENTRY_RIGHT && y >= 410 && y < 480) {
+                    g_down_in_ext = 1u;
+                    return 0u;
+                }
+            } else if (id == 0x400D1u && g_down_in_ext) {
+                g_down_in_ext = 0u;
+                if (m1_wifi_state() > 0) {
+                    dev_wifi_force_stop();
+                    request_redraw();
+                }
+                return 0u;
             }
         } else if (id == 0x400D1u || id == 0x400D6u) {
             g_set_draw_countdown = 2u;
@@ -1034,7 +1087,7 @@ void ext_tick(void) {
             g_in_settings = 1u;
             g_last_tab = tab;
             g_last_sub = sub;
-            if (sub == SUB_BASIC_SETTINGS)
+            if (sub == SUB_BASIC_SETTINGS || sub == SUB_CONN_SETTINGS)
                 g_set_draw_countdown = 3u;
             dev_log_begin("UI_SET");
             dev_log_str("tab="); dev_log_u32(tab);
@@ -1045,11 +1098,13 @@ void ext_tick(void) {
 
         volatile u8 *fb = menu_fb();
         u32 since = t - g_last_redraw_ms;
+        int wst_now = m1_wifi_state();
         if (g_panel_open) {
             int wiped = (fb && fb[30 * SCREEN_W + PANE_X + 4] != C_HDR_BG);
             if ((wiped && since >= 200u) ||
                 mta_st.state != g_drawn_mta_st ||
-                mta_st.dev_count != g_drawn_devs) {
+                mta_st.dev_count != g_drawn_devs ||
+                wst_now != g_drawn_wst) {
                 request_redraw();
             }
         } else if (sub == SUB_BASIC_SETTINGS) {
@@ -1058,6 +1113,14 @@ void ext_tick(void) {
                 g_set_draw_countdown--;
                 request_redraw();
             } else if (wiped && since >= 200u) {
+                request_redraw();
+            }
+        } else if (sub == SUB_CONN_SETTINGS) {
+            int wiped = (fb && fb[410 * SCREEN_W + TEXT_X + 10] != C_DIV_SUB);
+            if (g_set_draw_countdown > 0u) {
+                g_set_draw_countdown--;
+                request_redraw();
+            } else if ((wiped && since >= 200u) || wst_now != g_drawn_wst) {
                 request_redraw();
             }
         }
@@ -1239,7 +1302,7 @@ void ext_begin(void) {
     patch_br(0x150AACu, OLD_USB_UI,      B_OP,    (u32)usb_ui_v);
     patch_br(0x1862D4u, OLD_1D00_OPEN,   B_OP,    (u32)usb_1d00_v);
     patch_br(0x14930Cu, OLD_PGSW,        B_OP,    (u32)usb_pgsw_v);
-    patch_br(0x185ED8u, OLD_1D00_WSTOP,  BLNE_OP, (u32)dev_wifi_stop_guard);
+    patch_br(0x1639ECu, OLD_WIFI_STOP,   B_OP,    (u32)wifi_stop_v);
     patch_br(0x185F00u, OLD_1D00_WSESS,  BL_OP,   (u32)dev_wifi_sess_guard);
     patch_br(0x30B958u, OLD_UVC_EP0_GET, BL_OP,   (u32)dev_uvc_ep0_hook);
     patch_br(0x30B988u, OLD_UVC_EP0_SET, BL_OP,   (u32)dev_uvc_ep0_hook);

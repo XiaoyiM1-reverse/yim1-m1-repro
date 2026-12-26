@@ -11,7 +11,7 @@
 #define MTA_RAM      0x41650000u
 #endif
 #ifdef EXT32PLUS
-#define EXT_LOG_BUF  (MTA_RAM + 0x8800u)  /* 4 KB uncached log buffer */
+#define EXT_LOG_BUF  (MTA_RAM + 0x6800u)  /* 4 KB uncached log buffer */
 #define EXT_LOG_MAX  0x1000u
 #else
 #define EXT_LOG_BUF  (MTA_RAM + 0xC000u)  /* 12 KB uncached log buffer (0x4165C000) */
@@ -27,7 +27,7 @@
 #define BATTERY_MEM  MEM32(0xC14010C4)
 
 #ifdef EXT32PLUS
-#define OTA_STREAM_BUF (MTA_RAM + 0x9800u)  /* 4 KB */
+#define OTA_STREAM_BUF (MTA_RAM + 0x7800u)  /* 4 KB */
 #define OTA_CHUNK_SZ   4096u
 #define OTA_MAX_F3     0xFD000u
 #endif
@@ -509,11 +509,6 @@ void dev_start_usb_nb(void) {
     dev_log_end(1);
 }
 
-void dev_start_uvc_live(void) {
-    dev_usb_mode = 1u;
-    dev_start_usb_nb();
-}
-
 int dev_usb_plug_hook(void) {
     if (dev_usb_mode <= 3u) {
         *(volatile uint8_t *)0xC14C76D7u = 1u;
@@ -538,7 +533,7 @@ int dev_usb_ui_hook(const uint32_t *ev) {
     if (id == 0x10090u || id == 0x10091u) {
         dev_usb_wd_disarm();
         uint32_t want_fwm = dev_usb_fw_mode(dev_usb_mode);
-        if (id == 0x10090u && want_fwm != 0u && MEM32(0xC146184Cu) != want_fwm && g_uvc_want == 0u)
+        if (id == 0x10090u && want_fwm != 0u && (!g_uvc_nonblock || MEM32(0xC146184Cu) != want_fwm) && g_uvc_want == 0u)
             g_uvc_want = 1u;
         else if (id == 0x10091u && g_uvc_nonblock)
             g_uvc_want = 2u;
@@ -564,9 +559,18 @@ int dev_usb_block_pgsw(uint32_t ctx, uint32_t page_id) {
     return 0;
 }
 
-void dev_wifi_stop_guard(void) {
-    if (!dev_keep_wifi)
+int dev_wifi_stop_block(void) {
+    return dev_keep_wifi ? 1 : 0;
+}
+
+void dev_wifi_force_stop(void) {
+    dev_keep_wifi = 0u;
+    if (m1_wifi_state() > 0) {
+        dev_log_line("WIFI", "force_stop", 1);
         ((void (*)(void))0x001639ECu)();
+        ((void (*)(void))0x00162624u)();
+        dly_tsk(250);
+    }
 }
 
 void dev_wifi_sess_guard(void) {
@@ -769,39 +773,17 @@ __asm__(
     "  bxne lr\n"
     "  push {r4, r5, r6, r7, lr}\n"
     "  ldr pc, =0x00149310\n"
+
+    ".global wifi_stop_v\n"
+    "wifi_stop_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_wifi_stop_block\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  bxne lr\n"
+    "  push {r0, r1, lr}\n"
+    "  ldr pc, =0x001639F0\n"
     ".ltorg\n"
-);
-
-uint32_t dev_usb_override(uint32_t orig_mode) {
-    uint32_t m = dev_usb_mode;
-    uint32_t ret = orig_mode;
-    if (m == 1u) {
-        /* Save 12-byte physical key mask at 0xC09B55DC, run official UVC prep, restore keys */
-        volatile uint8_t *km = (volatile uint8_t *)0xC09B55DCu;
-        uint8_t saved[12];
-        for (int i = 0; i < 12; i++) saved[i] = km[i];
-        FW_UVC_PREP();
-        for (int i = 0; i < 12; i++) km[i] = saved[i];
-        ret = 0x12u;  /* Official UVC streaming mode (0x000E6FFC / 0x000E728C -> 0x002FE0E8) */
-    } else if (m == 2u) {
-        ret = 5u;     /* Official PTP mode (full USB control callback) */
-    }
-    dev_log_begin("USB");
-    dev_log_str("plug orig="); dev_log_u32(orig_mode);
-    dev_log_str(" mode="); dev_log_u32(m);
-    dev_log_str(" ret="); dev_log_u32(ret);
-    dev_log_end(1);
-    return ret;
-}
-
-__asm__(
-    ".text\n"
-    ".global usb_mode_v\n"
-    "usb_mode_v:\n"
-    "  push {r1-r3, r12, lr}\n"
-    "  bl dev_usb_override\n"
-    "  pop {r1-r3, r12, lr}\n"
-    "  b usb_start\n"
 );
 
 uint32_t dev_photo_msg_filter(uint32_t id) {
@@ -1201,6 +1183,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
             rsp_str(&p, ",\"plane\":"); rsp_u32(&p, MEM32(0x416D6ACCu));
         rsp_str(&p, ",\"tmask\":"); rsp_u32(&p, MEM32(0xC14E1250u));
         rsp_str(&p, ",\"u414\":"); rsp_u32(&p, *(volatile uint8_t *)0xC1514A14u);
+        rsp_str(&p, ",\"wkeep\":"); rsp_u32(&p, dev_keep_wifi);
         }
 #endif
         rsp_str(&p, "}\n");
@@ -1209,6 +1192,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
     }
     if (mta_strcmp(uri, "/mta") == 0) {
         dev_log_line("HTTP", "/mta", 1);
+        dev_wifi_force_stop();
         mta_start_scan();
         send_text(handle, "OK SCAN\n", 8, 1);
         return 1;

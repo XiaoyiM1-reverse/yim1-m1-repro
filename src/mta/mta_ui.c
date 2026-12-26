@@ -20,9 +20,9 @@
 #define MTA_LOG_BUF   (MTA_RAM + 0x0000u)
 #define MTA_LOG_MAX   0x1000u
 #define MTA_ZIP_BUF   (MTA_RAM + 0x1000u)
-#define MTA_ZIP_SIZE  0x4000u
-#define MTA_TLS_WS    ((mta_tls_conn *)(MTA_RAM + 0x5000u))
-#define MTA_TLS_DL    ((mta_tls_conn *)(MTA_RAM + 0x6C00u))
+#define MTA_ZIP_SIZE  0x2000u
+#define MTA_TLS_WS    ((mta_tls_conn *)(MTA_RAM + 0x3000u))
+#define MTA_TLS_DL    ((mta_tls_conn *)(MTA_RAM + 0x4C00u))
 _Static_assert(sizeof(mta_tls_conn) <= 0x1C00u, "mta_tls_conn exceeds 7KB slot");
 #else
 #define MTA_LOG_BUF   (MTA_RAM + 0x0000u)
