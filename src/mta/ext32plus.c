@@ -1229,6 +1229,8 @@ void ext_begin(void) {
         {0x12AAC8u, 0x0A000001u,        0xEA000001u},
         {0x025C40u, 0xEB01F11Fu,        ARM_NOP},
         {0x025C44u, 0xEB020E1Fu,        ARM_NOP},
+        {0x14E1A4u, 0xEBFD4FC6u,        ARM_NOP},
+        {0x14E1A8u, 0xEB0000E8u,        ARM_NOP},
     };
     dis_dsp();
     patch_br(0x0B1958u, OLD_USB_SEL,     BL_OP,   (u32)usb_sel_v);
