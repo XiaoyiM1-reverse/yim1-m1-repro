@@ -491,11 +491,33 @@ static void wr_le32(uint8_t *p, uint32_t v) {
     p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
 }
 
+#define UVC_MAX_FRAME_SZ 0x0001FC00u
+
+static void dev_uvc_wake_bulk_tx(void) {
+    if (MEM32(0xC15B6180u) == 1u) { /* 0x0042CA54 Bulk TX active lock */
+        uint32_t flgid = MEM32(0xC159C314u);
+        if (flgid) ((int (*)(uint32_t, uint32_t))0x001957ECu)(flgid, 0x40u);
+    }
+}
+
 int dev_uvc_tx_hook(void *buf, uint32_t len) {
+    if (!buf || len == 0u || len > UVC_MAX_FRAME_SZ) return 0;
+    int ready = 0;
+    for (int i = 0; i < 10; i++) {
+        if ((MEM32(0x21000148u) & (1u << 16)) != 0u) {
+            ready = 1;
+            break;
+        }
+        dly_tsk(2);
+    }
+    if (!ready) {
+        g_uvc_tx_rc = -11;
+        return 0;
+    }
     g_uvc_tx_cnt++;
     g_uvc_tx_len = len;
     MEM32(0xC159C33Cu) = 0u; /* Clear HS CLEAR_FEATURE(ENDPOINT_HALT) -6 flag on EP1 */
-    if (g_uvc_tx_cnt == 1u && buf && len >= 16u) {
+    if (g_uvc_tx_cnt == 1u && len >= 16u) {
         const uint8_t *b = (const uint8_t *)buf;
         dev_log_begin("UVC_F1");
         dev_log_str("len="); dev_log_u32(len);
@@ -512,6 +534,8 @@ int dev_uvc_tx_hook(void *buf, uint32_t len) {
 }
 
 int dev_usb_setup_hook(uint8_t *s) {
+    if (g_uvc_nonblock && s && s[0] == 0x02u && s[1] == 0x01u && s[4] == 0x81u)
+        dev_uvc_wake_bulk_tx();
     int rc = ((int (*)(uint8_t *))0x002ECD00u)(s);
     if (g_uvc_nonblock && s && !(s[0] == 0x80u && s[1] == 0x06u)) {
         dev_log_begin("STP");
@@ -527,15 +551,17 @@ int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf) {
     uint32_t req = setup ? setup[1] : 0u;
     uint32_t wval = setup ? ((uint32_t)setup[2] | ((uint32_t)setup[3] << 8)) : 0u;
     uint32_t widx = setup ? ((uint32_t)setup[4] | ((uint32_t)setup[5] << 8)) : 0u;
+    if (setup && widx == 1u && wval == 0x0100u && req == 1u)
+        dev_uvc_wake_bulk_tx();
     if (setup && widx == 1u && wval == 0x0200u && req == 1u && buf) {
-        if (rd_le32(buf + 22) == 0u) wr_le32(buf + 22, 0x7800u);
+        if (rd_le32(buf + 22) == 0u) wr_le32(buf + 22, UVC_MAX_FRAME_SZ);
     }
     int rc = ((int (*)(const uint8_t *, uint8_t *))0x0030B824u)(setup, buf);
     if (!setup) return rc;
     if (widx == 1u && (wval == 0x0100u || wval == 0x0200u) && buf && (req == 1u || req >= 0x81u)) {
         if (req >= 0x81u && rc >= 26) {
-            wr_le32(buf + 18, 0x7800u);
-            wr_le32(buf + 22, 0x7800u);
+            wr_le32(buf + 18, UVC_MAX_FRAME_SZ);
+            wr_le32(buf + 22, UVC_MAX_FRAME_SZ);
             if (rc >= 34) buf[30] = 0x03u; /* FID + EOF; preserve bPreferedVersion/Min/Max at [31..33] */
         }
         dev_log_begin("EP0");

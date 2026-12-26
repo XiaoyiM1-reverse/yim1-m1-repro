@@ -75,6 +75,7 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_SETUP   0xEB0002A3u   /* bl #0x2ecd00 at 0x002EC26C */
 #define OLD_UVC_TX      0xEB0BD008u   /* bl #0x309dfc at 0x00015DD4 */
 #define OLD_EP0_OUT_ACK 0x05810000u   /* streq r0, [r1] at 0x002ED74C (premature 0x21000120|=1) */
+#define OLD_UVC_FRM_W   0xF0014000u   /* VS_FRAME_MJPEG 320x240 at 0x0085D94C */
 #define ARM_NOP         0xE1A00000u
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
@@ -1196,6 +1197,13 @@ void ext_begin(void) {
     if (MEM32(VIEW + 0x2ED74Cu) == OLD_EP0_OUT_ACK) {
         MEM32(VIEW + 0x2ED74Cu) = ARM_NOP;
         dcache_drop(0x2ED74Cu, 0x2ED74Fu);
+    }
+    if (MEM32(VIEW + 0x85D94Cu) == OLD_UVC_FRM_W) {
+        MEM32(VIEW + 0x85D94Cu) = 0xE0028000u; /* wWidth=640, wHeight_lo=0xE0 */
+        MEM32(VIEW + 0x85D950u) = 0xE1000001u; /* wHeight_hi=0x01 (480), dwMinBitRate=0x00E10000 */
+        MEM32(VIEW + 0x85D954u) = 0xC2000000u; /* dwMaxBitRate=0x01C20000 */
+        MEM32(VIEW + 0x85D958u) = 0x01FC0001u; /* dwMaxVideoFrameBufferSize=0x0001FC00 */
+        dcache_drop(0x85D94Cu, 0x85D95Bu);
     }
     icache_flush();
     ena_dsp();
