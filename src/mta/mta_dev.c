@@ -555,10 +555,6 @@ int dev_usb_block_1d00(uint32_t mode_arg) {
     return (mode_arg != 2u) ? 1 : 0;
 }
 
-int dev_usb_block_banner(void) {
-    return 1;
-}
-
 int dev_usb_block_pgsw(uint32_t ctx, uint32_t page_id) {
     (void)ctx;
     if (page_id == 0x1D01u || page_id == 0x1D02u)
@@ -773,16 +769,6 @@ __asm__(
     "  bxne lr\n"
     "  push {r4, r5, r6, r7, lr}\n"
     "  ldr pc, =0x00149310\n"
-
-    ".global usb_banner_v\n"
-    "usb_banner_v:\n"
-    "  push {r0-r3, r12, lr}\n"
-    "  bl dev_usb_block_banner\n"
-    "  cmp r0, #0\n"
-    "  pop {r0-r3, r12, lr}\n"
-    "  bxne lr\n"
-    "  push {r0, r1, lr}\n"
-    "  ldr pc, =0x00150A84\n"
     ".ltorg\n"
 );
 

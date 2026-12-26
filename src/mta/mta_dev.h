@@ -22,7 +22,6 @@ void usb_unplug_v(uint32_t arg);
 extern void usb_ui_v(void);
 extern void usb_1d00_v(void);
 extern void usb_pgsw_v(void);
-extern void usb_banner_v(void);
 void dev_wifi_stop_guard(void);
 void dev_wifi_sess_guard(void);
 int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf);

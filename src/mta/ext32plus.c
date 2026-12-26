@@ -87,7 +87,6 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define NEW_LV_1D02_A      0xEA000015u /* b #0x129194 (never draw Live View 0x1D02 USB banner) */
 #define OLD_LV_1D02_B      0xE3540000u /* cmp r4, #0 at 0x00128E38 */
 #define NEW_LV_1D02_B      0xEA000005u /* b #0x128e54 (skip Live View 0x1D02 write) */
-#define OLD_USB_BANNER  0xE92D4003u   /* push {r0, r1, lr} at 0x00150A80 */
 #define OLD_UVC_EP0_GET 0xEBFFFFB1u   /* bl #0x30b824 at 0x0030B958 */
 #define OLD_UVC_EP0_SET 0xEBFFFFA5u   /* bl #0x30b824 at 0x0030B988 */
 #define OLD_USB_SETUP   0xEB0002A3u   /* bl #0x2ecd00 at 0x002EC26C */
@@ -1228,6 +1227,8 @@ void ext_begin(void) {
         {0x150988u, 0xE92D4030u,        0xE12FFF1Eu},
         {0x12A3F8u, 0x0AFFFF5Au,        0xEAFFFF5Au},
         {0x12AAC8u, 0x0A000001u,        0xEA000001u},
+        {0x025C40u, 0xEB01F11Fu,        ARM_NOP},
+        {0x025C44u, 0xEB020E1Fu,        ARM_NOP},
     };
     dis_dsp();
     patch_br(0x0B1958u, OLD_USB_SEL,     BL_OP,   (u32)usb_sel_v);
@@ -1238,7 +1239,6 @@ void ext_begin(void) {
     patch_br(0x14930Cu, OLD_PGSW,        B_OP,    (u32)usb_pgsw_v);
     patch_br(0x185ED8u, OLD_1D00_WSTOP,  BLNE_OP, (u32)dev_wifi_stop_guard);
     patch_br(0x185F00u, OLD_1D00_WSESS,  BL_OP,   (u32)dev_wifi_sess_guard);
-    patch_br(0x150A80u, OLD_USB_BANNER,  B_OP,    (u32)usb_banner_v);
     patch_br(0x30B958u, OLD_UVC_EP0_GET, BL_OP,   (u32)dev_uvc_ep0_hook);
     patch_br(0x30B988u, OLD_UVC_EP0_SET, BL_OP,   (u32)dev_uvc_ep0_hook);
     patch_br(0x2EC26Cu, OLD_USB_SETUP,   BL_OP,   (u32)dev_usb_setup_hook);
