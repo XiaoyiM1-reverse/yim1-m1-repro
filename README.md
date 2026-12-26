@@ -210,6 +210,7 @@ python simulator.py build/my_text/firmware.bin
 | `notes/` | 分析时记下的英文原始笔记与 `3.2+ 增强版` 中文记录，见[笔记说明](notes/README.md) |
 | `dump/` | 真机 16 分区 NAND Dump 备份（`DUMP.zip` + `PROBE.LOG`），长期保留在本公开仓库，见[备份说明](dump/README.md) |
 | `official/3.2-cn.zip` | 随本仓库一同归档的小蚁 M1 官方固件 3.2-cn 原包 |
+| `AGENTS.md` | 面向 AI Coding Agent 的项目说明：防变砖边界、内存布局、已踩硬件坑与构建/OTA/Git 规范 |
 | `WORKFLOW.md` | 协作分工、构建验证、Wi-Fi OTA 与 GitHub 公开组织仓库同步规范 |
 | `official/`（除 `3.2-cn.zip` 外）、`img/`、`listing/`、`build/`、`out/`、`private/`、`work/`，还有 `src/module/` 里的 `look_data.h`、`pages_data.h` 和 `pages_dots.bin` | 运行 `build_all.py` 以后才有，**不要转发**，原因见第 1 章的 1.8 节 |
 
