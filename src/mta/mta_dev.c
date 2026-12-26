@@ -274,7 +274,6 @@ static void dev_usb_set_product_name(void) {
 static void dev_usb_wd_disarm(void) {
     MEM32(0xC1510E8Cu) = 0u;
     MEM32(0xC1510E90u) = 0u;
-    *(volatile uint8_t *)0xC14C76D7u = 0u; /* Keep UI/touch/Wi-Fi teardown unlocked */
     if (dev_usb_mode == 1u || g_usb_nb_mode == 8u) {
         if (MEM32(0xC159C940u) == 0u) MEM32(0xC159C940u) = 1u;       /* bFormatIndex = 1 (MJPEG) */
         if (MEM32(0xC159C944u) == 0u) MEM32(0xC159C944u) = 0x10000u; /* dwMaxPayloadTransferSize = 64 KB */
@@ -493,7 +492,7 @@ void dev_start_usb_nb(void) {
     g_uvc_tx_ok = 0u;
     g_uvc_tx_rc = 0;
     g_uvc_tx_len = 0u;
-    *(volatile uint8_t *)0xC14C76D7u = 0u;
+    *(volatile uint8_t *)0xC14C76D7u = 1u;
     dev_usb_wd_disarm();
     int rc = FW_USB_OPEN(fwm);
     dev_usb_set_product_name();
@@ -512,6 +511,7 @@ void dev_start_uvc_live(void) {
 
 int dev_usb_plug_hook(void) {
     if (dev_usb_mode >= 1u && dev_usb_mode <= 3u) {
+        *(volatile uint8_t *)0xC14C76D7u = 1u;
         dev_usb_wd_disarm();
         g_uvc_want = 1u;
         dev_log_begin("USB_NB");
@@ -627,7 +627,6 @@ void dev_uvc_cfgdesc_hook(uint8_t *buf, uint32_t *out_len, uint32_t desc_type) {
         buf[90]  = 101u; buf[91] = 0u;/* VS_INPUT_HEADER.wTotalLength = 101 */
         buf[2]   = 194u; buf[3]  = 0u;/* CONFIG.wTotalLength = 194 */
         *out_len = 194u;
-        dev_log_line("UVC", "cfg194_720p_480p", 1);
     }
 }
 

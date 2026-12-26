@@ -840,6 +840,14 @@ static u32 ext_global_msg(u32 ctx, const u32 *msg) {
             dev_log_end(1);
             return 0u;
         }
+        if (dev_uvc_is_nonblock() && (id == 0x10054u || id == 0x10055u)) {
+            u32 paddr = PAGE_NOW;
+            if (paddr && MEM32(paddr) == 0x1D00u) {
+                dev_log_line("USB_NB", "1D00_CIRCLE -> 0B00", 1);
+                AUTHOR_PAGE_SWITCH(0xC09BBF58u, PAGE_SETTINGS);
+                return 0u;
+            }
+        }
     }
     if (msg && in_0b00_new_ui()) {
         u32 id = msg[2];
