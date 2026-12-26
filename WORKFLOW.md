@@ -4,12 +4,29 @@
 - **Neon**：负责架构分析、根因定位、逆向验证与方案决策。
 - **Helium**：负责按既定方案精准改码、编译构建、运行验证与 Git 同步。
 
-## 2. GitHub 私有仓库同步规范
+## 2. 构建、验证与 Wi-Fi OTA 规范
+- **构建 `3.2+ 增强版`**：
+  ```powershell
+  python tools/build_32plus_mta.py
+  ```
+  脚本会自动校验 `ADRP` 覆盖层 `sum==0`、`"3-f3"` 前缀 tag、整包 32-bit 校验和，以及 `MTA_RAM + 0x8800 <= 0x416B0000`。
+- **模拟与单元测试**：
+  ```powershell
+  python tools/emu_32plus.py
+  python tests/test_mta_proto.py
+  ```
+- **Wi-Fi 无线调试与 OTA**（连上相机热点 `http://192.168.0.10`）：
+  ```powershell
+  python tools/m1_wifi_dbg.py status
+  python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
+  ```
+  - 若首推偶发失败，自动重试一次；
+  - **重要**：若相机当前插着 USB 且处于 MSC 模式（`usb_cur=4`），务必先调用 `http://192.168.0.10/usb?mode=1&open=1` 卸载 Windows 盘符，再执行 OTA 写入。
+
+## 3. GitHub 私有仓库同步规范
 - 私有仓库：`https://github.com/Phiedeir/yim1-m1-repro`（`private: true`）。
-- 每次对话只要产生代码或固件产物更新，必须执行：
-  1. 编译并验证 `out/7_3.2+增强版/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN` 与 `tests/test_mta_proto.py`；
-  2. `git status` 确认未包含 `DUMP`、`work/`、`official/`、`private/`、`firmware.bin`、`.venv/`；
-  3. 提交（`git commit`）并推送（`git push origin main`）源码与 `out/*/M1PLUS.BIN` 产物。
+- 仓库内保留的二进制产物：`out/7_3.2+增强版/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、以及真机全分区 NAND Dump 归档 **`dump/DUMP.zip`**（含 `dump/PROBE.LOG` 与 `dump/README.md`）。
+- 每次对话只要产生代码、固件产物或文档更新，执行 `git status` 确认未混入 `work/`、`official/`、`private/`、`firmware.bin`、`.venv/` 后，提交（`git commit`）并推送（`git push origin main`）。
 
 ## 3. 本机 Gemini 客户端与共享 GitHub MCP 状态
 - `C:\Users\xiaolu\AppData\Local\Google\Gemini` 当前为 **Gemini Desktop GUI 应用（v1.29.3）**，不含 CLI 或 MCP Server 接口，暂不能由 agent 直接通过 MCP 联动调用。

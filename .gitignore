@@ -27,3 +27,9 @@ M1SPEED.TXT
 # Keep built M1PLUS.BIN artifacts tracked
 !out/7_3.2+增强版/M1PLUS.BIN
 !out/6_互传版/M1PLUS.BIN
+
+# Keep camera NAND dump archive & probe log tracked
+!dump/
+!dump/DUMP.zip
+!dump/PROBE.LOG
+!dump/README.md

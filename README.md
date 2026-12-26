@@ -23,10 +23,29 @@
 | 做自己的色彩 | 写几个颜色的变化和一条明暗曲线，做进固件 | 3.2-f1 的四款胶片色彩【真机】 |
 | 在固件里加自己的程序 | 用 C 写，放进固件里没有用到的地方 | 3.2-f2 的 Live 图和手机网页【真机】 |
 | 不刷机加功能 | 3.2-f2 会读取存储卡上的 `M1PLUS.BIN`，新功能都放在这个文件里 | 滤镜、胶卷模式、2 合 1、印日期等【模拟】 |
+| 3.2+ 增强版（MTA + UVC + 常驻 Wi-Fi） | 在作者 3.2+ (`3.2-f3`) `M1PLUS.BIN` 上嫁接链式扩展 | 安卓互传、4 模式 USB、UVC `YI-M1` 720p/480p、拔线不重启、Wi-Fi OTA【真机】 |
 | 在电脑上点相机的屏幕 | 运行 `simulator.py`，鼠标就是手指 | 在电脑上用 |
 | 查官方程序怎么工作 | 反汇编清单（把机器码翻译成能读的指令）、地址参考、原始笔记 | 在电脑上用 |
 
 Live 图是带一小段动态画面的照片。3.2-f1 和 3.2-f2 是作者给这两个修改版起的名字，都从 3.2-cn 改来。
+
+## 3.2+ 增强版（`out/7_3.2+增强版/`）
+
+在作者 `3.2+ (3.2-f3)` 基础上保留原版 `ADRP` 覆盖层，新增（详见 [`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md) 与 [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)）：
+
+- **安卓互传联盟（MTA）**【真机】：一加/ColorOS 一次搜到、无头 SoftAP 跳过二维码页、实时 `%` 进度条、Solinas P-256 + Shoup GHASH 提速。
+- **4 模式非阻塞 USB & UVC `YI-M1`**【真机】：MSC / UVC / PTP / Vendor 全程不跳「USB数据通讯中」、不锁死触摸、拔线不自动重启；UVC 支持 `1280×720@30fps` 与 `640×480@30fps` 双分辨率切换。
+- **常驻 Wi-Fi & 防撞车**【代码】：取景/回放不断 Wi-Fi，`连接设置` 与 `扩展功能` 底部实时显示状态并支持一键关闭；打开安卓互传或 AirDrop 前强制关旧 Wi-Fi。
+- **Wi-Fi 无线调试 + 安全 OTA**【真机】：默认热点 `http://192.168.0.10`，`1024 B` 分片流式写入 `\M1PLUS.TMP` 校验落盘，约 26–29 秒完成升级。
+- **真机全分区 NAND Dump**：已归档至私有仓库 [`dump/DUMP.zip`](dump/README.md)（8.11 MB，含 `PROBE.LOG`）。
+
+```powershell
+# 构建 3.2+ 增强版 M1PLUS.BIN
+python tools/build_32plus_mta.py
+# Wi-Fi 状态查看与安全 OTA 推送（连上相机热点后）
+python tools/m1_wifi_dbg.py status
+python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
+```
 
 ## 快速开始
 
@@ -100,10 +119,12 @@ python simulator.py build/my_text/firmware.bin
 | `run_tests.py`、`tests/` | 自动测试，见[测试说明](tests/README.md) |
 | `examples/` | 三个练习 |
 | `tools/` | 解包、改固件、编译、检查、分析的工具 |
-| `src/f2/`、`src/module/` | 3.2-f2 里的程序、模块的程序 |
+| `src/f2/`、`src/module/`、`src/mta/` | 3.2-f2、模块、以及 3.2+ 增强版（MTA/USB/UVC/OTA/UI）源码 |
 | `sim/` | 模拟器的各个部分 |
 | `data/` | 色彩数据、函数名字表 |
-| `notes/` | 分析时记下的英文原始笔记，见[笔记说明](notes/README.md) |
+| `notes/` | 分析时记下的英文原始笔记与 `3.2+ 增强版` 中文记录，见[笔记说明](notes/README.md) |
+| `dump/` | 真机 16 分区 NAND Dump 备份（`DUMP.zip` + `PROBE.LOG`），见[备份说明](dump/README.md) |
+| `WORKFLOW.md` | 协作分工、构建验证、Wi-Fi OTA 与 GitHub 私有仓库同步规范 |
 | `official/`、`img/`、`listing/`、`build/`、`out/`、`private/`、`work/`，还有 `src/module/` 里的 `look_data.h`、`pages_data.h` 和 `pages_dots.bin` | 运行 `build_all.py` 以后才有，**不要转发**，原因见第 1 章的 1.8 节 |
 
 ## 文章里的标记
@@ -119,7 +140,7 @@ python simulator.py build/my_text/firmware.bin
 
 ## 版本
 
-这一份是 2026 年 12 月 23 日的版本。`reference.json` 里记着这一版应该生成的每个文件的指纹，`build_all.py` 最后就是和它比较。
+这一份包含 2026 年 12 月 23 日的原始复现基线（`reference.json` 仍对应这一版），以及 **2026 年 12 月 26 日补充的 `3.2+ 增强版`（提交 `2022588`）源码、文档与真机 NAND Dump 归档**。
 
 ## 许可和感谢
 

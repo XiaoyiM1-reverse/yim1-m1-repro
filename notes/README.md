@@ -21,6 +21,8 @@
 | pb_* | 回放照片：分层、触摸、读卡、为什么慢 |
 | later_live_*、later_date、later_looks、later_films、later_lut_* | 之后加的声音、开关、日期、胶片、LUT |
 | module_* | 模块里的胶卷模式、3:4 裁切、2 合 1、滤镜、自己的页面 |
+| [ext32plus_mta_uvc](ext32plus_mta_uvc.md) | （中文）`3.2+ 增强版` 完整技术说明：内存布局、全部补丁表、4 模式 USB/UVC、常驻 Wi-Fi 与 HTTP/OTA 接口 |
+| [session_log_2026_12](session_log_2026_12.md) | （中文）2026-12 对话研发与逆向全记录（41 次提交的发现、踩坑、根因与真机验证结论） |
 
 ## 旧文件名和现在的位置
 

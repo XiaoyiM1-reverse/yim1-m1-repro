@@ -1,0 +1,81 @@
+[ENV]
+fw_ver=3.2-f2 clock=1471565572 ms=129536 battery=50 free_kb=60711680
+nand_blk_pages=64 nand_total_sec=0x0003E800
+[PTBL_RAW]
+magic=@PEI ver=1 count=13
+  pt[0] type=0x10000010 attr=0 load=1 addr=0x00000000 start=0x000200 len=0x000400
+  pt[1] type=0x10000021 attr=1 load=2 addr=0xC1E00000 start=0x000600 len=0x001000
+  pt[2] type=0x10000022 attr=1 load=0 addr=0x00000000 start=0x001600 len=0x005000
+  pt[3] type=0x10000101 attr=0 load=0 addr=0x00000000 start=0x006600 len=0x001000
+  pt[4] type=0x10000102 attr=0 load=0 addr=0x00000000 start=0x007600 len=0x001000
+  pt[5] type=0x10000103 attr=0 load=0 addr=0x00000000 start=0x008600 len=0x001000
+  pt[6] type=0x10000200 attr=1 load=2 addr=0xC2000000 start=0x009600 len=0x005000
+  pt[7] type=0x10000201 attr=1 load=2 addr=0xC2A00000 start=0x00E600 len=0x000800
+  pt[8] type=0x10000202 attr=1 load=2 addr=0xC2B00000 start=0x00EE00 len=0x000800
+  pt[9] type=0x10000203 attr=1 load=2 addr=0xC2C00000 start=0x00F600 len=0x000800
+  pt[10] type=0x10000013 attr=1 load=2 addr=0xDFFE0000 start=0x00FE00 len=0x000200
+  pt[11] type=0x10000011 attr=1 load=2 addr=0xDFFA0000 start=0x010000 len=0x000200
+  pt[12] type=0x10000012 attr=0 load=1 addr=0x00000000 start=0x010200 len=0x023600
+[DRIVER_SLOTS]
+  slot 0: start=0x00FE00 len=0x000200
+  slot 1: start=0x010000 len=0x000200
+  slot 2: start=0x000600 len=0x001000
+  slot 3: start=0x001600 len=0x005000
+  slot 4: start=0x000200 len=0x000400
+  slot 5: start=0x010200 len=0x023600
+  slot 6: start=0x006600 len=0x001000
+  slot 7: start=0x007600 len=0x001000
+  slot 8: start=0x008600 len=0x001000
+  slot 9: start=0x000000 len=0x000000
+  slot 10: start=0x009600 len=0x005000
+  slot 11: start=0x00E600 len=0x000800
+  slot 12: start=0x00EE00 len=0x000800
+  slot 13: start=0x00F600 len=0x000800
+  slot 14: start=0x033800 len=0x004500
+[DRIVE_PROBE]
+  drv 0x63 size_ret=-1 sec=0x000000 err=(0x00000003,0xFFFFFFFD) rd_ret=-1 err=(0x00000003,0xFFFFFFFD)
+  drv 0x64 size_ret=0 sec=0x000100 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=18 F0 9F E5 18 F0 9F E5 18 F0 9F E5 18 F0 9F E5
+  drv 0x65 size_ret=-1 sec=0x000000 err=(0x00000005,0xFFFFFFF6) rd_ret=-1 err=(0x00000005,0xFFFFFFF6)
+  drv 0x66 size_ret=0 sec=0x000400 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=18 F0 9F E5 18 F0 9F E5 18 F0 9F E5 18 F0 9F E5
+  drv 0x67 size_ret=0 sec=0x000200 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x68 size_ret=0 sec=0x000200 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=9D DF D5 01 F0 FF FF FF 03 00 00 00 FF FF FF FF
+  drv 0x69 size_ret=0 sec=0x023600 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=18 F0 9F E5 18 F0 9F E5 18 F0 9F E5 18 F0 9F E5
+  drv 0x6A size_ret=-1 sec=0x000000 err=(0x00000005,0xFFFFFFF6) rd_ret=-1 err=(0x00000005,0xFFFFFFF6)
+  drv 0x6B size_ret=0 sec=0x005000 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x6C size_ret=0 sec=0x001000 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=92 CE 0F 00 00 00 00 00 00 00 00 00 00 00 00 00
+  drv 0x6D size_ret=-1 sec=0x000000 err=(0x00000003,0xFFFFFFFD) rd_ret=-1 err=(0x00000003,0xFFFFFFFD)
+  drv 0x6E size_ret=-1 sec=0x000000 err=(0x00000005,0xFFFFFFF6) rd_ret=-1 err=(0x00000005,0xFFFFFFF6)
+  drv 0x6F size_ret=-1 sec=0x000000 err=(0x00000005,0xFFFFFFF6) rd_ret=-1 err=(0x00000005,0xFFFFFFF6)
+  drv 0x70 size_ret=-1 sec=0x000000 err=(0x00000005,0xFFFFFFF6) rd_ret=-1 err=(0x00000005,0xFFFFFFF6)
+  drv 0x71 size_ret=0 sec=0x001000 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x72 size_ret=0 sec=0x001000 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x73 size_ret=0 sec=0x001000 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x74 size_ret=0 sec=0x000000 err=(0x00000000,0x00000001) rd_ret=-1 err=(0x00000005,0xFFFFFFF6)
+  drv 0x75 size_ret=0 sec=0x005000 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=50 6D 01 00 01 00 00 00 D0 3B 00 00 00 00 00 00
+  drv 0x76 size_ret=0 sec=0x000800 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x77 size_ret=0 sec=0x000800 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x78 size_ret=0 sec=0x000800 err=(0x00000000,0x00000001) rd_ret=0 err=(0x00000000,0x00000001) head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  drv 0x79 size_ret=-1 sec=0x000000 err=(0x00000003,0xFFFFFFFD) rd_ret=-1 err=(0x00000003,0xFFFFFFFD)
+  drv 0x7A size_ret=-1 sec=0x000000 err=(0x00000003,0xFFFFFFFD) rd_ret=-1 err=(0x00000003,0xFFFFFFFD)
+[PARTITIONS]
+  PTBL drv=0x00 OK secs=8 bytes=4096 ok=8 bad=0 sum=0x0000143D fnv=0xB5E7D52E kind=DATA ms=23 head16=40 50 45 49 01 00 00 00 0D 00 00 00 10 00 00 10
+  IPL drv=0x64 OK secs=256 bytes=131072 ok=256 bad=0 sum=0x00573206 fnv=0x348EEAD1 kind=DATA ms=78 head16=18 F0 9F E5 18 F0 9F E5 18 F0 9F E5 18 F0 9F E5
+  BOOT drv=0x66 OK secs=1024 bytes=524288 ok=1024 bad=0 sum=0x05E1F55C fnv=0x45CF0063 kind=DATA ms=221 head16=18 F0 9F E5 18 F0 9F E5 18 F0 9F E5 18 F0 9F E5
+  CAMADJ drv=0x67 OK secs=512 bytes=262144 ok=512 bad=0 sum=0x011AF2DD fnv=0x464BF4E0 kind=DATA ms=123 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  [ERR drv=0x68 lba=0x000040 n=64 e0=0x00000005 e1=0xFFFFFFF6]
+  [SEC_BAD drv=0x68 first_lba=0x000040 e0=0x00000005 e1=0xFFFFFFF6]
+  [ERR drv=0x68 lba=0x000080 n=64 e0=0x00000005 e1=0xFFFFFFF6]
+  [SEC_BAD drv=0x68 first_lba=0x000080 e0=0x00000005 e1=0xFFFFFFF6]
+  CAMDEF drv=0x68 PARTIAL secs=512 bytes=262144 ok=320 bad=192 sum=0x03F9D521 fnv=0x1AAF736C kind=DATA ms=136 head16=9D DF D5 01 F0 FF FF FF 03 00 00 00 FF FF FF FF
+  USER drv=0x6C OK secs=4096 bytes=2097152 ok=4096 bad=0 sum=0x1FD72C5C fnv=0x4B0FAD4D kind=DATA ms=738 head16=92 CE 0F 00 00 00 00 00 00 00 00 00 00 00 00 00
+  DATA1 drv=0x76 OK secs=2048 bytes=1048576 ok=2048 bad=0 sum=0x0FF00000 fnv=0x4BEC9DC5 kind=ALL_FF ms=373 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  DATA2 drv=0x77 OK secs=2048 bytes=1048576 ok=2048 bad=0 sum=0x0FF00000 fnv=0x4BEC9DC5 kind=ALL_FF ms=368 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  DATA3 drv=0x78 OK secs=2048 bytes=1048576 ok=2048 bad=0 sum=0x0FF00000 fnv=0x4BEC9DC5 kind=ALL_FF ms=371 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  ARM926_1 drv=0x71 OK secs=4096 bytes=2097152 ok=4096 bad=0 sum=0x1FE00000 fnv=0x16BC9DC5 kind=ALL_FF ms=722 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  ARM926_2 drv=0x72 OK secs=4096 bytes=2097152 ok=4096 bad=0 sum=0x1FE00000 fnv=0x16BC9DC5 kind=ALL_FF ms=760 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  ARM9 drv=0x73 OK secs=4096 bytes=2097152 ok=4096 bad=0 sum=0x1FE00000 fnv=0x16BC9DC5 kind=ALL_FF ms=731 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  DEBUG drv=0x6B OK secs=20480 bytes=10485760 ok=20480 bad=0 sum=0x9F600000 fnv=0x6D3C9DC5 kind=ALL_FF ms=3562 head16=FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  DATA0 drv=0x75 OK secs=20480 bytes=10485760 ok=20480 bad=0 sum=0x60A5F9FB fnv=0x85FB7BB6 kind=DATA ms=3882 head16=50 6D 01 00 01 00 00 00 D0 3B 00 00 00 00 00 00
+  FIRM2 drv=0x74 SKIP sectors=0
+  FIRM drv=0x69 OK secs=144896 bytes=74186752 ok=144896 bad=0 sum=0x0009907E fnv=0x04E678F9 kind=DATA ms=26130 head16=18 F0 9F E5 18 F0 9F E5 18 F0 9F E5 18 F0 9F E5
+[SUMMARY] ok=14 bad=1 sec_done=210696 total_ms=38304
