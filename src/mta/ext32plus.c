@@ -76,6 +76,10 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_UVC_TX      0xEB0BD008u   /* bl #0x309dfc at 0x00015DD4 */
 #define OLD_EP0_OUT_ACK 0x05810000u   /* streq r0, [r1] at 0x002ED74C (premature 0x21000120|=1) */
 #define OLD_UVC_FRM_W   0xF0014000u   /* VS_FRAME_MJPEG 320x240 at 0x0085D94C */
+#define OLD_UVC_CFG_BL  0xEB003350u   /* bl #0x30bbf0 at 0x002FEEA8 */
+#define OLD_UVC_PID     0x0000012Eu   /* USB PID literal at 0x000B4DB0 (modes > 4) */
+#define NEW_UVC_PID     0x0000012Fu   /* Fresh PID so Windows displays YI-M1 immediately */
+#define OLD_UVC_TBL0    0x00030002u   /* UVC format/frame table at 0x0054B188 */
 #define OLD_EP_WAIT_MSK 0xE38010D0u   /* orr r1, r0, #0xd0 at 0x002ED2C0 (includes EP0 SETUP 0x80!) */
 #define NEW_EP_WAIT_MSK 0xE3801050u   /* orr r1, r0, #0x50 (drop 0x80; keep 0x40 abort + 0x10 disconn) */
 #define ARM_NOP         0xE1A00000u
@@ -360,7 +364,9 @@ static void draw_settings_pane(void) {
     ext_draw_utf8(TEXT_X, (HDR_H - ZH_LINE_H) / 2, "<  扩展功能", k_ramp_white, OPEN_RIGHT - 24);
 
     /* Row 0: USB MODE */
-    const char *u_val = (dev_usb_mode == 1u) ? "电脑摄像头" : (dev_usb_mode == 2u ? "PTP 调试" : "U盘存储");
+    const char *u_val = (dev_usb_mode == 1u) ? "电脑摄像头" :
+                        (dev_usb_mode == 2u) ? "PTP 调试" :
+                        (dev_usb_mode == 3u) ? "USB 调试" : "U盘存储";
     draw_row(0, "USB 模式", u_val, k_ramp_amber);
 
     /* Row 1: HDMI LIVE */
@@ -468,7 +474,7 @@ static void handle_settings_click(int x, int y) {
     }
     int row = (y - HDR_H) / ROW_H;
     if (row == 0) {
-        dev_usb_mode = (dev_usb_mode + 1u) % 3u;
+        dev_usb_mode = (dev_usb_mode + 1u) % 4u;
         dev_apply_usb_mode();
         dev_log_begin("UI");
         dev_log_str("USB -> "); dev_log_u32(dev_usb_mode);
@@ -828,8 +834,8 @@ void ext_4004_exit(void) {
 static u32 ext_global_msg(u32 ctx, const u32 *msg) {
     if (msg) {
         u32 id = msg[2];
-        if ((dev_usb_mode == 1u || dev_uvc_is_nonblock()) && (id == 0x4Au || id == 0x49u)) {
-            dev_log_begin("UVC");
+        if ((dev_usb_mode >= 1u || dev_uvc_is_nonblock()) && (id == 0x4Au || id == 0x49u)) {
+            dev_log_begin("USB_NB");
             dev_log_str("eat_usb_ui msg="); dev_log_hex(id);
             dev_log_end(1);
             return 0u;
@@ -1205,11 +1211,34 @@ void ext_begin(void) {
         dcache_drop(0x2ED2C0u, 0x2ED2C3u);
     }
     if (MEM32(VIEW + 0x85D94Cu) == OLD_UVC_FRM_W) {
-        MEM32(VIEW + 0x85D94Cu) = 0xE0028000u; /* wWidth=640, wHeight_lo=0xE0 */
-        MEM32(VIEW + 0x85D950u) = 0xE1000001u; /* wHeight_hi=0x01 (480), dwMinBitRate=0x00E10000 */
-        MEM32(VIEW + 0x85D954u) = 0xC2000000u; /* dwMaxBitRate=0x01C20000 */
-        MEM32(VIEW + 0x85D958u) = 0x01FC0001u; /* dwMaxVideoFrameBufferSize=0x0001FC00 */
+        MEM32(VIEW + 0x85D94Cu) = 0xD0050000u; /* wWidth=1280 (0x0500), wHeight_lo=0xD0 */
+        MEM32(VIEW + 0x85D950u) = 0xC2000002u; /* wHeight_hi=0x02 (720), dwMinBitRate=0x01C20000 */
+        MEM32(VIEW + 0x85D954u) = 0x84000001u; /* dwMaxBitRate=0x03840000 */
+        MEM32(VIEW + 0x85D958u) = 0x01FC0003u; /* dwMaxVideoFrameBufferSize=0x0001FC00 */
         dcache_drop(0x85D94Cu, 0x85D95Bu);
+    }
+    if (MEM32(VIEW + 0x54B188u) == OLD_UVC_TBL0) {
+        MEM32(VIEW + 0x54B188u) = 0x00020002u; /* numFormats=2, numFrames=2 */
+        MEM32(VIEW + 0x54B18Cu) = 0x02800500u; /* w1=1280, w2=640 */
+        MEM32(VIEW + 0x54B194u) = 0x02D00000u; /* h1=720 */
+        MEM32(VIEW + 0x54B198u) = 0x007801E0u; /* h2=480 */
+        MEM32(VIEW + 0x54B1A0u) = 0x01680000u; /* maxBR1 = 96KB*8*30 */
+        MEM32(VIEW + 0x54B1A4u) = 0x00BB8000u; /* maxBR2 = 50KB*8*30 */
+        MEM32(VIEW + 0x54B1B4u) = 0x00BB8000u; /* minBR1 = 50KB*8*30 */
+        MEM32(VIEW + 0x54B1B8u) = 0x005DC000u; /* minBR2 = 25KB*8*30 */
+        MEM32(VIEW + 0x54B1C8u) = 0x00018000u; /* maxFS1 = 96 KB */
+        MEM32(VIEW + 0x54B1CCu) = 0x0000C800u; /* maxFS2 = 50 KB */
+        MEM32(VIEW + 0x54B1DCu) = 0x0000C800u; /* minFS1 = 50 KB */
+        MEM32(VIEW + 0x54B1E0u) = 0x00006400u; /* minFS2 = 25 KB */
+        dcache_drop(0x54B188u, 0x54B1E3u);
+    }
+    if (MEM32(VIEW + 0x0B4DB0u) == OLD_UVC_PID) {
+        MEM32(VIEW + 0x0B4DB0u) = NEW_UVC_PID;
+        dcache_drop(0x0B4DB0u, 0x0B4DB3u);
+    }
+    if (MEM32(VIEW + 0x2FEEA8u) == OLD_UVC_CFG_BL) {
+        MEM32(VIEW + 0x2FEEA8u) = encode_branch(BL_OP, 0x2FEEA8u, (u32)dev_uvc_cfgdesc_hook);
+        dcache_drop(0x2FEEA8u, 0x2FEEABu);
     }
     icache_flush();
     ena_dsp();

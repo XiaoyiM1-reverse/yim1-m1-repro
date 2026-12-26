@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 /* Runtime developer/USB/HDMI settings (zero-initialized in .bss):
- *   dev_usb_mode:  0 = MSC (U盘, r0=4), 1 = UVC Webcam (摄像头, r0=8), 2 = PTP Debug (r0=5)
+ *   dev_usb_mode:  0 = MSC (U盘, r0=4), 1 = UVC Webcam (摄像头, r0=8), 2 = PTP Debug (r0=5), 3 = Vendor USB Debug (r0=0x0D)
  *   dev_hdmi_live: 0 = Official HDMI behaviour, 1 = Suppress forced playback switch on HDMI plug-in */
 extern volatile uint32_t dev_usb_mode;
 extern volatile uint32_t dev_hdmi_live;
@@ -20,10 +20,12 @@ void usb_plug_v(uint32_t arg);
 void usb_unplug_v(uint32_t arg);
 extern void usb_ui_v(void);
 int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf);
+void dev_uvc_cfgdesc_hook(uint8_t *buf, uint32_t *out_len, uint32_t desc_type);
 int dev_usb_setup_hook(uint8_t *s);
 int dev_uvc_tx_hook(void *buf, uint32_t len);
 
-/* Directly launch official UVC live-view streaming (0x0E6CB0 + 0x2FE0E8(0x12)) */
+/* Directly launch non-blocking USB modes (UVC=8, PTP=5, Vendor Debug=0x0D) */
+void dev_start_usb_nb(void);
 void dev_start_uvc_live(void);
 uint32_t dev_uvc_is_nonblock(void);
 

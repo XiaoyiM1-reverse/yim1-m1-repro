@@ -88,6 +88,8 @@ static uint32_t g_prev_mta_devs;
 static uint32_t g_prev_mta_cnt;
 static int32_t  g_prev_mta_err;
 static volatile uint32_t g_uvc_nonblock;
+static volatile uint32_t g_usb_nb_mode;  /* 0 inactive, 8 UVC, 5 PTP, 0x0D Vendor Bulk Debug */
+static volatile uint32_t g_uvc_last_frm; /* 0 unset, 1 = 1280x720, 2 = 640x480 */
 static volatile uint32_t g_uvc_streaming;
 static volatile uint32_t g_uvc_want; /* 1=start8, 2=stop8 (deferred from GUI hook) */
 static volatile uint32_t g_uvc_tx_cnt;
@@ -249,11 +251,34 @@ static int adrp_is_active(void) {
 
 int dev_usb_unplug_hook(void);
 
+static uint32_t dev_usb_fw_mode(uint32_t m) {
+    if (m == 1u) return 8u;
+    if (m == 2u) return 5u;
+    if (m == 3u) return 0x0Du;
+    return 0u;
+}
+
+static void dev_usb_set_product_name(void) {
+    static const uint8_t name_desc[12] = {
+        12u, 0x03u, 'Y', 0u, 'I', 0u, '-', 0u, 'M', 0u, '1', 0u
+    };
+    volatile uint8_t *s2 = (volatile uint8_t *)0xC14619E0u; /* idx 2: iProduct / IAD.iFunction / VC.iInterface */
+    volatile uint8_t *s5 = (volatile uint8_t *)0xC1461B6Cu; /* idx 5: VS.iInterface */
+    for (uint32_t i = 0u; i < 24u; i++) {
+        uint8_t b = (i < sizeof(name_desc)) ? name_desc[i] : 0u;
+        s2[i] = b;
+        s5[i] = b;
+    }
+}
+
 static void dev_usb_wd_disarm(void) {
     MEM32(0xC1510E8Cu) = 0u;
     MEM32(0xC1510E90u) = 0u;
-    if (MEM32(0xC159C940u) == 0u) MEM32(0xC159C940u) = 1u;       /* bFormatIndex = 1 (MJPEG) */
-    if (MEM32(0xC159C944u) == 0u) MEM32(0xC159C944u) = 0x10000u; /* dwMaxPayloadTransferSize = 64 KB */
+    *(volatile uint8_t *)0xC14C76D7u = 0u; /* Keep UI/touch/Wi-Fi teardown unlocked */
+    if (dev_usb_mode == 1u || g_usb_nb_mode == 8u) {
+        if (MEM32(0xC159C940u) == 0u) MEM32(0xC159C940u) = 1u;       /* bFormatIndex = 1 (MJPEG) */
+        if (MEM32(0xC159C944u) == 0u) MEM32(0xC159C944u) = 0x10000u; /* dwMaxPayloadTransferSize = 64 KB */
+    }
 }
 
 void dev_diag_tick(void) {
@@ -261,11 +286,11 @@ void dev_diag_tick(void) {
     if (adrp_is_active()) return;
 #endif
     dev_apply_usb_mode();
-    if (dev_usb_mode == 1u || g_uvc_nonblock)
+    if (dev_usb_mode >= 1u || g_uvc_nonblock)
         dev_usb_wd_disarm();
     if (g_uvc_want == 1u) {
         g_uvc_want = 0u;
-        dev_start_uvc_live();
+        dev_start_usb_nb();
     } else if (g_uvc_want == 2u) {
         g_uvc_want = 0u;
         dev_usb_unplug_hook();
@@ -384,6 +409,7 @@ void dev_apply_usb_mode(void) {
     uint8_t want = 0u; /* 0 = MSC */
     if (dev_usb_mode == 1u) want = 3u;      /* Official UVC */
     else if (dev_usb_mode == 2u) want = 1u; /* Official PTP */
+    else if (dev_usb_mode == 3u) want = 1u; /* Vendor Debug fallback byte */
     volatile uint8_t *reg = (volatile uint8_t *)0xC1401178u;
     volatile uint8_t *reg2 = (volatile uint8_t *)0xC14C8DF8u;
     if (*reg != want || *reg2 != want) {
@@ -400,6 +426,7 @@ uint32_t dev_usb_select(uint32_t orig_byte) {
     uint32_t ret = orig_byte;
     if (dev_usb_mode == 1u) ret = 3u;       /* Official UVC */
     else if (dev_usb_mode == 2u) ret = 1u;  /* Official PTP */
+    else if (dev_usb_mode == 3u) ret = 1u;  /* Vendor Debug fallback byte */
     dev_log_begin("USB");
     dev_log_str("sel orig="); dev_log_u32(orig_byte);
     dev_log_str(" mode="); dev_log_u32(dev_usb_mode);
@@ -423,30 +450,41 @@ uint32_t dev_uvc_is_nonblock(void) {
     return g_uvc_nonblock;
 }
 
-void dev_start_uvc_live(void) {
-    dev_usb_mode = 1u;
+void dev_start_usb_nb(void) {
+    uint32_t fwm = dev_usb_fw_mode(dev_usb_mode);
+    if (!fwm) return;
     dev_apply_usb_mode();
     g_uvc_nonblock = 1u;
+    g_usb_nb_mode = fwm;
     g_uvc_streaming = 0u;
+    g_uvc_last_frm = 0u;
     g_uvc_tx_cnt = 0u;
     g_uvc_tx_ok = 0u;
     g_uvc_tx_rc = 0;
     g_uvc_tx_len = 0u;
-    *(volatile uint8_t *)0xC14C76D7u = 1u;
+    *(volatile uint8_t *)0xC14C76D7u = 0u;
     dev_usb_wd_disarm();
-    int rc = FW_USB_OPEN(8u);
+    int rc = FW_USB_OPEN(fwm);
+    dev_usb_set_product_name();
     dev_usb_wd_disarm();
-    dev_log_begin("UVC");
-    dev_log_str("start8 rc="); dev_log_s32(rc);
+    dev_log_begin("USB_NB");
+    dev_log_str("open m="); dev_log_u32(fwm);
+    dev_log_str(" rc="); dev_log_s32(rc);
     dev_log_str(" cur="); dev_log_u32(MEM32(0xC146184Cu));
-    dev_log_str(" rtp="); dev_log_u32(MEM32(0xC159C90Cu));
     dev_log_end(1);
 }
 
+void dev_start_uvc_live(void) {
+    dev_usb_mode = 1u;
+    dev_start_usb_nb();
+}
+
 int dev_usb_plug_hook(void) {
-    if (dev_usb_mode == 1u) {
-        dev_log_line("UVC", "plug_bypass -> start8", 1);
-        dev_start_uvc_live();
+    if (dev_usb_mode >= 1u && dev_usb_mode <= 3u) {
+        dev_log_begin("USB_NB");
+        dev_log_str("plug_bypass mode="); dev_log_u32(dev_usb_mode);
+        dev_log_end(1);
+        dev_start_usb_nb();
         return 1;
     }
     return 0;
@@ -454,16 +492,21 @@ int dev_usb_plug_hook(void) {
 
 int dev_usb_unplug_hook(void) {
     if (g_uvc_nonblock) {
+        uint32_t fwm = g_usb_nb_mode ? g_usb_nb_mode : 8u;
         g_uvc_nonblock = 0u;
+        g_usb_nb_mode = 0u;
         g_uvc_streaming = 0u;
+        g_uvc_last_frm = 0u;
         g_uvc_tx_cnt = 0u;
         g_uvc_tx_ok = 0u;
         g_uvc_tx_rc = 0;
         g_uvc_tx_len = 0u;
         *(volatile uint8_t *)0xC14C76D7u = 0u;
-        FW_UVC_STOP_ENC();
-        FW_USB_STOP(8u);
-        dev_log_line("UVC", "unplug stop8", 1);
+        if (fwm == 8u) FW_UVC_STOP_ENC();
+        FW_USB_STOP(fwm);
+        dev_log_begin("USB_NB");
+        dev_log_str("unplug stop="); dev_log_u32(fwm);
+        dev_log_end(1);
         return 1;
     }
     return 0;
@@ -471,13 +514,14 @@ int dev_usb_unplug_hook(void) {
 
 int dev_usb_ui_hook(const uint32_t *ev) {
     uint32_t id = ev ? ev[0] : 0u;
-    if ((dev_usb_mode == 1u || g_uvc_nonblock) && (id == 0x10090u || id == 0x10091u)) {
+    if ((dev_usb_mode >= 1u || g_uvc_nonblock) && (id == 0x10090u || id == 0x10091u)) {
         dev_usb_wd_disarm();
-        if (id == 0x10090u && MEM32(0xC146184Cu) != 8u)
+        uint32_t want_fwm = dev_usb_fw_mode(dev_usb_mode);
+        if (id == 0x10090u && want_fwm != 0u && MEM32(0xC146184Cu) != want_fwm)
             g_uvc_want = 1u;
         else if (id == 0x10091u && g_uvc_nonblock)
             g_uvc_want = 2u;
-        dev_log_begin("UVC");
+        dev_log_begin("USB_NB");
         dev_log_str("skip_usb_ui ev="); dev_log_hex(id);
         dev_log_end(1);
         return 1;
@@ -541,10 +585,36 @@ int dev_uvc_tx_hook(void *buf, uint32_t len) {
     return rc;
 }
 
+void dev_uvc_cfgdesc_hook(uint8_t *buf, uint32_t *out_len, uint32_t desc_type) {
+    ((void (*)(uint8_t *, uint32_t *, uint32_t))0x0030BBF0u)(buf, out_len, desc_type);
+    dev_usb_set_product_name();
+    if (buf && out_len && *out_len == 156u &&
+        buf[0] == 9u && buf[1] == 2u &&
+        buf[100] == 11u && buf[101] == 0x24u && buf[102] == 6u) {
+        /* Shift 7-byte Bulk EP 0x81 descriptor from [149..155] to [187..193] */
+        for (int i = 6; i >= 0; i--)
+            buf[187 + i] = buf[149 + i];
+        /* Duplicate 38-byte VS_FRAME_MJPEG #1 ([111..148]) to #2 ([149..186]) */
+        uint8_t *f2 = buf + 149;
+        for (uint32_t i = 0u; i < 38u; i++)
+            f2[i] = buf[111u + i];
+        f2[3] = 2u;                   /* bFrameIndex = 2 */
+        f2[5] = 0x80u; f2[6] = 0x02u; /* wWidth = 640 */
+        f2[7] = 0xE0u; f2[8] = 0x01u; /* wHeight = 480 */
+        wr_le32(f2 + 9,  0x00E10000u);/* dwMinBitRate */
+        wr_le32(f2 + 13, 0x01C20000u);/* dwMaxBitRate */
+        wr_le32(f2 + 17, UVC_MAX_FRAME_SZ); /* dwMaxVideoFrameBufferSize */
+        buf[104] = 2u;                /* VS_FORMAT_MJPEG.bNumFrameDescriptors = 2 */
+        buf[90]  = 101u; buf[91] = 0u;/* VS_INPUT_HEADER.wTotalLength = 101 */
+        buf[2]   = 194u; buf[3]  = 0u;/* CONFIG.wTotalLength = 194 */
+        *out_len = 194u;
+    }
+}
+
 int dev_usb_setup_hook(uint8_t *s) {
     int rc = ((int (*)(uint8_t *))0x002ECD00u)(s);
     if (g_uvc_nonblock && s) {
-        if (s[0] == 0x02u && s[1] == 0x01u && s[4] == 0x81u) {
+        if (g_usb_nb_mode == 8u && s[0] == 0x02u && s[1] == 0x01u && s[4] == 0x81u) {
             g_uvc_streaming = 0u;
             dev_uvc_wake_bulk_tx();
         }
@@ -569,11 +639,20 @@ int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf) {
     }
     if (setup && widx == 1u && wval == 0x0200u && req == 1u && buf) {
         if (rd_le32(buf + 22) == 0u) wr_le32(buf + 22, UVC_MAX_FRAME_SZ);
+        if (buf[3] != 0u && g_uvc_last_frm != 0u && buf[3] != g_uvc_last_frm &&
+            MEM32(0xC140E8A8u) != 0u) {
+            g_uvc_streaming = 0u;
+            dev_uvc_wake_bulk_tx();
+            FW_UVC_STOP_ENC();
+            MEM32(0xC159C8E4u) = 1u;
+        }
     }
     int rc = ((int (*)(const uint8_t *, uint8_t *))0x0030B824u)(setup, buf);
     if (!setup) return rc;
-    if (widx == 1u && wval == 0x0200u && req == 1u && buf && rc >= 0)
+    if (widx == 1u && wval == 0x0200u && req == 1u && buf && rc >= 0) {
+        g_uvc_last_frm = buf[3];
         g_uvc_streaming = 1u;
+    }
     if (widx == 1u && (wval == 0x0100u || wval == 0x0200u) && buf && (req == 1u || req >= 0x81u)) {
         if (req >= 0x81u && rc >= 26) {
             wr_le32(buf + 18, UVC_MAX_FRAME_SZ);
@@ -1026,6 +1105,8 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         rsp_str(&p, ",\"ota_st\":"); rsp_u32(&p, ota_st);
         rsp_str(&p, ",\"usb_cur\":"); rsp_u32(&p, MEM32(0xC146184Cu));
         rsp_str(&p, ",\"uvc_nb\":"); rsp_u32(&p, g_uvc_nonblock);
+        rsp_str(&p, ",\"usb_nb_m\":"); rsp_u32(&p, g_usb_nb_mode);
+        rsp_str(&p, ",\"uvc_frm\":"); rsp_u32(&p, g_uvc_last_frm);
         rsp_str(&p, ",\"uvc_rtp\":"); rsp_u32(&p, MEM32(0xC159C90Cu));
         rsp_str(&p, ",\"uvc_ev\":"); rsp_u32(&p, MEM32(0xC159C8E4u));
         rsp_str(&p, ",\"uvc_enc\":"); rsp_u32(&p, MEM32(0xC140E8A8u));
@@ -1080,9 +1161,14 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
     if (mta_strcmp(uri, "/usb") == 0) {
         const char *q = uri + 5;
         const char *v = query_param(q, "mode");
-        if (v) dev_usb_mode = parse_u32(v) % 3u;
-        else dev_usb_mode = (dev_usb_mode + 1u) % 3u;
+        if (v) dev_usb_mode = parse_u32(v) % 4u;
+        else dev_usb_mode = (dev_usb_mode + 1u) % 4u;
         dev_apply_usb_mode();
+        const char *vo = query_param(q, "open");
+        if (vo && *vo == '1') {
+            dev_usb_unplug_hook();
+            if (dev_usb_mode >= 1u) dev_start_usb_nb();
+        }
         dev_log_begin("HTTP");
         dev_log_str("/usb mode="); dev_log_u32(dev_usb_mode);
         dev_log_end(1);

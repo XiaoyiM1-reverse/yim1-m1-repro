@@ -65,9 +65,9 @@ SYMS = dict(
 
 KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
-    "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_uvc_live mta_st mta_start_scan "
+    "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_usb_nb dev_start_uvc_live mta_st mta_start_scan "
     "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode "
-    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v dev_uvc_ep0_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
+    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
