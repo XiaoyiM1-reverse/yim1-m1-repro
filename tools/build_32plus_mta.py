@@ -22,11 +22,13 @@ Outputs:
   out/7_3.2+增强版/M1PLUS.BIN
   out/7_3.2+增强版/firmware.bin  (3.2-f3)
 """
+import hashlib
 import json
 import os
 import shutil
 import struct
 import sys
+import zipfile
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import build_mta
@@ -35,6 +37,9 @@ import fwsym
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 ORIG_DIR = ROOT + "work/32plus_orig/"
+ORIG_ZIP = ROOT + "official/小蚁M1_3.2+_安装包.zip"
+ORIG_M1PLUS_SHA = "99a838893d2635713c2570c36df8e3847f59fbac1080806389069c1becc501da"
+ORIG_FW_SHA = "c3fbfc8875e734e68c2e18688a6dd17ddfe3687257bf85c9c72da93ac5a2d84a"
 OUT = ROOT + "build/7_32plus_mta/"
 FINAL = ROOT + "out/7_3.2+增强版/"
 
@@ -106,14 +111,36 @@ def verify_32f3_image(img: bytes):
     verify_adrp_overlay(img)
 
 
+def ensure_orig_files():
+    orig_path = ORIG_DIR + "M1PLUS.BIN"
+    fw_path = ORIG_DIR + "firmware.bin"
+    if os.path.exists(orig_path) and os.path.exists(fw_path):
+        return orig_path, fw_path
+    assert os.path.exists(ORIG_ZIP), f"missing {ORIG_DIR} and archive {ORIG_ZIP}"
+    os.makedirs(ORIG_DIR, exist_ok=True)
+    with zipfile.ZipFile(ORIG_ZIP) as z:
+        for info in z.infolist():
+            if info.is_dir():
+                continue
+            data = z.read(info)
+            digest = hashlib.sha256(data).hexdigest()
+            if digest == ORIG_M1PLUS_SHA and not os.path.exists(orig_path):
+                with open(orig_path, "wb") as f:
+                    f.write(data)
+            elif digest == ORIG_FW_SHA and not os.path.exists(fw_path):
+                with open(fw_path, "wb") as f:
+                    f.write(data)
+    assert os.path.exists(orig_path), f"M1PLUS.BIN ({ORIG_M1PLUS_SHA[:12]}...) not found in {ORIG_ZIP}"
+    assert os.path.exists(fw_path), f"firmware.bin ({ORIG_FW_SHA[:12]}...) not found in {ORIG_ZIP}"
+    print(f"Auto-extracted author 3.2+ base files from {ORIG_ZIP} -> {ORIG_DIR}")
+    return orig_path, fw_path
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(FINAL, exist_ok=True)
 
-    orig_path = ORIG_DIR + "M1PLUS.BIN"
-    fw_path = ORIG_DIR + "firmware.bin"
-    assert os.path.exists(orig_path), f"missing {orig_path}"
-    assert os.path.exists(fw_path), f"missing {fw_path}"
+    orig_path, fw_path = ensure_orig_files()
 
     orig = open(orig_path, "rb").read()
     orig_adrp_off = struct.unpack_from("<I", orig, 0x1C)[0]

@@ -10,7 +10,8 @@
 - **本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）**：采用 **MIT License** 开源。全部 commit 均来自仓库维护者的完整复现及后续二次开发，核心主体为 **`3.2+ 增强版（ext32plus）`**。
 - **文档红线**：
   - 修改 `README.md`、`LICENSES.md`、`notes/README.md` 时，**严禁删除原作者的原始风险提示、许可声明与说明表述**。
-  - 仓库内长期保留 `official/3.2-cn.zip` 与 `dump/DUMP.zip`（含 `dump/PROBE.LOG`、`dump/README.md`），**严禁删除或加入 `.gitignore`**。
+  - 仓库内长期保留 `official/3.2-cn.zip`、`official/小蚁M1_3.2+_安装包.zip`、`dump/DUMP.zip`（含 `dump/PROBE.LOG`、`dump/README.md`），以及 `out/4_Live图版/firmware.bin`（`3.2-f2`）与 `out/7_3.2+增强版/firmware.bin`（`3.2-f3`），**严禁删除或加入 `.gitignore`**。
+  - `tools/build_32plus_mta.py` 在 `work/32plus_orig/` 缺失时会自动从 `official/小蚁M1_3.2+_安装包.zip` 按 SHA-256 解压底包。
 
 ---
 

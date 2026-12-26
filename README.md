@@ -6,8 +6,9 @@
 > - **复现与 Commit 归属**：本公开仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）中的 **全部 commit 均来自于本人的完整复现过程及后续二次开发与真机调试增强**，其中 **最主要的提交内容即为 `3.2+ 增强版（ext32plus）`**。
 > - **仓库内随附的核心归档文件**：
 >   - 官方固件原包：[`official/3.2-cn.zip`](official/3.2-cn.zip)（9.90 MB，SHA-256 `7E0CDC1B9D49A087C29372C550F7E6E40F37846134C31D91506699071C8EF348`，内置 `3.2-cn/firmware.bin` SHA-256 `92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`）
+>   - 原作者 `3.2+ (3.2-f3)` 完整安装包：[`official/小蚁M1_3.2+_安装包.zip`](official/小蚁M1_3.2+_安装包.zip)（17.59 MB，SHA-256 `2ba4117687c2532f2d5337a9c6a284be1bfe64891e420b4100d6c97ccbd10024`，含原版 `3.2-f3` `firmware.bin`、`M1PLUS.BIN`、`M1Live-1.0.ipa` 等；`build_32plus_mta.py` 可自动解压构建底包）
 >   - 真机 16 分区 NAND Dump 备份：[`dump/DUMP.zip`](dump/README.md)（8.11 MB，SHA-256 `8E28E3B2F360CABDC829E6468D4D41B9593105B624EDC03B12DE52C0D223AB54`，含 `dump/PROBE.LOG` 与 [`dump/README.md`](dump/README.md)，长期保留在本公开仓库中）
->   - 编译产物：`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/M1PLUS.BIN`（**`833,764 B`**）
+>   - 编译产物：`out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）、`out/7_3.2+增强版/M1PLUS.BIN`（**`833,764 B`**）
 >   - 救砖实测套件与逆向文档：[`rescue/`](rescue/README.md)（BOOT USB `296b:0001` 救援工具、逆向报告与排障指南，来自社区贡献者 **饿的薛定猫**、**ر番茄君ر**）
 > - **开源协议**：本仓库采用 [MIT License](LICENSE) 开源（第三方依赖与原作者原始声明见下方「许可和感谢」与 [LICENSES.md](LICENSES.md)）。
 
@@ -211,6 +212,8 @@ python simulator.py build/my_text/firmware.bin
 | `notes/` | 分析时记下的英文原始笔记与 `3.2+ 增强版` 中文记录，见[笔记说明](notes/README.md) |
 | `dump/` | 真机 16 分区 NAND Dump 备份（`DUMP.zip` + `PROBE.LOG`），长期保留在本公开仓库，见[备份说明](dump/README.md) |
 | `official/3.2-cn.zip` | 随本仓库一同归档的小蚁 M1 官方固件 3.2-cn 原包 |
+| `official/小蚁M1_3.2+_安装包.zip` | 原作者 `3.2+ (3.2-f3)` 完整安装包归档（`build_32plus_mta.py` 自动从中解压构建底包） |
+| `out/4_Live图版/firmware.bin`、`out/7_3.2+增强版/firmware.bin` | 可直接刷机的 `3.2-f2` 与 `3.2-f3` 主固件成品 |
 | `rescue/` | 社区实测 BOOT USB（`296b:0001`）救砖工具、逆向报告与排障指南，见[救砖说明](rescue/README.md) |
 | `AGENTS.md` | 面向 AI Coding Agent 的项目说明：防变砖边界、内存布局、已踩硬件坑与构建/OTA/Git 规范 |
 | `WORKFLOW.md` | 协作分工、构建验证、Wi-Fi OTA 与 GitHub 公开组织仓库同步规范 |

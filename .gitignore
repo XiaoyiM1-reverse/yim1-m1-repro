@@ -8,6 +8,7 @@
 work/
 official/*
 !official/3.2-cn.zip
+!official/小蚁M1_3.2+_安装包.zip
 private/
 build/
 listing/
@@ -28,6 +29,8 @@ M1SPEED.TXT
 # Keep built M1PLUS.BIN artifacts tracked
 !out/7_3.2+增强版/M1PLUS.BIN
 !out/6_互传版/M1PLUS.BIN
+!out/4_Live图版/firmware.bin
+!out/7_3.2+增强版/firmware.bin
 
 # Keep camera NAND dump archive & probe log tracked
 !dump/
