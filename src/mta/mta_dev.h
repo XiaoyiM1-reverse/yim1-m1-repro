@@ -8,6 +8,7 @@
  *   dev_hdmi_live: 0 = Official HDMI behaviour, 1 = Suppress forced playback switch on HDMI plug-in */
 extern volatile uint32_t dev_usb_mode;
 extern volatile uint32_t dev_hdmi_live;
+extern volatile uint32_t dev_keep_wifi;
 
 /* Hook veneer for 0x000B4D14 (bl 0x2fe0e8) */
 extern void usb_mode_v(void);
@@ -20,8 +21,10 @@ void usb_plug_v(uint32_t arg);
 void usb_unplug_v(uint32_t arg);
 extern void usb_ui_v(void);
 extern void usb_1d00_v(void);
-extern void usb_1d01_v(void);
+extern void usb_pgsw_v(void);
 extern void usb_banner_v(void);
+void dev_wifi_stop_guard(void);
+void dev_wifi_sess_guard(void);
 int dev_uvc_ep0_hook(const uint8_t *setup, uint8_t *buf);
 void dev_uvc_cfgdesc_hook(uint8_t *buf, uint32_t *out_len, uint32_t desc_type);
 int dev_usb_setup_hook(uint8_t *s);

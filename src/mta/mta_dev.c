@@ -49,6 +49,7 @@ extern s32 file_seek(u32 *fh, u32 mode, u32 *res);
 
 volatile uint32_t dev_usb_mode;
 volatile uint32_t dev_hdmi_live;
+volatile uint32_t dev_keep_wifi;
 
 static volatile uint32_t ota_len;
 static volatile uint32_t ota_commit_len;
@@ -255,7 +256,7 @@ static uint32_t dev_usb_fw_mode(uint32_t m) {
     if (m == 1u) return 8u;
     if (m == 2u) return 5u;
     if (m == 3u) return 0x0Du;
-    return 0u;
+    return 4u;
 }
 
 static void dev_usb_set_product_name(void) {
@@ -309,8 +310,9 @@ void dev_diag_tick(void) {
     if (adrp_is_active()) return;
 #endif
     dev_apply_usb_mode();
-    if (dev_usb_mode >= 1u || g_uvc_nonblock)
-        dev_usb_wd_disarm();
+    dev_usb_wd_disarm();
+    if (g_uvc_nonblock && g_usb_nb_mode == 8u && g_uvc_streaming && MEM32(0xC140E8A8u) == 0u)
+        FW_UVC_START_ENC(2u, g_uvc_last_frm ? g_uvc_last_frm : 1u);
     if (g_uvc_want == 1u) {
         g_uvc_want = 0u;
         dev_start_usb_nb();
@@ -321,7 +323,7 @@ void dev_diag_tick(void) {
         g_uvc_want = 0u;
         dev_stop_usb_nb();
         dly_tsk(100);
-        if (dev_usb_mode >= 1u) dev_start_usb_nb();
+        dev_start_usb_nb();
     }
     int wst = m1_wifi_state();
     uint32_t wmem = MEM32(0xC1434550u);
@@ -415,9 +417,9 @@ void dev_diag_tick(void) {
     }
 
 #ifdef EXT32PLUS
-    if (ota_active || ota_fh_open || ota_st == 1u) return;
+    if (ota_active || ota_fh_open || ota_st == 1u || g_usb_nb_mode == 4u) return;
 #else
-    if (ota_st == 1u) return;
+    if (ota_st == 1u || g_usb_nb_mode == 4u) return;
 #endif
     if (g_extlog_dirty && !g_extlog_flushing) {
         uint32_t now = now_ms();
@@ -510,7 +512,7 @@ void dev_start_uvc_live(void) {
 }
 
 int dev_usb_plug_hook(void) {
-    if (dev_usb_mode >= 1u && dev_usb_mode <= 3u) {
+    if (dev_usb_mode <= 3u) {
         *(volatile uint8_t *)0xC14C76D7u = 1u;
         dev_usb_wd_disarm();
         g_uvc_want = 1u;
@@ -523,17 +525,14 @@ int dev_usb_plug_hook(void) {
 }
 
 int dev_usb_unplug_hook(void) {
-    if (g_uvc_nonblock || g_uvc_want == 1u) {
-        g_uvc_want = 2u;
-        dev_log_line("USB_NB", "unplug_defer", 1);
-        return 1;
-    }
-    return 0;
+    g_uvc_want = 2u;
+    dev_log_line("USB_NB", "unplug_defer", 1);
+    return 1;
 }
 
 int dev_usb_ui_hook(const uint32_t *ev) {
     uint32_t id = ev ? ev[0] : 0u;
-    if ((dev_usb_mode >= 1u || g_uvc_nonblock) && (id == 0x10090u || id == 0x10091u)) {
+    if (id == 0x10090u || id == 0x10091u) {
         dev_usb_wd_disarm();
         uint32_t want_fwm = dev_usb_fw_mode(dev_usb_mode);
         if (id == 0x10090u && want_fwm != 0u && MEM32(0xC146184Cu) != want_fwm && g_uvc_want == 0u)
@@ -550,11 +549,30 @@ int dev_usb_ui_hook(const uint32_t *ev) {
 
 int dev_usb_block_1d00(uint32_t mode_arg) {
     /* mode_arg == 2 is Wi-Fi connected page; mode_arg == 1 or 3 is "USB 数据通讯中" */
-    return (mode_arg != 2u && (dev_usb_mode >= 1u || g_uvc_nonblock)) ? 1 : 0;
+    return (mode_arg != 2u) ? 1 : 0;
 }
 
-int dev_usb_block_1d01(void) {
-    return (dev_usb_mode >= 1u || g_uvc_nonblock) ? 1 : 0;
+int dev_usb_block_banner(void) {
+    return 1;
+}
+
+int dev_usb_block_pgsw(uint32_t ctx, uint32_t page_id) {
+    (void)ctx;
+    if (page_id == 0x1D01u || page_id == 0x1D02u)
+        return 1;
+    if (page_id == 0x1D00u && MEM32(0xC15579E0u) != 2u)
+        return 1;
+    return 0;
+}
+
+void dev_wifi_stop_guard(void) {
+    if (!dev_keep_wifi)
+        ((void (*)(void))0x001639ECu)();
+}
+
+void dev_wifi_sess_guard(void) {
+    if (!dev_keep_wifi)
+        ((void (*)(void))0x00162624u)();
 }
 
 static uint32_t rd_le32(const uint8_t *p) {
@@ -742,21 +760,21 @@ __asm__(
     "  push {r4, r5, r6, lr}\n"
     "  ldr pc, =0x001862D8\n"
 
-    ".global usb_1d01_v\n"
-    "usb_1d01_v:\n"
+    ".global usb_pgsw_v\n"
+    "usb_pgsw_v:\n"
     "  push {r0-r3, r12, lr}\n"
-    "  bl dev_usb_block_1d01\n"
+    "  bl dev_usb_block_pgsw\n"
     "  cmp r0, #0\n"
     "  pop {r0-r3, r12, lr}\n"
     "  movne r0, #0\n"
     "  bxne lr\n"
-    "  push {r1, r2, r4, r5, r6, r7, lr}\n"
-    "  ldr pc, =0x001868A0\n"
+    "  push {r4, r5, r6, r7, lr}\n"
+    "  ldr pc, =0x00149310\n"
 
     ".global usb_banner_v\n"
     "usb_banner_v:\n"
     "  push {r0-r3, r12, lr}\n"
-    "  bl dev_usb_block_1d01\n"
+    "  bl dev_usb_block_banner\n"
     "  cmp r0, #0\n"
     "  pop {r0-r3, r12, lr}\n"
     "  bxne lr\n"
@@ -1228,7 +1246,7 @@ int32_t dev_http_request(uint32_t handle, const char *uri) {
         dev_apply_usb_mode();
         const char *vo = query_param(q, "open");
         if (vo && *vo == '1') {
-            g_uvc_want = (dev_usb_mode >= 1u) ? 3u : 2u;
+            g_uvc_want = 3u;
         }
         dev_log_begin("HTTP");
         dev_log_str("/usb mode="); dev_log_u32(dev_usb_mode);

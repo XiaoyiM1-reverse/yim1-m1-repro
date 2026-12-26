@@ -64,6 +64,7 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define C_TRANS                 0x18u
 
 #define BL_OP           0xEB000000u
+#define BLNE_OP         0x1B000000u
 #define B_OP            0xEA000000u
 #define OLD_USB         0xEB0924F3u
 #define OLD_USB_SEL     0xE5D3000Cu   /* ldrb r0, [r3, #0xc] at 0x000B1958 */
@@ -71,7 +72,11 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_UNPLUG  0xE92D4010u   /* push {r4, lr} at 0x000B1CC8 */
 #define OLD_USB_UI      0xE92D4013u   /* push {r0, r1, r4, lr} at 0x00150AAC */
 #define OLD_1D00_OPEN   0xE92D4070u   /* push {r4, r5, r6, lr} at 0x001862D4 */
-#define OLD_1D01_OPEN   0xE92D40F6u   /* push {r1, r2, r4, r5, r6, r7, lr} at 0x0018689C */
+#define OLD_PGSW        0xE92D40F0u   /* push {r4, r5, r6, r7, lr} at 0x0014930C */
+#define OLD_1D00_WSTOP  0x1BFF76C3u   /* blne #0x1639ec at 0x00185ED8 */
+#define OLD_1D00_WSESS  0xEBFF71C7u   /* bl #0x162624 at 0x00185F00 */
+#define OLD_WIFI_USB_CMP 0xE3510001u  /* cmp r1, #1 at 0x000AAEF8 */
+#define NEW_WIFI_USB_CMP 0xE3510063u  /* cmp r1, #99 (allow Wi-Fi toggle while USB active) */
 #define OLD_USB_BANNER  0xE92D4003u   /* push {r0, r1, lr} at 0x00150A80 */
 #define OLD_UVC_EP0_GET 0xEBFFFFB1u   /* bl #0x30b824 at 0x0030B958 */
 #define OLD_UVC_EP0_SET 0xEBFFFFA5u   /* bl #0x30b824 at 0x0030B988 */
@@ -837,18 +842,20 @@ void ext_4004_exit(void) {
 static u32 ext_global_msg(u32 ctx, const u32 *msg) {
     if (msg) {
         u32 id = msg[2];
-        if ((dev_usb_mode >= 1u || dev_uvc_is_nonblock()) && (id == 0x4Au || id == 0x49u)) {
+        if (id == 0x4Au || id == 0x49u) {
             dev_log_begin("USB_NB");
             dev_log_str("eat_usb_ui msg="); dev_log_hex(id);
             dev_log_end(1);
             return 0u;
         }
-        if (dev_uvc_is_nonblock() || dev_usb_mode >= 1u) {
+        {
             u32 paddr = PAGE_NOW;
             if (paddr && MEM32(paddr) == 0x1D00u) {
                 if (id == 0x10054u || id == 0x400D1u) {
                     dev_log_line("USB_NB", "1D00_EXIT -> 0B00", 1);
+                    dev_keep_wifi = 1u;
                     AUTHOR_PAGE_SWITCH(0xC09BBF58u, PAGE_SETTINGS);
+                    dev_keep_wifi = 0u;
                     return 0u;
                 }
                 if (id == 0x10055u || id == 0x20077u || id == 0x400D0u)
@@ -1205,9 +1212,21 @@ void ext_begin(void) {
         MEM32(VIEW + 0x1862D4u) = encode_branch(B_OP, 0x1862D4u, (u32)usb_1d00_v);
         dcache_drop(0x1862D4u, 0x1862D7u);
     }
-    if (MEM32(VIEW + 0x18689Cu) == OLD_1D01_OPEN) {
-        MEM32(VIEW + 0x18689Cu) = encode_branch(B_OP, 0x18689Cu, (u32)usb_1d01_v);
-        dcache_drop(0x18689Cu, 0x18689Fu);
+    if (MEM32(VIEW + 0x14930Cu) == OLD_PGSW) {
+        MEM32(VIEW + 0x14930Cu) = encode_branch(B_OP, 0x14930Cu, (u32)usb_pgsw_v);
+        dcache_drop(0x14930Cu, 0x14930Fu);
+    }
+    if (MEM32(VIEW + 0x185ED8u) == OLD_1D00_WSTOP) {
+        MEM32(VIEW + 0x185ED8u) = encode_branch(BLNE_OP, 0x185ED8u, (u32)dev_wifi_stop_guard);
+        dcache_drop(0x185ED8u, 0x185EDBu);
+    }
+    if (MEM32(VIEW + 0x185F00u) == OLD_1D00_WSESS) {
+        MEM32(VIEW + 0x185F00u) = encode_branch(BL_OP, 0x185F00u, (u32)dev_wifi_sess_guard);
+        dcache_drop(0x185F00u, 0x185F03u);
+    }
+    if (MEM32(VIEW + 0x0AAEF8u) == OLD_WIFI_USB_CMP) {
+        MEM32(VIEW + 0x0AAEF8u) = NEW_WIFI_USB_CMP;
+        dcache_drop(0x0AAEF8u, 0x0AAEFBu);
     }
     if (MEM32(VIEW + 0x150A80u) == OLD_USB_BANNER) {
         MEM32(VIEW + 0x150A80u) = encode_branch(B_OP, 0x150A80u, (u32)usb_banner_v);
