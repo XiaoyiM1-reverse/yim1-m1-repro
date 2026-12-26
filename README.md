@@ -1,14 +1,101 @@
-# 小蚁 M1 固件修改与 3.2+ 增强版复现仓库
+# 小蚁 M1 固件修改与 3.2+ 增强版（`ext32plus`）复现仓库
 
 > **原作者与复现归属声明**
 >
 > - **原作者**：本项目基于的小蚁 M1 固件修改资料（教程、工具链、模拟器、`3.2-f1`、`3.2-f2` 及 `3.2+ / 3.2-f3` 基础）原作者为 **@李叶（小红书 `@奶狗酸奶`）**。
-> - **复现与 Commit 归属**：本公开仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）中的 **全部 commit 均来自于本人的完整复现过程及后续二次开发与真机调试增强**。
+> - **复现与 Commit 归属**：本公开仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）中的 **全部 commit 均来自于本人的完整复现过程及后续二次开发与真机调试增强**，其中 **最主要的提交内容即为 `3.2+ 增强版（ext32plus）`**。
 > - **仓库内随附的核心归档文件**：
 >   - 官方固件原包：[`official/3.2-cn.zip`](official/3.2-cn.zip)（9.90 MB，SHA-256 `7E0CDC1B9D49A087C29372C550F7E6E40F37846134C31D91506699071C8EF348`，内置 `3.2-cn/firmware.bin` SHA-256 `92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`）
 >   - 真机 16 分区 NAND Dump 备份：[`dump/DUMP.zip`](dump/README.md)（8.11 MB，SHA-256 `8E28E3B2F360CABDC829E6468D4D41B9593105B624EDC03B12DE52C0D223AB54`，含 `dump/PROBE.LOG` 与 [`dump/README.md`](dump/README.md)，长期保留在本公开仓库中）
->   - 编译产物：`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/M1PLUS.BIN`
+>   - 编译产物：`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/M1PLUS.BIN`（**`833,764 B`**）
 > - **开源协议**：本仓库采用 [MIT License](LICENSE) 开源（第三方依赖与原作者原始声明见下方「许可和感谢」与 [LICENSES.md](LICENSES.md)）。
+
+## 本仓库主要 Commit 与核心成果：`3.2+ 增强版（ext32plus）`
+
+在完整复现原作者 **@李叶（小红书 `@奶狗酸奶`）** 的 `3.2-f1 / 3.2-f2 / 3.2+ (3.2-f3)` 基础资料之上，本仓库绝大部分 commit（核心源码 [`src/mta/ext32plus.c`](src/mta/ext32plus.c)、构建脚本 [`tools/build_32plus_mta.py`](tools/build_32plus_mta.py)、无线调试与 OTA 工具 [`tools/m1_wifi_dbg.py`](tools/m1_wifi_dbg.py)、产物 `out/7_3.2+增强版/M1PLUS.BIN`）均围绕 **`3.2+ 增强版（ext32plus）`** 链式扩展展开：不破坏作者主模块与原版 `ADRP` 覆盖层，在真机上逐项打通了安卓互传、4 模式非阻塞 USB、UVC `YI-M1` 720p/480p、拔线不自动重启、3.2+ 新界面实时取景与触摸、常驻 Wi-Fi 和安全 OTA。
+
+- 完整技术说明（全部补丁地址表与原理）：[`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md)
+- 全过程对话、排查与逆向记录：[`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)
+
+### 1. 核心功能与验证状态
+
+| 功能模块 | 状态 | 说明 |
+|---|---|---|
+| 安卓互传联盟（MTA） | 【真机】 | 一加/ColorOS 实测一次搜到、稳定传输、实时进度 `%`、无头 SoftAP 跳过 `0x1D00`、Solinas P-256 + Shoup GHASH 提速 |
+| 4 模式非阻塞 USB（MSC/UVC/PTP/Vendor） | 【真机】 | 全程不跳「USB数据通讯中」、不断 Wi-Fi、可自由操作屏幕与切页 |
+| UVC `YI-M1` 双分辨率 | 【真机】 | `VID_2DBD&PID_012F`，`1280×720@30fps` 与 `640×480@30fps` 自由切换（`tx_ok=60/60`） |
+| 拔线不自动重启 | 【真机】 | 封堵全部 4 条拔线/任务/VBUS 重启链，拔线后保持在线 |
+| 3.2+ 新界面实时取景与全屏触摸 | 【真机】 | 跳过 `0x14E198` 锁死分支，解除 `0xC14C76D7` 触摸屏蔽与 `tmask=0xFFFFFFFF` |
+| 常驻 Wi-Fi（取景/回放不断网） | 【代码/已推送】 | 全局拦截 `0x1639EC`，退出 `0x1D00` 保活，进 MTA/AirDrop 前强制关闭防撞车 |
+| Wi-Fi 实时状态 + 一键关闭 | 【代码/已推送】 | `连接设置 (sub=0x48)` Row 5 与 `扩展功能` Row 5 实时显示并支持一键关 Wi-Fi |
+| 同模式 USB 拔线再插热重连 | 【代码/已推送】 | 修复 `usb_cur` 残留导致漏触发 `FW_USB_OPEN` 的问题 |
+| Wi-Fi 无线调试 + 安全 OTA | 【真机】 | `1024 B` 分片 + `file_job()` 21 KB 栈 + `\M1PLUS.TMP` 校验落盘，约 **26–29 秒** |
+| HDMI 实时画面开关 | 【模拟/代码】 | 拦截 `0x100B0`/`0x100B1`/`0x100C0` 防止插入 HDMI 强制切回放 |
+| 隔空投送（AirDrop） | 暂缓 | 仅保留原版 `ADRP` 覆盖层与 `0x4004` 跳转入口，按需求暂不修复 |
+
+### 2. 链式扩展架构与 RAM 内存布局
+
+`PLUSMAX = 0xFD000`（`1,036,288 B`），当前 `M1PLUS.BIN` 总长 **`833,764 B`（`814.2 KB`）**。
+
+```text
+0x015DA000..0x016325FF   361,984 B  作者 3.2+ 主模块 (orig_main)
+0x01632600..0x0164FEFF   121,088 B  链式扩展模块 (EXT_MAX = 0x1D900, 已用 113,448 B, 剩余 7,640 B)
+                                    入口 0xC1632604，入口前 4 字节 magic "3-f3"
+0x0164FF00..0x016A58E3   350,692 B  作者原版 ADRP 覆盖层 (ADRP_OFF = 0x75F00, hdr[7] 已更新, 32-bit sum == 0)
+0x416A5900..0x416A77FF     7,936 B  扩展 .bss (EXT_BSS_SZ = 0x1F00, 已用 7,736 B)
+0x416A7800..0x416AFFFF    34,816 B  MTA_RAM (严格 < 0x416B0000，不碰作者高位区)
+0x416B0000..0x416D1A4F              作者高位副本（未动）
+```
+
+- 代码体积构成：安卓互传 + TLS/NIST P-256 约 `75 KB`；USB/UVC/OTA/HTTP 约 `16 KB`；3.2+ 设置页/回放 UI 约 `11 KB`；2bpp 微软雅黑中文字库约 `10.5 KB`。
+- 瓶颈在 `0x416B0000` 之前的 RAM 缝隙，`2022588` 已将 `MTA_ZIP_BUF` 从 `16 KB` 降至 `8 KB` 腾出 **+8 KB**（当前剩 **`7,640 B`**）。
+
+### 3. 4 模式非阻塞 USB 与 UVC 720p 硬件上限
+
+| `dev_usb_mode` | `fwm` | 名称 | 说明 |
+|---:|---:|---|---|
+| `0` | `4` | MSC（U盘） | 挂载 SD 卡；激活期间暂停 `\EXT.LOG` 刷盘 |
+| `1` | `8` | UVC（摄像头） | `YI-M1`，`720p/480p @ 30fps`，`dev_diag_tick()` 自动自愈编码器 |
+| `2` | `5` | PTP / MTP | Windows 显示 `MTP USB 设备` |
+| `3` | `13` | Vendor Bulk Debug | 调试通道，不断 Wi-Fi |
+
+- 原厂 UVC MJPEG 编码器宽度选择器（`0x000EEFF8..0x000EF040`）只硬编码了 `160 / 320 / 640 / 1280` 四个分支，因此 **`1280×720 @ 30fps` 已是 MJPEG UVC 管线的硬上限**。
+
+### 4. 构建、Wi-Fi 无线调试与 OTA 接口
+
+```powershell
+# 构建 3.2+ 增强版 M1PLUS.BIN（自动校验 ADRP sum==0、magic "3-f3"、RAM 边界）
+python tools/build_32plus_mta.py
+# Wi-Fi 状态查看与安全 OTA 推送（连上相机热点 http://192.168.0.10 后）
+python tools/m1_wifi_dbg.py status
+python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
+```
+
+常用 HTTP 调试接口（默认热点 `http://192.168.0.10`）：`/status`、`/extlog`、`/sdlog`、`/log`、`/radio`、`/usb?mode=<0-3>&open=1`、`/uvc`（或 `?enc=1`）、`/hdmi?on=<0|1>`、`/mta`、`/up?reset=1` / `?o=&d=` / `?commit=`。
+
+### 5. 主要 Commit 演进里程碑
+
+| Commit | 内容 |
+|---|---|
+| `3e0f9ca` | 修复 MTA 输入锁死（`0xC15149DA`）并增加实时 `%` 进度条 |
+| `9b4ec58` | 4-bit Shoup GHASH 提速、`ota_active` 互斥与 UVC mode 8 |
+| `ecce31b` | OTA SD 写入迁至 `file_job()` 21 KB 栈，`1024 B` 分片 |
+| `c94424a` | 修复 UVC EP0 double-ACK 死锁与 Bulk TX 自动 ZLP |
+| `db55cdc` | 修复 HS EP1 `0x2ED2C0` bit-`0x80` 活锁并加入 `g_uvc_streaming` 门控 |
+| `fcffd8a` | 解锁 UVC `720p+480p` 双帧、改名 `YI-M1`、非阻塞 PTP/Vendor |
+| `4aefbb4` | 4 模式全拦截 `0x1D01`/`0x1D02`/拔线重启、解锁 Wi-Fi 开关、UVC 编码器自愈 |
+| `b0827d8` | 修复 USB 下触摸失效、取景 `0x1D02` 横幅、VBUS/任务拔线重启 |
+| `7519af6` | 禁用 Live View 直绘「USB数据通讯中」（`0x150988 -> bx lr`） |
+| `ec244aa` | NOP `0x025C40`/`0x025C44` 彻底切断拔线硬重启链 |
+| `8641a02` | 跳过 `0x14E198` USB 锁死分支，恢复 3.2+ 新界面取景与全屏触摸 |
+| `2022588` | 取景/回放常驻 Wi-Fi、实时状态与一键关、MTA/AirDrop 防撞车、同模式热重连、代码空间 +8 KB |
+| `431d3b2` | 归档 `dump/DUMP.zip`、`PROBE.LOG`、`ext32plus_mta_uvc.md` 与 `session_log_2026_12.md` |
+| `883cbd0` | 随仓库归档 `official/3.2-cn.zip`、重写 README 并注明原作者与复现归属 |
+| `b9d26d2` | 添加 MIT License |
+
+---
+
+## 原作者基础资料说明与教程（@李叶 / 小红书 @奶狗酸奶）
 
 > 双击 `教程.html` 可以在浏览器里看全部说明，有目录，命令旁边有复制按钮。内容和这些 `.md` 文件完全一样。
 
@@ -40,24 +127,6 @@
 | 查官方程序怎么工作 | 反汇编清单（把机器码翻译成能读的指令）、地址参考、原始笔记 | 在电脑上用 |
 
 Live 图是带一小段动态画面的照片。3.2-f1 和 3.2-f2 是作者给这两个修改版起的名字，都从 3.2-cn 改来。
-
-## 3.2+ 增强版（`out/7_3.2+增强版/`）
-
-在作者 **@李叶（小红书 `@奶狗酸奶`）** 的 `3.2+ (3.2-f3)` 基础上保留原版 `ADRP` 覆盖层，新增（详见 [`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md) 与 [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)）：
-
-- **安卓互传联盟（MTA）**【真机】：一加/ColorOS 一次搜到、无头 SoftAP 跳过二维码页、实时 `%` 进度条、Solinas P-256 + Shoup GHASH 提速。
-- **4 模式非阻塞 USB & UVC `YI-M1`**【真机】：MSC / UVC / PTP / Vendor 全程不跳「USB数据通讯中」、不锁死触摸、拔线不自动重启；UVC 支持 `1280×720@30fps` 与 `640×480@30fps` 双分辨率切换。
-- **常驻 Wi-Fi & 防撞车**【代码】：取景/回放不断 Wi-Fi，`连接设置` 与 `扩展功能` 底部实时显示状态并支持一键关闭；打开安卓互传或 AirDrop 前强制关旧 Wi-Fi。
-- **Wi-Fi 无线调试 + 安全 OTA**【真机】：默认热点 `http://192.168.0.10`，`1024 B` 分片流式写入 `\M1PLUS.TMP` 校验落盘，约 26–29 秒完成升级。
-- **真机全分区 NAND Dump**：已归档并长期保留在本公开仓库 [`dump/DUMP.zip`](dump/README.md)（8.11 MB，含 `PROBE.LOG`）。
-
-```powershell
-# 构建 3.2+ 增强版 M1PLUS.BIN
-python tools/build_32plus_mta.py
-# Wi-Fi 状态查看与安全 OTA 推送（连上相机热点后）
-python tools/m1_wifi_dbg.py status
-python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
-```
 
 ## 快速开始
 
