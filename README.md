@@ -1,4 +1,13 @@
-# 小蚁 M1 固件修改资料
+# 小蚁 M1 固件修改与 3.2+ 增强版复现仓库
+
+> **原作者与复现归属声明**
+>
+> - **原作者**：本项目基于的小蚁 M1 固件修改资料（教程、工具链、模拟器、`3.2-f1`、`3.2-f2` 及 `3.2+ / 3.2-f3` 基础）原作者为 **@李叶（小红书 `@奶狗酸奶`）**。
+> - **复现与 Commit 归属**：本公开仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）中的 **全部 commit 均来自于本人的完整复现过程及后续二次开发与真机调试增强**。
+> - **仓库内随附的核心归档文件**：
+>   - 官方固件原包：[`official/3.2-cn.zip`](official/3.2-cn.zip)（9.90 MB，SHA-256 `7E0CDC1B9D49A087C29372C550F7E6E40F37846134C31D91506699071C8EF348`，内置 `3.2-cn/firmware.bin` SHA-256 `92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`）
+>   - 真机 16 分区 NAND Dump 备份：[`dump/DUMP.zip`](dump/README.md)（8.11 MB，SHA-256 `8E28E3B2F360CABDC829E6468D4D41B9593105B624EDC03B12DE52C0D223AB54`，含 `dump/PROBE.LOG` 与 [`dump/README.md`](dump/README.md)，长期保留在本公开仓库中）
+>   - 编译产物：`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/M1PLUS.BIN`
 
 > 双击 `教程.html` 可以在浏览器里看全部说明，有目录，命令旁边有复制按钮。内容和这些 `.md` 文件完全一样。
 
@@ -14,6 +23,8 @@
 > - **存储卡上的模块 M1PLUS.BIN 只在模拟器里运行过**，还没有真机上的结果。
 > - **这里没有官方固件**，也没有从里面取出来的程序、图片和字库，因为版权属于小蚁和它的供应商。需要的内容都从你自己下载的文件生成，生成的东西也请不要转发。
 > - 只在 Windows 11 和 Python 3.13 上测试过。Linux 和 macOS 没有试过。
+
+> **本复现仓库补充说明**：以上引用框保留了原作者 **@李叶（小红书 `@奶狗酸奶`）** 的原始资料表述。在本公开复现仓库中，为方便完整复现与恢复参考，已随仓库一同归档了官方固件原包 [`official/3.2-cn.zip`](official/3.2-cn.zip) 与真机 16 分区 NAND Dump 备份 [`dump/DUMP.zip`](dump/README.md)，并且 `3.2+ 增强版` 的 `M1PLUS.BIN` 已在本人真机上完成验证。
 
 ## 能做什么
 
@@ -31,13 +42,13 @@ Live 图是带一小段动态画面的照片。3.2-f1 和 3.2-f2 是作者给这
 
 ## 3.2+ 增强版（`out/7_3.2+增强版/`）
 
-在作者 `3.2+ (3.2-f3)` 基础上保留原版 `ADRP` 覆盖层，新增（详见 [`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md) 与 [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)）：
+在作者 **@李叶（小红书 `@奶狗酸奶`）** 的 `3.2+ (3.2-f3)` 基础上保留原版 `ADRP` 覆盖层，新增（详见 [`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md) 与 [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)）：
 
 - **安卓互传联盟（MTA）**【真机】：一加/ColorOS 一次搜到、无头 SoftAP 跳过二维码页、实时 `%` 进度条、Solinas P-256 + Shoup GHASH 提速。
 - **4 模式非阻塞 USB & UVC `YI-M1`**【真机】：MSC / UVC / PTP / Vendor 全程不跳「USB数据通讯中」、不锁死触摸、拔线不自动重启；UVC 支持 `1280×720@30fps` 与 `640×480@30fps` 双分辨率切换。
 - **常驻 Wi-Fi & 防撞车**【代码】：取景/回放不断 Wi-Fi，`连接设置` 与 `扩展功能` 底部实时显示状态并支持一键关闭；打开安卓互传或 AirDrop 前强制关旧 Wi-Fi。
 - **Wi-Fi 无线调试 + 安全 OTA**【真机】：默认热点 `http://192.168.0.10`，`1024 B` 分片流式写入 `\M1PLUS.TMP` 校验落盘，约 26–29 秒完成升级。
-- **真机全分区 NAND Dump**：已归档至私有仓库 [`dump/DUMP.zip`](dump/README.md)（8.11 MB，含 `PROBE.LOG`）。
+- **真机全分区 NAND Dump**：已归档并长期保留在本公开仓库 [`dump/DUMP.zip`](dump/README.md)（8.11 MB，含 `PROBE.LOG`）。
 
 ```powershell
 # 构建 3.2+ 增强版 M1PLUS.BIN
@@ -50,7 +61,7 @@ python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
 ## 快速开始
 
 1. 从 [python.org](https://www.python.org/downloads/windows/) 安装 64 位的 Python，3.12 或更新（建议 3.13），安装时勾选 **Add python.exe to PATH**。
-2. 从[小蚁官网](https://www.xiaoyi.com/weidan_download.html)下载 M1 的固件 `3.2-cn.zip`，放在“下载”文件夹里，不用解压。
+2. 克隆本仓库后已随附官方固件 [`official/3.2-cn.zip`](official/3.2-cn.zip)（也可按原作者说明从小蚁官网 [weidan_download.html](https://www.xiaoyi.com/weidan_download.html) 下载 `3.2-cn.zip`，放在“下载”文件夹里，不用解压）。
 3. 在这个文件夹的空白处点右键，选“在终端中打开”，依次运行：
 
 ```powershell
@@ -60,7 +71,11 @@ python --version
 python -m pip install -r requirements.txt
 ```
 ```powershell
-python build_all.py $HOME/Downloads/3.2-cn.zip --quick
+# 仓库已内置 official/3.2-cn.zip，直接运行即可自动识别
+python build_all.py --quick
+# 或显式指定官方固件路径：
+# python build_all.py official/3.2-cn.zip --quick
+# python build_all.py $HOME/Downloads/3.2-cn.zip --quick
 ```
 ```powershell
 python simulator.py
@@ -123,9 +138,10 @@ python simulator.py build/my_text/firmware.bin
 | `sim/` | 模拟器的各个部分 |
 | `data/` | 色彩数据、函数名字表 |
 | `notes/` | 分析时记下的英文原始笔记与 `3.2+ 增强版` 中文记录，见[笔记说明](notes/README.md) |
-| `dump/` | 真机 16 分区 NAND Dump 备份（`DUMP.zip` + `PROBE.LOG`），见[备份说明](dump/README.md) |
-| `WORKFLOW.md` | 协作分工、构建验证、Wi-Fi OTA 与 GitHub 私有仓库同步规范 |
-| `official/`、`img/`、`listing/`、`build/`、`out/`、`private/`、`work/`，还有 `src/module/` 里的 `look_data.h`、`pages_data.h` 和 `pages_dots.bin` | 运行 `build_all.py` 以后才有，**不要转发**，原因见第 1 章的 1.8 节 |
+| `dump/` | 真机 16 分区 NAND Dump 备份（`DUMP.zip` + `PROBE.LOG`），长期保留在本公开仓库，见[备份说明](dump/README.md) |
+| `official/3.2-cn.zip` | 随本仓库一同归档的小蚁 M1 官方固件 3.2-cn 原包 |
+| `WORKFLOW.md` | 协作分工、构建验证、Wi-Fi OTA 与 GitHub 公开组织仓库同步规范 |
+| `official/`（除 `3.2-cn.zip` 外）、`img/`、`listing/`、`build/`、`out/`、`private/`、`work/`，还有 `src/module/` 里的 `look_data.h`、`pages_data.h` 和 `pages_dots.bin` | 运行 `build_all.py` 以后才有，**不要转发**，原因见第 1 章的 1.8 节 |
 
 ## 文章里的标记
 
@@ -140,8 +156,8 @@ python simulator.py build/my_text/firmware.bin
 
 ## 版本
 
-这一份包含 2026 年 12 月 23 日的原始复现基线（`reference.json` 仍对应这一版），以及 **2026 年 12 月 26 日补充的 `3.2+ 增强版`（提交 `2022588`）源码、文档与真机 NAND Dump 归档**。
+这一份包含 2026 年 12 月 23 日的原始复现基线（`reference.json` 仍对应这一版），以及 **2026 年 12 月 26 日补充的 `3.2+ 增强版`（提交 `2022588`）源码、文档与真机 NAND Dump 归档**。本公开仓库所有 commit 均来自本人的复现与后续二次开发记录。
 
 ## 许可和感谢
 
-作者自己写的程序和教程还没有选定许可：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者。三款胶卷色彩的数据来自开源项目 spektrafilm，许可是 CC BY-SA 4.0，转发这些数据时要带上它的说明文件。感谢 yi-mirrorless-firmware-tools、XIAOYI_M1 和 xiaoyi_m1_re_liveview 三个项目公开的研究。地址和完整的清单在 [LICENSES.md](LICENSES.md)。
+原作者为 **@李叶（小红书 `@奶狗酸奶`）**。作者自己写的程序和教程还没有选定许可：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者。三款胶卷色彩的数据来自开源项目 spektrafilm，许可是 CC BY-SA 4.0，转发这些数据时要带上它的说明文件。感谢 yi-mirrorless-firmware-tools、XIAOYI_M1 和 xiaoyi_m1_re_liveview 三个项目公开的研究。地址和完整的清单在 [LICENSES.md](LICENSES.md)。

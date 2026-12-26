@@ -6,7 +6,8 @@
 
 # Large / proprietary / original dumps & firmware images
 work/
-official/
+official/*
+!official/3.2-cn.zip
 private/
 build/
 listing/

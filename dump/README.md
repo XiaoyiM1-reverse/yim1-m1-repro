@@ -1,6 +1,6 @@
 # 小蚁 M1 真机 NAND 全分区 Dump 备份
 
-> 仅限本项目 **私有仓库** 保存与恢复参考，请勿对外转发。
+> 本备份长期保留在公开仓库 [XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro) 中，供小蚁 M1 固件逆向研究与真机恢复参考。
 
 ## 基本信息
 

@@ -23,11 +23,11 @@
   - 若首推偶发失败，自动重试一次；
   - **重要**：若相机当前插着 USB 且处于 MSC 模式（`usb_cur=4`），务必先调用 `http://192.168.0.10/usb?mode=1&open=1` 卸载 Windows 盘符，再执行 OTA 写入。
 
-## 3. GitHub 私有仓库同步规范
-- 私有仓库：`https://github.com/Phiedeir/yim1-m1-repro`（`private: true`）。
-- 仓库内保留的二进制产物：`out/7_3.2+增强版/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、以及真机全分区 NAND Dump 归档 **`dump/DUMP.zip`**（含 `dump/PROBE.LOG` 与 `dump/README.md`）。
-- 每次对话只要产生代码、固件产物或文档更新，执行 `git status` 确认未混入 `work/`、`official/`、`private/`、`firmware.bin`、`.venv/` 后，提交（`git commit`）并推送（`git push origin main`）。
+## 3. GitHub 公开组织仓库同步规范
+- 公开仓库：`https://github.com/XiaoyiM1-reverse/yim1-m1-repro`（`public`，`main` 分支通过 Ruleset `30562694` 限制仅组织 Owner 可推送）。
+- 仓库内保留的二进制产物：`official/3.2-cn.zip`、`out/7_3.2+增强版/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/5_新功能文件/M1PLUS.BIN`，以及真机全分区 NAND Dump 归档 **`dump/DUMP.zip`**（含 `dump/PROBE.LOG` 与 `dump/README.md`）。
+- 每次对话只要产生代码、固件产物或文档更新，执行 `git status` 确认未混入 `work/`、`official/firmware_3.2-cn.bin`、`private/`、`firmware.bin`、`.venv/` 后，提交（`git commit`）并推送（`git push origin main`）。
 
-## 3. 本机 Gemini 客户端与共享 GitHub MCP 状态
+## 4. 本机 Gemini 客户端与共享 GitHub MCP 状态
 - `C:\Users\xiaolu\AppData\Local\Google\Gemini` 当前为 **Gemini Desktop GUI 应用（v1.29.3）**，不含 CLI 或 MCP Server 接口，暂不能由 agent 直接通过 MCP 联动调用。
 - 如需后续在子项目中与本机 Gemini 共同构建并共享 GitHub MCP，可安装 `@google/gemini-cli`，并在 MCP 配置中共享同一套 GitHub MCP / `gh` 认证。
