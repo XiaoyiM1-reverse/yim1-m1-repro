@@ -548,6 +548,15 @@ int dev_usb_ui_hook(const uint32_t *ev) {
     return 0;
 }
 
+int dev_usb_block_1d00(uint32_t mode_arg) {
+    /* mode_arg == 2 is Wi-Fi connected page; mode_arg == 1 or 3 is "USB 数据通讯中" */
+    return (mode_arg != 2u && (dev_usb_mode >= 1u || g_uvc_nonblock)) ? 1 : 0;
+}
+
+int dev_usb_block_1d01(void) {
+    return (dev_usb_mode >= 1u || g_uvc_nonblock) ? 1 : 0;
+}
+
 static uint32_t rd_le32(const uint8_t *p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
@@ -721,6 +730,38 @@ __asm__(
     "  bxne lr\n"
     "  push {r0, r1, r4, lr}\n"
     "  ldr pc, =0x00150AB0\n"
+
+    ".global usb_1d00_v\n"
+    "usb_1d00_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_usb_block_1d00\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  movne r0, #0\n"
+    "  bxne lr\n"
+    "  push {r4, r5, r6, lr}\n"
+    "  ldr pc, =0x001862D8\n"
+
+    ".global usb_1d01_v\n"
+    "usb_1d01_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_usb_block_1d01\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  movne r0, #0\n"
+    "  bxne lr\n"
+    "  push {r1, r2, r4, r5, r6, r7, lr}\n"
+    "  ldr pc, =0x001868A0\n"
+
+    ".global usb_banner_v\n"
+    "usb_banner_v:\n"
+    "  push {r0-r3, r12, lr}\n"
+    "  bl dev_usb_block_1d01\n"
+    "  cmp r0, #0\n"
+    "  pop {r0-r3, r12, lr}\n"
+    "  bxne lr\n"
+    "  push {r0, r1, lr}\n"
+    "  ldr pc, =0x00150A84\n"
     ".ltorg\n"
 );
 

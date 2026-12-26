@@ -70,6 +70,9 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_USB_PLUG    0xE92D4010u   /* push {r4, lr} at 0x000B1C40 */
 #define OLD_USB_UNPLUG  0xE92D4010u   /* push {r4, lr} at 0x000B1CC8 */
 #define OLD_USB_UI      0xE92D4013u   /* push {r0, r1, r4, lr} at 0x00150AAC */
+#define OLD_1D00_OPEN   0xE92D4070u   /* push {r4, r5, r6, lr} at 0x001862D4 */
+#define OLD_1D01_OPEN   0xE92D40F6u   /* push {r1, r2, r4, r5, r6, r7, lr} at 0x0018689C */
+#define OLD_USB_BANNER  0xE92D4003u   /* push {r0, r1, lr} at 0x00150A80 */
 #define OLD_UVC_EP0_GET 0xEBFFFFB1u   /* bl #0x30b824 at 0x0030B958 */
 #define OLD_UVC_EP0_SET 0xEBFFFFA5u   /* bl #0x30b824 at 0x0030B988 */
 #define OLD_USB_SETUP   0xEB0002A3u   /* bl #0x2ecd00 at 0x002EC26C */
@@ -840,12 +843,16 @@ static u32 ext_global_msg(u32 ctx, const u32 *msg) {
             dev_log_end(1);
             return 0u;
         }
-        if (dev_uvc_is_nonblock() && (id == 0x10054u || id == 0x10055u)) {
+        if (dev_uvc_is_nonblock() || dev_usb_mode >= 1u) {
             u32 paddr = PAGE_NOW;
             if (paddr && MEM32(paddr) == 0x1D00u) {
-                dev_log_line("USB_NB", "1D00_CIRCLE -> 0B00", 1);
-                AUTHOR_PAGE_SWITCH(0xC09BBF58u, PAGE_SETTINGS);
-                return 0u;
+                if (id == 0x10054u || id == 0x400D1u) {
+                    dev_log_line("USB_NB", "1D00_EXIT -> 0B00", 1);
+                    AUTHOR_PAGE_SWITCH(0xC09BBF58u, PAGE_SETTINGS);
+                    return 0u;
+                }
+                if (id == 0x10055u || id == 0x20077u || id == 0x400D0u)
+                    return 0u;
             }
         }
     }
@@ -1193,6 +1200,18 @@ void ext_begin(void) {
     if (MEM32(VIEW + 0x150AACu) == OLD_USB_UI) {
         MEM32(VIEW + 0x150AACu) = encode_branch(B_OP, 0x150AACu, (u32)usb_ui_v);
         dcache_drop(0x150AACu, 0x150AAFu);
+    }
+    if (MEM32(VIEW + 0x1862D4u) == OLD_1D00_OPEN) {
+        MEM32(VIEW + 0x1862D4u) = encode_branch(B_OP, 0x1862D4u, (u32)usb_1d00_v);
+        dcache_drop(0x1862D4u, 0x1862D7u);
+    }
+    if (MEM32(VIEW + 0x18689Cu) == OLD_1D01_OPEN) {
+        MEM32(VIEW + 0x18689Cu) = encode_branch(B_OP, 0x18689Cu, (u32)usb_1d01_v);
+        dcache_drop(0x18689Cu, 0x18689Fu);
+    }
+    if (MEM32(VIEW + 0x150A80u) == OLD_USB_BANNER) {
+        MEM32(VIEW + 0x150A80u) = encode_branch(B_OP, 0x150A80u, (u32)usb_banner_v);
+        dcache_drop(0x150A80u, 0x150A83u);
     }
     if (MEM32(VIEW + 0x30B958u) == OLD_UVC_EP0_GET) {
         MEM32(VIEW + 0x30B958u) = encode_branch(BL_OP, 0x30B958u, (u32)dev_uvc_ep0_hook);

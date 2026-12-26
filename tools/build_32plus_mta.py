@@ -42,11 +42,11 @@ PLUS = 0xC15DA000
 PLUS_LOW = PLUS & 0x0FFFFFFF      # 0x015DA000
 PLUSMAX = 0xFD000
 EXT_BASE = 0x01632600             # Right after author's orig_main (0x58600)
-ADRP_OFF = 0x73C00                # New file offset of untouched "ADRP" overlay (VA 0x0164DC00)
-EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1B600 = 112,128 B
-EXT_BSS = 0x416A3600              # Strictly after ADRP end (0x416A35E4)
-EXT_BSS_SZ = 0x2000               # 8,192 B (0x416A3600..0x416A55FF)
-MTA_RAM = 0x416A5600              # 0x416A5600..0x416AFDFF (42 KB, strictly < 0x416B0000!)
+ADRP_OFF = 0x73E00                # New file offset of untouched "ADRP" overlay (VA 0x0164DE00)
+EXT_MAX = (PLUS_LOW + ADRP_OFF) - EXT_BASE   # 0x1B800 = 112,640 B
+EXT_BSS = 0x416A3800              # Strictly after ADRP end (0x416A37E4)
+EXT_BSS_SZ = 0x2000               # 8,192 B (0x416A3800..0x416A57FF)
+MTA_RAM = 0x416A5800              # 0x416A5800..0x416AFFFF (42 KB, strictly < 0x416B0000!)
 
 SRC = [
     ROOT + "src/mta/" + f for f in (
@@ -67,7 +67,7 @@ KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
     "usb_mode_v dev_usb_mode dev_hdmi_live dev_http_request dev_start_usb_nb dev_start_uvc_live mta_st mta_start_scan "
     "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode "
-    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
+    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v usb_1d00_v usb_1d01_v usb_banner_v dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
