@@ -76,6 +76,8 @@ typedef void (*fn_airdrop_t)(u32 arg);
 #define OLD_UVC_TX      0xEB0BD008u   /* bl #0x309dfc at 0x00015DD4 */
 #define OLD_EP0_OUT_ACK 0x05810000u   /* streq r0, [r1] at 0x002ED74C (premature 0x21000120|=1) */
 #define OLD_UVC_FRM_W   0xF0014000u   /* VS_FRAME_MJPEG 320x240 at 0x0085D94C */
+#define OLD_EP_WAIT_MSK 0xE38010D0u   /* orr r1, r0, #0xd0 at 0x002ED2C0 (includes EP0 SETUP 0x80!) */
+#define NEW_EP_WAIT_MSK 0xE3801050u   /* orr r1, r0, #0x50 (drop 0x80; keep 0x40 abort + 0x10 disconn) */
 #define ARM_NOP         0xE1A00000u
 #define OLD_WEB         0xE5940008u
 #define OLD_PMSG        0xE92D44F0u
@@ -1197,6 +1199,10 @@ void ext_begin(void) {
     if (MEM32(VIEW + 0x2ED74Cu) == OLD_EP0_OUT_ACK) {
         MEM32(VIEW + 0x2ED74Cu) = ARM_NOP;
         dcache_drop(0x2ED74Cu, 0x2ED74Fu);
+    }
+    if (MEM32(VIEW + 0x2ED2C0u) == OLD_EP_WAIT_MSK) {
+        MEM32(VIEW + 0x2ED2C0u) = NEW_EP_WAIT_MSK;
+        dcache_drop(0x2ED2C0u, 0x2ED2C3u);
     }
     if (MEM32(VIEW + 0x85D94Cu) == OLD_UVC_FRM_W) {
         MEM32(VIEW + 0x85D94Cu) = 0xE0028000u; /* wWidth=640, wHeight_lo=0xE0 */
