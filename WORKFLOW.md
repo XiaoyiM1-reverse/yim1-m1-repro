@@ -8,6 +8,7 @@
 - **构建 `3.2+ 增强版`**：
   ```powershell
   python tools/build_32plus_mta.py
+  python tools/build_l1.py
   ```
   脚本会自动校验 `ADRP` 覆盖层 `sum==0`、`"3-f3"` 前缀 tag、整包 32-bit 校验和，以及 `MTA_RAM + 0x8800 <= 0x416B0000`。
 - **模拟与单元测试**：
@@ -25,7 +26,7 @@
 
 ## 3. GitHub 公开组织仓库同步规范
 - 公开仓库：`https://github.com/XiaoyiM1-reverse/yim1-m1-repro`（`public`，`main` 分支通过 Ruleset `30562694` 限制仅组织 Owner 可推送）。
-- 仓库内保留的二进制产物：`official/3.2-cn.zip`、`official/小蚁M1_3.2+_安装包.zip`、`out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）、`out/7_3.2+增强版/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/5_新功能文件/M1PLUS.BIN`，以及真机全分区 NAND Dump 归档 **`dump/DUMP.zip`**（含 `dump/PROBE.LOG` 与 `dump/README.md`）。
+- 仓库内保留的二进制产物：`official/3.2-cn.zip`、`official/小蚁M1_3.2+_安装包.zip`、`out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）、`out/8_3.2-l1/firmware.bin`（`3.2-l1`）、`out/7_3.2+增强版/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/5_新功能文件/M1PLUS.BIN`，以及真机全分区 NAND Dump 归档 **`dump/DUMP.zip`**（含 `dump/PROBE.LOG` 与 `dump/README.md`）。
 - 每次对话只要产生代码、固件产物或文档更新，执行 `git status` 确认未混入 `work/`、`official/firmware_3.2-cn.bin`、`private/`、`firmware.bin`、`.venv/` 后，提交（`git commit`）并推送（`git push origin main`）。
 
 ## 4. 本机 Gemini 客户端与共享 GitHub MCP 状态

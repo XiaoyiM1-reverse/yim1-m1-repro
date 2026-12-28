@@ -10,7 +10,7 @@
 - **本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）**：采用 **MIT License** 开源。全部 commit 均来自仓库维护者的完整复现及后续二次开发，核心主体为 **`3.2+ 增强版（ext32plus）`**。
 - **文档红线**：
   - 修改 `README.md`、`LICENSES.md`、`notes/README.md` 时，**严禁删除原作者的原始风险提示、许可声明与说明表述**。
-  - 仓库内长期保留 `official/3.2-cn.zip`、`official/小蚁M1_3.2+_安装包.zip`、`dump/DUMP.zip`（含 `dump/PROBE.LOG`、`dump/README.md`），以及 `out/4_Live图版/firmware.bin`（`3.2-f2`）与 `out/7_3.2+增强版/firmware.bin`（`3.2-f3`），**严禁删除或加入 `.gitignore`**。
+  - 仓库内长期保留 `official/3.2-cn.zip`、`official/小蚁M1_3.2+_安装包.zip`、`dump/DUMP.zip`（含 `dump/PROBE.LOG`、`dump/README.md`），以及 `out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）与 `out/8_3.2-l1/firmware.bin`（`3.2-l1`），**严禁删除或加入 `.gitignore`**。
   - `tools/build_32plus_mta.py` 在 `work/32plus_orig/` 缺失时会自动从 `official/小蚁M1_3.2+_安装包.zip` 按 SHA-256 解压底包。
 
 ---
@@ -20,13 +20,15 @@
 | 优先级 | 文件 | 用途 |
 |---|---|---|
 | 1 | [`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md) | `3.2+ 增强版` 完整技术说明：内存布局、全部静态/动态/单字补丁表、4 模式 USB/UVC、HTTP/OTA 接口 |
-| 2 | [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md) | 2026-12 全过程逆向踩坑、根因分析与真机验证记录 |
-| 3 | [`src/mta/ext32plus.c`](src/mta/ext32plus.c) | `3.2+ 增强版` 核心链式扩展源码（USB/UVC/OTA/常驻 Wi-Fi/UI Hook） |
-| 4 | [`tools/build_32plus_mta.py`](tools/build_32plus_mta.py) | 构建 `out/7_3.2+增强版/M1PLUS.BIN` 并自动校验 `ADRP`、`magic` 与 RAM 边界 |
-| 5 | [`tools/m1_wifi_dbg.py`](tools/m1_wifi_dbg.py) | 相机热点无线调试与安全分片 OTA 推送工具 |
-| 6 | [`地址参考/说明.md`](地址参考/说明.md) | 函数地址表（`函数地址.csv`）、内存和硬件、设置编号、界面和事件速查 |
-| 7 | [`WORKFLOW.md`](WORKFLOW.md) | 协作分工、构建验证、OTA 与 GitHub 同步规范 |
-| 8 | [`rescue/README.md`](rescue/README.md) | 社区实测 BOOT USB（`296b:0001`）救砖工具、事件 `0x12` 协议与安全红线 |
+| 2 | [`notes/fw_32f3_vs_32f2.md`](notes/fw_32f3_vs_32f2.md) | `3.2-f3` vs `3.2-f2` 反汇编对比、`3.2-l1` 洁净室源码重编与真机验证 |
+| 3 | [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md) | 2026-12 全过程逆向踩坑、根因分析与真机验证记录 |
+| 4 | [`src/mta/ext32plus.c`](src/mta/ext32plus.c) | `3.2+ 增强版` 核心链式扩展源码（USB/UVC/OTA/常驻 Wi-Fi/UI Hook） |
+| 5 | [`tools/build_32plus_mta.py`](tools/build_32plus_mta.py) | 构建 `out/7_3.2+增强版/M1PLUS.BIN` 并自动校验 `ADRP`、`magic` 与 RAM 边界 |
+| 6 | [`tools/build_l1.py`](tools/build_l1.py) | 从 `official/3.2-cn.zip` + `src/l1/loader.c` 重编 `out/8_3.2-l1/firmware.bin` |
+| 7 | [`tools/m1_wifi_dbg.py`](tools/m1_wifi_dbg.py) | 相机热点无线调试与安全分片 OTA 推送工具 |
+| 8 | [`地址参考/说明.md`](地址参考/说明.md) | 函数地址表（`函数地址.csv`）、内存和硬件、设置编号、界面和事件速查 |
+| 9 | [`WORKFLOW.md`](WORKFLOW.md) | 协作分工、构建验证、OTA 与 GitHub 同步规范 |
+| 10 | [`rescue/README.md`](rescue/README.md) | 社区实测 BOOT USB（`296b:0001`）救砖工具、事件 `0x12` 协议与安全红线 |
 
 ---
 
@@ -66,6 +68,8 @@ python build_all.py --quick
 
 # 2. 构建 3.2+ 增强版 M1PLUS.BIN（自动校验 ADRP / magic / RAM 边界）
 python tools/build_32plus_mta.py
+# 2b. 构建 3.2-l1 洁净室源码重编底座
+python tools/build_l1.py
 
 # 3. 模拟与单元测试
 python tools/emu_32plus.py

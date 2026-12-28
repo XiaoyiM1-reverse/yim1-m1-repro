@@ -31,6 +31,7 @@ M1SPEED.TXT
 !out/6_互传版/M1PLUS.BIN
 !out/4_Live图版/firmware.bin
 !out/7_3.2+增强版/firmware.bin
+!out/8_3.2-l1/firmware.bin
 
 # Keep camera NAND dump archive & probe log tracked
 !dump/

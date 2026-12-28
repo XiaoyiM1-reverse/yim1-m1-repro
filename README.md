@@ -8,7 +8,7 @@
 >   - 官方固件原包：[`official/3.2-cn.zip`](official/3.2-cn.zip)（9.90 MB，SHA-256 `7E0CDC1B9D49A087C29372C550F7E6E40F37846134C31D91506699071C8EF348`，内置 `3.2-cn/firmware.bin` SHA-256 `92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`）
 >   - 原作者 `3.2+ (3.2-f3)` 完整安装包：[`official/小蚁M1_3.2+_安装包.zip`](official/小蚁M1_3.2+_安装包.zip)（17.59 MB，SHA-256 `2ba4117687c2532f2d5337a9c6a284be1bfe64891e420b4100d6c97ccbd10024`，含原版 `3.2-f3` `firmware.bin`、`M1PLUS.BIN`、`M1Live-1.0.ipa` 等；`build_32plus_mta.py` 可自动解压构建底包）
 >   - 真机 16 分区 NAND Dump 备份：[`dump/DUMP.zip`](dump/README.md)（8.11 MB，SHA-256 `8E28E3B2F360CABDC829E6468D4D41B9593105B624EDC03B12DE52C0D223AB54`，含 `dump/PROBE.LOG` 与 [`dump/README.md`](dump/README.md)，长期保留在本公开仓库中）
->   - 编译产物：`out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）、`out/7_3.2+增强版/M1PLUS.BIN`（**`833,764 B`**）
+>   - 编译产物：`out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）、`out/7_3.2+增强版/M1PLUS.BIN`（**`833,764 B`**）、`out/8_3.2-l1/firmware.bin`（`3.2-l1` 洁净室源码重编等价底座，【真机】已验证）
 >   - 救砖实测套件与逆向文档：[`rescue/`](rescue/README.md)（BOOT USB `296b:0001` 救援工具、逆向报告与排障指南，来自社区贡献者 **饿的薛定猫**、**ر番茄君ر**）
 > - **开源协议**：本仓库采用 [MIT License](LICENSE) 开源（第三方依赖与原作者原始声明见下方「许可和感谢」与 [LICENSES.md](LICENSES.md)）。
 
@@ -17,6 +17,7 @@
 在完整复现原作者 **@李叶（小红书 `@奶狗酸奶`）** 的 `3.2-f1 / 3.2-f2 / 3.2+ (3.2-f3)` 基础资料之上，本仓库绝大部分 commit（核心源码 [`src/mta/ext32plus.c`](src/mta/ext32plus.c)、构建脚本 [`tools/build_32plus_mta.py`](tools/build_32plus_mta.py)、无线调试与 OTA 工具 [`tools/m1_wifi_dbg.py`](tools/m1_wifi_dbg.py)、产物 `out/7_3.2+增强版/M1PLUS.BIN`）均围绕 **`3.2+ 增强版（ext32plus）`** 链式扩展展开：不破坏作者主模块与原版 `ADRP` 覆盖层，在真机上逐项打通了安卓互传、4 模式非阻塞 USB、UVC `YI-M1` 720p/480p、拔线不自动重启、3.2+ 新界面实时取景与触摸、常驻 Wi-Fi 和安全 OTA。
 
 - 完整技术说明（全部补丁地址表与原理）：[`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md)
+- `3.2-f3` vs `3.2-f2` 反汇编对比与 `3.2-l1` 源码重编方案：[`notes/fw_32f3_vs_32f2.md`](notes/fw_32f3_vs_32f2.md)
 - 全过程对话、排查与逆向记录：[`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)
 
 ### 1. 核心功能与验证状态
@@ -68,6 +69,8 @@
 ```powershell
 # 构建 3.2+ 增强版 M1PLUS.BIN（自动校验 ADRP sum==0、magic "3-f3"、RAM 边界）
 python tools/build_32plus_mta.py
+# 构建 3.2-l1 洁净室源码重编底座（从 official/3.2-cn.zip + src/l1/loader.c）
+python tools/build_l1.py
 # Wi-Fi 状态查看与安全 OTA 推送（连上相机热点 http://192.168.0.10 后）
 python tools/m1_wifi_dbg.py status
 python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
@@ -94,6 +97,7 @@ python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
 | `431d3b2` | 归档 `dump/DUMP.zip`、`PROBE.LOG`、`ext32plus_mta_uvc.md` 与 `session_log_2026_12.md` |
 | `883cbd0` | 随仓库归档 `official/3.2-cn.zip`、重写 README 并注明原作者与复现归属 |
 | `b9d26d2` | 添加 MIT License |
+| — | 新增 `3.2-l1` 洁净室源码重编底座（[`src/l1/loader.c`](src/l1/loader.c)、[`tools/build_l1.py`](tools/build_l1.py)、`out/8_3.2-l1/firmware.bin`）与 [`notes/fw_32f3_vs_32f2.md`](notes/fw_32f3_vs_32f2.md)（真机实测通过） |
 
 ---
 
