@@ -19,5 +19,6 @@ int  m1_wifi_install_cpu2_p2p_hook(void);
 void m1_wifi_uninstall_cpu2_p2p_hook(void);
 void m1_wifi_set_p2p_enable(int enable);
 void m1_wifi_get_cpu2_p2p_status(uint32_t out[7]);
+uint32_t m1_wifi_get_freq_mhz(void);
 
 #endif

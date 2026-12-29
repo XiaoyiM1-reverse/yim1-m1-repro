@@ -238,6 +238,22 @@ static u32 encode_branch(u32 op, u32 at, u32 to) {
     return op | (((to - at - 8u) >> 2) & 0xFFFFFFu);
 }
 
+/* Relocated Live Photo PCM DMA buffer helper for author's 3.2+ snd.c prepare():
+ *   Original 3.2+ placed DMA at 0x01612200 & MONO at 0x01641200 (colliding with
+ *   our extension/ADRP/BSS/MTA_RAM). We carve 640 KB from the top of RING
+ *   (0x1D203C00..0x1D54E400 -> RINGSZ 0x2A8000 ending at 0x1D4ABC00) and place:
+ *     DMA  = 0x1D4B0000 (192,000 B = 0x2EE00, ends 0x1D4DEE00; 17 KB guard)
+ *     MONO = 0x1D4DF000 (453,632 B = 0x6EC00, ends 0x1D54DC00;  2 KB guard) */
+void ext_snd_pcm_buf(u32 start_q, u32 end_q, u32 step_q) {
+    (void)start_q;
+    (void)end_q;
+    ((void (*)(u32, u32, u32))0x00400CE0u)(
+        0x1D4B0000u >> 2,
+        (0x1D4B0000u + 192000u) >> 2,
+        step_q
+    );
+}
+
 static int in_0b00_new_ui(void) {
     u32 paddr = PAGE_NOW;
     /* Do NOT gate on AUTHOR_OSD_PLANE == 3u: author overwrites it ~400 ms after entry! */

@@ -186,18 +186,27 @@ static void parse_ad_data(mta_ble_dev *d, const uint8_t *ad, int len) {
             } else if (u != MTA_ADV_UUID_XIAOMI) {
                 check_uuid16(d, u);
                 if (vlen == 6 || vlen == 8) {
-                    if (val[1] == 0x01u || val[1] == 0x1Fu) {
+                    /* Brand frame: 2B UUID (lo=brand_id, hi=flags 0x00..0x1F) + 6B prefix.
+                     * Covers OPPO(10..19), vivo(20..29), Xiaomi(30..39), OnePlus(41..45),
+                     * Meizu(50..59), Nubia(60..69), Samsung(70..75), ZTE(80..89), Honor(140..149 = 0x8C..0x95). */
+                    if ((val[1] & 0xE0u) == 0u) {
                         uint8_t bid = val[0];
                         if ((bid >= 10 && bid <= 19) || (bid >= 20 && bid <= 29) ||
-                            (bid >= 30 && bid <= 39) || (bid >= 41 && bid <= 45)) {
+                            (bid >= 30 && bid <= 39) || (bid >= 41 && bid <= 45) ||
+                            (bid >= 50 && bid <= 59) || (bid >= 60 && bid <= 69) ||
+                            (bid >= 70 && bid <= 75) || (bid >= 80 && bid <= 89) ||
+                            (bid >= 140 && bid <= 149)) {
                             d->brand_id = bid;
                         }
                     }
                 }
-                if ((u == MTA_ADV_UUID_V1 || u == MTA_ADV_UUID_LEGACY) && vlen >= 27) {
-                    /* Legacy MTA / EasyShare: val[0..1] UUID, val[2..] service data (offset +10 = data[8] id, +12 = data[10] name) */
+                if (vlen >= 27 &&
+                    (u == MTA_ADV_UUID_V1 || u == MTA_ADV_UUID_LEGACY ||
+                     u == 0x0000u || u == 0x0100u || vlen == 29)) {
+                    /* Standard MTA v1 Scan Response (27B payload: [0..9] id/prefix, [10..24] UTF-8 name, [26] flags):
+                     * Honor MagicOS uses UUID 0x0000, Meizu uses 0x0100, CatShare/Xiaomi use 0xFFFF. */
                     if (!d->sender_id[0]) set_sender_id(d->sender_id, val[10], val[11]);
-                    if (d->name[0] == 0) copy_trimmed_name(d->name, val + 12, vlen - 12);
+                    if (d->name[0] == 0) copy_trimmed_name(d->name, val + 12, vlen - 13);
                 }
             }
         } else if ((ftype == 0x08 || ftype == 0x09) && vlen > 0) {
@@ -607,11 +616,14 @@ static int submit_and_wait(uint32_t op_ev, fn_gatt_tok_t send_fn,
 
 int m1_ble_handshake(const mta_ble_dev *target,
                      mta_rng_ctx *rng,
-                     const char *id_hex4,
+                     const char *id_hex,
                      const char *ssid,
                      const char *psk,
                      const char *mac,
                      uint16_t port,
+                     uint32_t freq_mhz,
+                     const char *dev_name,
+                     uint32_t file_count,
                      mta_device_info *peer_info,
                      volatile uint32_t *stop_flag,
                      mta_ble_log_fn log_fn) {
@@ -785,12 +797,20 @@ int m1_ble_handshake(const mta_ble_dev *target,
     }
     status_json[off] = 0;
     if (log_fn) {
-        char snippet[128];
-        int sn = (off < 110) ? off : 110;
-        mta_strcopy(snippet, "STATUS: ", sizeof(snippet));
-        mta_memcpy(snippet + 8, status_json, (size_t)sn);
-        snippet[8 + sn] = 0;
-        log_fn(snippet);
+        /* Log FULL STATUS JSON in 100-byte chunks so trailing OEM fields after "key" are never truncated */
+        uint16_t pos = 0;
+        uint32_t ci = 0;
+        while (pos < off && ci < 5u) {
+            char snippet[120];
+            uint16_t take = (uint16_t)((off - pos < 100u) ? (off - pos) : 100u);
+            snippet[0] = 'S'; snippet[1] = 'T'; snippet[2] = 'A'; snippet[3] = 'T';
+            snippet[4] = '['; snippet[5] = (char)('0' + ci); snippet[6] = ']'; snippet[7] = ':'; snippet[8] = ' ';
+            mta_memcpy(snippet + 9, status_json + pos, take);
+            snippet[9 + take] = 0;
+            log_fn(snippet);
+            pos = (uint16_t)(pos + take);
+            ci++;
+        }
     }
     if (off == 0 || mta_parse_device_info(status_json, off, peer_info) != 0) {
         if (log_fn) log_fn("GATT: parse DeviceInfo failed");
@@ -800,7 +820,8 @@ int m1_ble_handshake(const mta_ble_dev *target,
 
     /* 6. Build encrypted P2pInfo & Write CHAR_P2P (0x9953) */
     char p2p_json[512];
-    int pn = mta_build_p2p_info(rng, peer_info, id_hex4, ssid, psk, mac, port,
+    int pn = mta_build_p2p_info(rng, peer_info, id_hex, ssid, psk, mac, port,
+                                freq_mhz, dev_name, file_count,
                                 p2p_json, sizeof(p2p_json));
     if (pn <= 0) {
         if (log_fn) log_fn("GATT: mta_build_p2p_info failed");
@@ -811,13 +832,14 @@ int m1_ble_handshake(const mta_ble_dev *target,
         char msg[64], *p = msg, *end = msg + sizeof(msg) - 1;
         fmt_str(&p, end, "GATT: writing P2pInfo len=");
         fmt_u32(&p, end, (uint32_t)pn);
-        fmt_str(&p, end, " to 0x9953");
+        fmt_str(&p, end, " freq=");
+        fmt_u32(&p, end, freq_mhz);
         *p = 0;
         if (log_fn) log_fn(msg);
     }
     if (log_fn) {
-        char psnip[80];
-        int sn = (pn < 64) ? pn : 64;
+        char psnip[120];
+        int sn = (pn < 105) ? pn : 105;
         mta_strcopy(psnip, "P2P: ", sizeof(psnip));
         mta_memcpy(psnip + 5, p2p_json, (size_t)sn);
         psnip[5 + sn] = 0;
@@ -856,7 +878,7 @@ int m1_ble_handshake(const mta_ble_dev *target,
         goto cleanup;
     }
     if (log_fn) log_fn("GATT: P2pInfo written OK!");
-    OS_Sleep(500); /* allow Android/Xiaomi/OnePlus GATT server to process write before link drop */
+    OS_Sleep(800); /* allow Android/Honor/vivo/Xiaomi/OnePlus GATT server to process write before link drop */
     ret = 0;
 
 cleanup:

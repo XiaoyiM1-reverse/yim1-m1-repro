@@ -121,11 +121,14 @@ static int encrypt_field_b64(const uint8_t key[32], const char *plain, char *out
 
 int mta_build_p2p_info(mta_rng_ctx *rng,
                        const mta_device_info *peer,
-                       const char *id_hex4,
+                       const char *id_hex,
                        const char *ssid,
                        const char *psk,
                        const char *mac,
                        uint16_t port,
+                       uint32_t freq_mhz,
+                       const char *dev_name,
+                       uint32_t file_count,
                        char *out_json, size_t out_cap) {
     char ssid_f[192], psk_f[192], mac_f[192], my_key_b64[160];
     int encrypted = 0;
@@ -135,8 +138,15 @@ int mta_build_p2p_info(mta_rng_ctx *rng,
         int spki_len = mta_b64_decode(peer->key_b64, mta_strlen(peer->key_b64), peer_spki, sizeof(peer_spki));
         if (spki_len < 0) return -1;
         if (mta_p256_spki_decode(peer_spki, (size_t)spki_len, peer_pub) != 0) return -2;
-        if (mta_p256_keygen(rng, my_priv, my_pub) != 0) return -3;
-        if (mta_p256_ecdh(my_priv, peer_pub, secret) != 0) return -4;
+        /* Avoid leading 0x00 shared secret byte (Android Java TlsPremasterSecret strips leading zero) */
+        int ecdh_ok = 0;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            if (mta_p256_keygen(rng, my_priv, my_pub) != 0) return -3;
+            if (mta_p256_ecdh(my_priv, peer_pub, secret) != 0) return -4;
+            ecdh_ok = 1;
+            if (secret[0] != 0) break;
+        }
+        if (!ecdh_ok) return -4;
         mta_p256_spki_encode(my_pub, my_spki);
         mta_b64_encode(my_spki, sizeof(my_spki), my_key_b64, sizeof(my_key_b64));
         if (encrypt_field_b64(secret, ssid, ssid_f, sizeof(ssid_f)) < 0) return -5;
@@ -152,7 +162,7 @@ int mta_build_p2p_info(mta_rng_ctx *rng,
     size_t p = 0;
     out_json[0] = 0;
     append_str(out_json, out_cap, &p, "{\"id\":\"");
-    append_str(out_json, out_cap, &p, id_hex4);
+    append_str(out_json, out_cap, &p, id_hex);
     append_str(out_json, out_cap, &p, "\",\"ssid\":\"");
     append_str(out_json, out_cap, &p, ssid_f);
     append_str(out_json, out_cap, &p, "\",\"psk\":\"");
@@ -161,6 +171,19 @@ int mta_build_p2p_info(mta_rng_ctx *rng,
     append_str(out_json, out_cap, &p, mac_f);
     append_str(out_json, out_cap, &p, "\",\"port\":");
     append_u32(out_json, out_cap, &p, port);
+    if (freq_mhz > 0u) {
+        append_str(out_json, out_cap, &p, ",\"freq\":");
+        append_u32(out_json, out_cap, &p, freq_mhz);
+    }
+    if (dev_name && dev_name[0]) {
+        append_str(out_json, out_cap, &p, ",\"name\":\"");
+        append_str(out_json, out_cap, &p, dev_name);
+        append_str(out_json, out_cap, &p, "\"");
+    }
+    if (file_count > 0u) {
+        append_str(out_json, out_cap, &p, ",\"count\":");
+        append_u32(out_json, out_cap, &p, file_count);
+    }
     if (encrypted) {
         append_str(out_json, out_cap, &p, ",\"key\":\"");
         append_str(out_json, out_cap, &p, my_key_b64);

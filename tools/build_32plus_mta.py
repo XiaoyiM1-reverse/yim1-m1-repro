@@ -72,7 +72,7 @@ KEEP = (
     "ext_entry ext_begin ext_tick ext_tick_v ext_http_filter ext_web_v ext_pmsg_filter ext_pmsg_v "
     "dev_usb_mode dev_hdmi_live dev_http_request dev_start_usb_nb mta_st mta_start_scan "
     "mta_start_send mta_start_send_dev mta_set_target_file dev_apply_usb_mode "
-    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit usb_sel_v usb_plug_v usb_unplug_v usb_ui_v usb_1d00_v usb_pgsw_v wifi_stop_v dev_wifi_force_stop dev_wifi_sess_guard dev_keep_wifi dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
+    "ext_4004_enter ext_4004_draw ext_4004_msg ext_4004_exit ext_snd_pcm_buf usb_sel_v usb_plug_v usb_unplug_v usb_ui_v usb_1d00_v usb_pgsw_v wifi_stop_v dev_wifi_force_stop dev_wifi_sess_guard dev_keep_wifi dev_uvc_ep0_hook dev_uvc_cfgdesc_hook dev_usb_setup_hook dev_uvc_tx_hook mta_stop mta_step mta_tick mta_get_dev_label "
     "mta_log_ptr mta_log_size m1_wifi_install_cpu2_p2p_hook m1_wifi_set_p2p_enable m1_wifi_get_cpu2_p2p_status "
     "m1_ble_scan m1_ble_handshake m1_wifi_start_ap m1_wifi_stop_ap m1_wifi_state "
     "g_orig_web g_orig_pmsg"
@@ -194,17 +194,35 @@ def main():
     while len(combined) & 3:
         combined.append(0)
 
-    # Stop author's Live Photo audio ring buffer (0x41641200..0x416AFDFF, 0x6EC00 B)
-    # from overwriting our extension/ADRP/BSS/RAM.
-    for va, expected, name in (
-        (0x015DFA84, 0xE92D47F0, "snd_step"),
-        (0x015E053C, 0xE92D4070, "snd_zero"),
+    # Relocate author's Live Photo audio ring (originally DMA=0x01612200, MONO=0x01641200..0x016AFE00)
+    # out of our extension/ADRP/BSS/RAM into the top 640 KB of clip RING (0x1D203C00..0x1D54E400):
+    #   RINGSZ_NEW = 0x2A8000 (0x1D203C00..0x1D4ABC00, ~6.5 s of live view JPEGs)
+    #   DMA_NEW    = 0x1D4B0000 (192,000 B = 0x2EE00, ends 0x1D4DEE00; 17 KB guard)
+    #   MONO_NEW   = 0x1D4DF000 (453,632 B = 0x6EC00, ends 0x1D54DC00;  2 KB guard)
+    #   MONO_NEW - DMA_NEW == 0x2F000 (unchanged, so take() offset imm needs no change!)
+    snd_pcm_va = o.sym["ext_snd_pcm_buf"]
+    snd_pcm_bl = 0xEB000000 | (((snd_pcm_va - 0x015E04E8 - 8) >> 2) & 0xFFFFFF)
+    for va, expected, new_word, name in (
+        (0x015DDA18, 0xFFCB57FF, 0xFFD57FFF, "place: -(RINGSZ+1)"),
+        (0x015DEF78, 0xE3A02B2A, 0xE3A02902, "clip: mov r2, #0x8000"),
+        (0x015DEF7C, 0xE382270D, 0xE382282A, "clip: orr r2, r2, #0x2a0000"),
+        (0x015DF988, 0x01612200, 0x1D4B0000, "snd_yield: DMA"),
+        (0x015E00C4, 0x01612200, 0x1D4B0000, "snd_step: DMA"),
+        (0x015E00C8, 0xFE9EDE00, 0xE2B50000, "snd_step: -DMA"),
+        (0x015E00D0, 0xFEA1CC00, 0xE2B7EE00, "snd_step: DMASZ-DMA"),
+        (0x015E0298, 0x41612200, 0x5D4B0000, "take: VIEW+DMA"),
+        (0x015E04E8, 0xEBB881FC, snd_pcm_bl, "prepare: bl ext_snd_pcm_buf"),
+        (0x015E0538, 0x00584880, 0x0752C000, "prepare: DMA>>2"),
+        (0x015E05BC, 0x41641200, 0x5D4DF000, "snd_zero: VIEW+MONO"),
+        (0x015E0764, 0xE3A00C12, 0xE3A00ADF, "snd_range: mov r0, #0xdf000"),
+        (0x015E076C, 0xE3800759, 0xE3800575, "snd_range: orr r0, r0, #0x1d400000"),
+        (0x015E07C0, 0x016AFE01, 0x1D54DC01, "snd_range: SNDEND+1"),
     ):
         off = va - PLUS_LOW
         got = struct.unpack_from("<I", combined, off)[0]
         assert got == expected, f"{name} at 0x{va:08x}: got 0x{got:08x}, expected 0x{expected:08x}"
-        struct.pack_into("<I", combined, off, 0xE12FFF1E)  # bx lr
-        print(f"  patched {name} (0x{va:08X}): 0x{got:08X} -> 0xE12FFF1E (bx lr)")
+        struct.pack_into("<I", combined, off, new_word)
+        print(f"  reloc {name:34s} (0x{va:08X}): 0x{got:08X} -> 0x{new_word:08X}")
 
     # Patch ALL FOUR literal-pool callback slots of author's Page 0x4004 (AirDrop swipe-up entry)
     for slot_va, expected, sym_name in (

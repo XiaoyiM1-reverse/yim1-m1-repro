@@ -38,14 +38,18 @@ int mta_parse_device_info(const char *json, size_t len, mta_device_info *out);
 
 /* Build encrypted P2pInfo JSON for CHAR_P2P (0x9953) write.
  * If peer->has_key, encrypts ssid/psk/mac with ECDH P-256 + AES-256-CTR (IV="0102030405060708").
+ * Optionally appends freq (MHz), name, and count for modern OEM MTA v1 receivers (Honor/vivo/Meizu).
  * Returns length written to out_json, or <0 on error. */
 int mta_build_p2p_info(mta_rng_ctx *rng,
                        const mta_device_info *peer,
-                       const char *id_hex4,
+                       const char *id_hex,
                        const char *ssid,
                        const char *psk,
                        const char *mac,
                        uint16_t port,
+                       uint32_t freq_mhz,
+                       const char *dev_name,
+                       uint32_t file_count,
                        char *out_json, size_t out_cap);
 
 /* WebSocket helpers over an established mta_tls_conn */

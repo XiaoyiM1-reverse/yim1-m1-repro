@@ -92,8 +92,24 @@ static volatile int32_t  g_ws_fd;     /* 0 closed, else fd + 1 */
 static volatile uint32_t g_ws_stage;  /* 0 wait ws, 1 wait vn ack, 2 wait status, 3 dl done */
 static volatile uint32_t g_dl_done_t0;
 static volatile uint32_t g_srv_t0;
+static volatile uint32_t g_last_offer_t0;
+static volatile uint32_t g_reoffer_cnt;
 static volatile uint32_t g_worker_busy;
 static int32_t g_cpu2_patch_rc;
+
+/* Build deterministic 16-char lowercase hex sender ID from camera Wi-Fi MAC
+ * (matches modern OEM MTA v1 16-char device ID used in both P2pInfo.id and sendRequest.senderId). */
+static void mta_get_sender_id16(char out[20]) {
+    char mac[18];
+    m1_wifi_get_mac_str(mac);
+    int p = 0;
+    for (int i = 0; mac[i] && p < 12; i++) {
+        if (mac[i] != ':') out[p++] = mac[i];
+    }
+    while (p < 12) out[p++] = '0';
+    out[p++] = 'a'; out[p++] = '1'; out[p++] = 'b'; out[p++] = '2';
+    out[p] = 0;
+}
 
 /* ----------------------------------------------------------- \MTA.LOG (SD root) */
 static void log_ch(char c) {
@@ -431,6 +447,8 @@ int mta_get_dev_label(uint32_t idx, char *out, int cap) {
     else if (d->brand_id >= 41 && d->brand_id <= 45) pfx = "1+ ";
     else if (d->brand_id >= 10 && d->brand_id <= 19) pfx = "OP ";
     else if (d->brand_id >= 20 && d->brand_id <= 29) pfx = "VV ";
+    else if ((d->brand_id >= 140 && d->brand_id <= 149) || (d->brand_id >= 80 && d->brand_id <= 89)) pfx = "HR ";
+    else if (d->brand_id >= 50 && d->brand_id <= 59) pfx = "MZ ";
 
     int p = 0;
     while (*pfx && p + 1 < cap) out[p++] = *pfx++;
@@ -492,6 +510,8 @@ void mta_start_send(uint32_t mode, uint32_t dev_idx) {
     g_saw_ap_up = 0;
     g_last_wst = 0;
     g_handshake_done = 0;
+    g_reoffer_cnt = 0;
+    g_last_offer_t0 = 0;
     g_ws_stage = 0;
     g_dl_done_t0 = 0;
     mta_st.err = 0;
@@ -516,6 +536,8 @@ void mta_start_send_dev(uint32_t mode, uint32_t dev_idx) {
     g_saw_ap_up = 0;
     g_last_wst = 0;
     g_handshake_done = 0;
+    g_reoffer_cnt = 0;
+    g_last_offer_t0 = 0;
     g_ws_stage = 0;
     g_dl_done_t0 = 0;
     mta_st.err = 0;
@@ -667,6 +689,15 @@ void mta_tick(uint32_t restarted) {
                 post_job(2);
                 return;
             }
+            /* Periodic P2pInfo re-offer (MTA-rs 4.3 / nekodrop#750): if phone has not yet joined SoftAP,
+             * re-write credentials every 8s (up to 3 times) in case first contact only registered our ID. */
+            if (wst == 1 && g_ws_fd <= 0 && mta_st.mta_count > 0 && g_reoffer_cnt < 3u &&
+                g_last_offer_t0 > 0u && (now_ms() - g_last_offer_t0 >= 8000u)) {
+                g_reoffer_cnt++;
+                g_last_offer_t0 = now_ms();
+                post_job(5);
+                return;
+            }
             post_job(4);
         }
     }
@@ -728,45 +759,55 @@ void mta_step(void) {
         }
     } else if (kind == 2) {
         mta_log_flush_sync();
-    } else if (kind == 3) {
-        char mac[18];
+    } else if (kind == 3 || kind == 5) {
+        char mac[18], sid16[20];
         m1_wifi_get_mac_str(mac);
-        /* Let shared 2.4 GHz Wi-Fi/BT radio finish starting SoftAP before BLE connect */
-        for (int s = 0; s < 10 && !g_stop; s++) dly_tsk(100);
-        {
-            uint32_t st2[7];
-            m1_wifi_get_cpu2_p2p_status(st2);
-            log_raw("CPU2 patch_rc="); log_sdec(g_cpu2_patch_rc);
-            log_raw(" cpu2_booted="); log_dec(*(volatile uint32_t *)0xC0A02100u);
-            log_nl();
-            log_raw("CPU2 P2P_IE magic="); log_hex(st2[0], 8);
-            log_raw(" calls="); log_dec(st2[1]);
-            log_raw(" rc_bss="); log_sdec((int32_t)st2[2]);
-            log_raw(" rc_iov="); log_sdec((int32_t)st2[3]);
-            log_raw(" rc_mac="); log_sdec((int32_t)st2[4]);
-            log_nl();
-            mta_log_flush_sync();
+        mta_get_sender_id16(sid16);
+        uint32_t freq_mhz = m1_wifi_get_freq_mhz();
+        if (kind == 3) {
+            /* Let shared 2.4 GHz Wi-Fi/BT radio finish starting SoftAP before BLE connect */
+            for (int s = 0; s < 10 && !g_stop; s++) dly_tsk(100);
+            freq_mhz = m1_wifi_get_freq_mhz();
+            {
+                uint32_t st2[7];
+                m1_wifi_get_cpu2_p2p_status(st2);
+                log_raw("CPU2 patch_rc="); log_sdec(g_cpu2_patch_rc);
+                log_raw(" cpu2_booted="); log_dec(*(volatile uint32_t *)0xC0A02100u);
+                log_nl();
+                log_raw("CPU2 P2P_IE magic="); log_hex(st2[0], 8);
+                log_raw(" calls="); log_dec(st2[1]);
+                log_raw(" rc_bss="); log_sdec((int32_t)st2[2]);
+                log_raw(" chspec=0x"); log_hex(st2[3], 4);
+                log_raw(" freq="); log_dec(freq_mhz);
+                log_raw(" rc_mac="); log_sdec((int32_t)st2[4]);
+                log_nl();
+                mta_log_flush_sync();
+            }
+        } else {
+            log_raw("GATT re-offer #"); log_dec(g_reoffer_cnt);
+            log_raw(" freq="); log_dec(freq_mhz); log_nl();
         }
         if (g_skip_ble_scan && g_dev_idx < mta_st.dev_count && g_devs[g_dev_idx].is_mta) {
             uint32_t i = g_dev_idx;
             log_raw("GATT handshake (selected) DEV#"); log_dec(i);
             log_raw(" "); log_mac6(g_devs[i].addr);
+            log_raw(" bid="); log_dec(g_devs[i].brand_id);
             log_raw(" name=\""); log_raw(g_devs[i].name); log_raw("\""); log_nl();
-            int hrc = m1_ble_handshake(&g_devs[i], &g_rng, "a1b2",
+            int hrc = m1_ble_handshake(&g_devs[i], &g_rng, sid16,
                                        MTA_AP_SSID, MTA_AP_PSK, mac,
-                                       MTA_PORT_DEFAULT, &g_peer_info,
-                                       &g_stop, mta_log);
+                                       MTA_PORT_DEFAULT, freq_mhz, "YI M1", mta_st.file_count,
+                                       &g_peer_info, &g_stop, mta_log);
             log_raw("GATT handshake rc="); log_sdec(hrc); log_nl();
-            if ((hrc == -12 || hrc == -16) && !g_stop) {
+            if (kind == 3 && (hrc == -12 || hrc == -16) && !g_stop) {
                 mta_log("GATT retry #1 after 500ms");
                 dly_tsk(500);
-                hrc = m1_ble_handshake(&g_devs[i], &g_rng, "a1b2",
+                hrc = m1_ble_handshake(&g_devs[i], &g_rng, sid16,
                                        MTA_AP_SSID, MTA_AP_PSK, mac,
-                                       MTA_PORT_DEFAULT, &g_peer_info,
-                                       &g_stop, mta_log);
+                                       MTA_PORT_DEFAULT, freq_mhz, "YI M1", mta_st.file_count,
+                                       &g_peer_info, &g_stop, mta_log);
                 log_raw("GATT retry #1 rc="); log_sdec(hrc); log_nl();
             }
-            if ((hrc == -12 || hrc == -16) && !g_stop) {
+            if (kind == 3 && (hrc == -12 || hrc == -16) && !g_stop) {
                 mta_log("GATT RPA refresh rescan (2.5s)");
                 dly_tsk(500);
                 mta_scan_diag diag;
@@ -781,10 +822,10 @@ void mta_step(void) {
                     log_raw("GATT retry #2 DEV#"); log_dec((uint32_t)k);
                     log_raw(" "); log_mac6(g_devs[k].addr);
                     log_raw(" name=\""); log_raw(g_devs[k].name); log_raw("\""); log_nl();
-                    hrc = m1_ble_handshake(&g_devs[k], &g_rng, "a1b2",
+                    hrc = m1_ble_handshake(&g_devs[k], &g_rng, sid16,
                                            MTA_AP_SSID, MTA_AP_PSK, mac,
-                                           MTA_PORT_DEFAULT, &g_peer_info,
-                                           &g_stop, mta_log);
+                                           MTA_PORT_DEFAULT, freq_mhz, "YI M1", mta_st.file_count,
+                                           &g_peer_info, &g_stop, mta_log);
                     log_raw("GATT retry #2 rc="); log_sdec(hrc); log_nl();
                     break;
                 }
@@ -796,15 +837,17 @@ void mta_step(void) {
                 tries++;
                 log_raw("GATT handshake target DEV#"); log_dec(i);
                 log_raw(" "); log_mac6(g_devs[i].addr);
+                log_raw(" bid="); log_dec(g_devs[i].brand_id);
                 log_raw(" name=\""); log_raw(g_devs[i].name); log_raw("\""); log_nl();
-                int hrc = m1_ble_handshake(&g_devs[i], &g_rng, "a1b2",
+                int hrc = m1_ble_handshake(&g_devs[i], &g_rng, sid16,
                                            MTA_AP_SSID, MTA_AP_PSK, mac,
-                                           MTA_PORT_DEFAULT, &g_peer_info,
-                                           &g_stop, mta_log);
+                                           MTA_PORT_DEFAULT, freq_mhz, "YI M1", mta_st.file_count,
+                                           &g_peer_info, &g_stop, mta_log);
                 log_raw("GATT handshake rc="); log_sdec(hrc); log_nl();
                 if (hrc == 0) break;
             }
         }
+        g_last_offer_t0 = now_ms();
         mta_log_flush_sync();
     } else if (kind == 4) {
         int err = 0;
@@ -943,8 +986,9 @@ void mta_step(void) {
                     if (mta_strncmp(mtype, "ack", 3) == 0 &&
                         mta_strncmp(mname, "versionNegotiation", 18) == 0 &&
                         g_ws_stage == 1) {
-                        char tx[512];
-                        int tn = mta_fmt_send_request(1, "1001", "a1b2", "YI M1",
+                        char tx[512], sid16[20];
+                        mta_get_sender_id16(sid16);
+                        int tn = mta_fmt_send_request(1, "1001", sid16, "YI M1",
                                                       g_files, (int)mta_st.file_count,
                                                       tx, sizeof(tx));
                         if (tn > 0) {
