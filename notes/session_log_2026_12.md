@@ -64,6 +64,17 @@
 - 修复 `dev_usb_ui_hook` 在 `usb_cur` 残留时漏触发 `FW_USB_OPEN` 的同模式热拔插重连问题。
 - 清理未使用的 `usb_mode_v`/`dev_usb_override`/`dev_start_uvc_live`，并将 `MTA_ZIP_BUF` 从 `16 KB` 调为 `8 KB`，腾出 **+8 KB** 代码空间（当前剩余 **`7,640 B`**）。
 
+## 阶段 7：荣耀 Magic5（MagicOS）MTA 实机打通与 Live 图录音恢复（`d5392ab`）
+- **荣耀 Magic5 / MagicOS MTA 兼容修复（【真机】通过）**：
+  - 结合实机 `\MTA.LOG` 与开源 MTA 项目（`nekodrop` / `MTA-rs` / `CatShare` / `HMTA`），发现荣耀 Magic5 广播 `0x3331` + `0x038C`（`brand_id=140`）与 `0x0000` 27B 扫描响应（`"荣耀Magic5"`），且 MagicOS 对 P2P GO Beacon/ProbeResp IE 与 `P2pInfo` 字段校验严格。
+  - 在 `mta_ble.c`/`mta_ui.c` 支持荣耀 `0x038C` 与 `0x0000` 解析（界面显示 `HR Magic5`）并解除 `0x9954 STATUS` 110 B 日志截断（按 100 B 分段打印 `STAT[0..]`）。
+  - 在 `mta_wifi.c` 重写 54 字 CPU2 Hook 与 119 B 组合 IE 模板，通过 `bcm_iovar("chanspec")` 读取真实运行信道，并补齐 `0x0F` P2P Group ID（MAC + `DIRECT-M1-YIM1`）与 `0x1049` WFA WPS 2.0 Vendor Extension。
+  - 在 `mta_proto.c`/`mta_ble.c` 为 `P2pInfo` 补齐 `freq`/`name`/`count` 与基于 MAC 的 16 位小写十六进制 `id`，加入 ECDH 共享密钥首字节非零重试（最多 8 次，匹配 Android `TlsPremasterSecret` 规则）以及 SoftAP 等待期每 8 秒重发 `P2pInfo`（最多 3 次）。
+  - **【真机】**荣耀 Magic5 互传验证一次通过。
+- **Live 图录音恢复（【真机】通过）**：
+  - 定位到增强版此前静音的直接原因：阶段 1 为防内存冲突把 `snd_step`/`snd_zero` 改成了 `bx lr`。
+  - 方案：从作者 `RING`（`0x1D203C00..0x1D54E400`）顶部划出 640 KB（`RINGSZ=0x2A8000` 止于 `0x1D4ABC00`），将 `DMA` 迁至 `0x1D4B0000`、`MONO` 迁至 `0x1D4DF000..0x1D54DC00`（与原厂 `MIC CHECK` PCM DMA 同域），通过 `ext_snd_pcm_buf` 调用原厂 `0x00400CE0`。
+  - **踩坑记录**：首版只替换了 11 处正地址常量，实机依然无声；全量反汇编 `snd_step` 字面量池后揪出漏改的 2 个负数补码常量 `0x015E00C8`（`-DMA`: `0xFE9EDE00 -> 0xE2B50000`）与 `0x015E00D0`（`DMASZ-DMA`: `0xFEA1CC00 -> 0xE2B7EE00`），此前导致首周期 `hw_pos - DMA > 0x2EDFF` 直接触发 `state=9` 永久禁用录音。补齐全部 14 处重定位后，在 ARM946E-S 仿真器完整跑通 6.5 秒（开机自检 + DMA/MONO 双环回绕 + `snd_range` + `snd_yield` + `snd_zero` 恢复），**【真机】**实测新拍 Live 图声音完全恢复。
+
 ## 附录：待办事项
-- 【真机】验证 `2022588`（回放/取景不断 Wi-Fi、连接设置页状态显示与一键关闭、同模式热拔插重连、进 MTA/AirDrop 自动关旧 Wi-Fi）。
 - 按用户要求暂缓：隔空投送（AirDrop）功能修复。

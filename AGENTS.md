@@ -37,10 +37,10 @@
 1. **优先改 SD 卡模块，不盲动主固件**：日常功能开发与真机调试均在 `M1PLUS.BIN` 中完成，通过 Wi-Fi OTA 迭代；**不要随意修改 `firmware.bin` 或引导区（`IPL`/`BOOT`）**。
 2. **`M1PLUS.BIN` 布局硬边界（`PLUSMAX = 0xFD000`）**：
    - `0x015DA000..0x016325FF`：原作者 3.2+ 主模块（`orig_main`，勿随意破坏）。
-   - `0x01632600..0x0164FEFF`：`ext32plus` 链式扩展区（`EXT_MAX = 0x1D900 = 121,088 B`，当前剩 **`7,640 B`**；入口 `0xC1632604`，入口前 4 字节 magic 必须为 `"3-f3"`）。
+   - `0x01632600..0x0164FEFF`：`ext32plus` 链式扩展区（`EXT_MAX = 0x1D900 = 121,088 B`，当前剩 **`5,972 B`**；入口 `0xC1632604`，入口前 4 字节 magic 必须为 `"3-f3"`）。
    - `0x0164FF00..0x016A58E3`：原版 `ADRP` 覆盖层（`ADRP_OFF = 0x75F00`，`hdr[7]` 必须与偏移一致，32-bit 校验和必须 `sum == 0`）。
-   - `0x416A5900..0x416AFFFF`：扩展 `.bss` + `MTA_RAM`，**严格不得越过 `0x416B0000`**（原作者高位副本区，越界即崩溃）。
-3. **禁止恢复音频环形缓冲**：构建期补丁已将 `snd_step`（`0x015DFA84`）与 `snd_zero`（`0x015E053C`）设为 `bx lr`，严禁恢复，否则 Live Photo 音频缓冲会踩坏扩展与 RAM 区。
+   - `0x416A5900..0x416AFFFF`：扩展 `.bss`（已用 `7,744 B / 7,936 B`）+ `MTA_RAM`，**严格不得越过 `0x416B0000`**（原作者高位副本区，越界即崩溃）。
+3. **Live Photo 音频环形缓冲重定位红线**：原作者原版将 PCM DMA（`0x01612200`）与 MONO 环（`0x01641200..0x016AFE00`）放在扩展/ADRP/RAM 区域内。现已通过 [`tools/build_32plus_mta.py`](tools/build_32plus_mta.py) 的 14 处构建期重定位与 [`ext_snd_pcm_buf`](src/mta/ext32plus.c) 整体迁至 `RING` 顶部 640 KB（`RINGSZ=0x2A8000` 止于 `0x1D4ABC00`，`DMA=0x1D4B0000`，`MONO=0x1D4DF000..0x1D54DC00`，含 `snd_step` 补码常量 `0x015E00C8`/`0x015E00D0`），真机录音正常；**严禁改回 `0x01612200`，也严禁遗漏补码常量（否则 `snd_step` 首周期即置 `state=9` 永久静音）**。
 4. **变砖救援兜底（BOOT 完好时）**：若主固件损坏但仍能进入 `296b:0001 XACTI DSC (for BOOT)`，可使用 [`rescue/kit/救砖工具.py`](rescue/kit/救砖工具.py) 按 `doctor` → `probe` → `rehearse` → `flash --confirm-write` 刷回官方 `3.2-cn` `firmware.bin`（详见 [`rescue/README.md`](rescue/README.md)）。**严禁发送 cmd `0x66`（写 BOOT）或 cmd `0x64`（写 IPL）。**
 
 ---

@@ -1,6 +1,6 @@
 # 3.2+ 增强版（`ext32plus`）技术说明
 
-> 对应当前基线提交：`2022588`（`out/7_3.2+增强版/M1PLUS.BIN`，`833,764 B`）。
+> 对应当前基线提交：`d5392ab`（`out/7_3.2+增强版/M1PLUS.BIN`，`833,764 B`，SHA-256 `77fc43068439aac74b8bf7759f9b737fe29436e4a692da3ac893418d8464aeef`）。
 
 ## 1. 概览与验证状态
 
@@ -8,7 +8,8 @@
 
 | 功能模块 | 状态 | 说明 |
 |---|---|---|
-| 安卓互传联盟（MTA） | 【真机】 | 一加/ColorOS 实测一次搜到、稳定传输、实时进度 `%`、无头 SoftAP 跳过 `0x1D00` |
+| 安卓互传联盟（MTA） | 【真机】 | 一加/ColorOS、荣耀 Magic5/MagicOS 实测打通：荣耀 `0x038C`/`0x0000` BLE 识别、CPU2 `0x0F` P2P Group ID + `0x1049` WPS 2.0 IE + `chanspec` 频点、`P2pInfo` 重发与 ECDH 首字节非零保护、实时进度 `%`、无头 SoftAP 跳过 `0x1D00` |
+| Live 图录音（音频环重定位） | 【真机】 | 音频 DMA（`0x1D4B0000`）与 MONO 环（`0x1D4DF000..0x1D54DC00`）迁入 `RING` 顶部 640 KB，全链路 14 处重定位，新拍 Live 图正常录音 |
 | 4 模式非阻塞 USB（MSC/UVC/PTP/Vendor） | 【真机】 | 全程不跳「USB数据通讯中」、不断 Wi-Fi、可自由操作屏幕与切页 |
 | UVC `YI-M1` 双分辨率 | 【真机】 | `VID_2DBD&PID_012F`，`1280×720@30fps` 与 `640×480@30fps` 自由切换（`tx_ok=60/60`） |
 | 拔线不自动重启 | 【真机】 | 封堵全部 4 条拔线/任务/VBUS 重启链，拔线后保持在线 |
@@ -26,10 +27,10 @@
 
 ```text
 0x015DA000..0x016325FF   361,984 B  作者 3.2+ 主模块 (orig_main)
-0x01632600..0x0164FEFF   121,088 B  链式扩展模块 (EXT_MAX = 0x1D900, 已用 113,448 B, 剩余 7,640 B)
+0x01632600..0x0164FEFF   121,088 B  链式扩展模块 (EXT_MAX = 0x1D900, 已用 115,116 B, 剩余 5,972 B)
                                     入口 0xC1632604，入口前 4 字节 magic "3-f3"
 0x0164FF00..0x016A58E3   350,692 B  作者原版 ADRP 覆盖层 (ADRP_OFF = 0x75F00, hdr[7] 已更新, 32-bit sum == 0)
-0x416A5900..0x416A77FF     7,936 B  扩展 .bss (EXT_BSS_SZ = 0x1F00, 已用 7,736 B)
+0x416A5900..0x416A77FF     7,936 B  扩展 .bss (EXT_BSS_SZ = 0x1F00, 已用 7,744 B)
 0x416A7800..0x416AFFFF    34,816 B  MTA_RAM (严格 < 0x416B0000，不碰作者高位区)
   +0x0000..+0x0FFF  4 KB  MTA_LOG_BUF
   +0x1000..+0x2FFF  8 KB  MTA_ZIP_BUF (流式 ZIP 临时缓冲)
@@ -39,22 +40,27 @@
   +0x7800..+0x87FF  4 KB  OTA_STREAM_BUF
 0x416B0000..0x416D1A4F              作者高位副本（未动）
 0x416D3000..0x416D6FFF              作者 .bss（未动）
+0x1D203C00..0x1D4ABBFF 2,785,280 B  Live 图视频环 RING (RINGSZ = 0x2A8000, ~6.5s)
+0x1D4B0000..0x1D4DEDFF   192,000 B  重定位 Live 图 PCM DMA 环 (原 0x01612200, 17 KB 前保护区)
+0x1D4DF000..0x1D54DBFF   453,632 B  重定位 Live 图 MONO 音频环 (原 0x01641200, 距 0x1D54E400 留 2 KB)
 ```
 
 ### 代码体积构成与扩容空间
 
-- 安卓互传 + TLS/NIST P-256 加密：约 `75 KB`
+- 安卓互传 + TLS/NIST P-256 加密：约 `76 KB`
 - USB / UVC / OTA / HTTP 调试服务：约 `16 KB`
 - 3.2+ 设置页 / 回放双选器 UI 逻辑：约 `11 KB`
 - 2bpp 微软雅黑中文字库（`ext_zh_font.h`）：约 `10.5 KB`
 
-瓶颈不是 `PLUSMAX`（仍剩约 `202 KB`），而是 `0x416B0000` 之前的 RAM 缝隙。`2022588` 已将 `MTA_ZIP_BUF` 从 `16 KB` 降至 `8 KB`，腾出 **+8 KB**（当前剩 **`7,640 B`**）；后续如仍需扩容，可精简日志字符串或复用缓冲，预计可再挤出 **15–25 KB**。
+瓶颈不是 `PLUSMAX`（仍剩约 `202 KB`），而是 `0x416B0000` 之前的 RAM 缝隙。`2022588` 已将 `MTA_ZIP_BUF` 从 `16 KB` 降至 `8 KB`，腾出 **+8 KB**（`d5392ab` 合并荣耀 MTA 与音频重定位后当前剩 **`5,972 B`**）；后续如仍需扩容，可精简日志字符串或复用缓冲，预计可再挤出 **15–25 KB**。
 
 ## 3. 构建期与运行期补丁清单
 
 ### 3.1 构建期静态补丁（`tools/build_32plus_mta.py`）
 
-- `snd_step`（`0x015DFA84`）与 `snd_zero`（`0x015E053C`）→ `bx lr`（`0xE12FFF1E`）：禁用 Live Photo 音频环形缓冲，防止踩坏扩展/ADRP/BSS/RAM。
+- **Live Photo 音频缓冲重定位（14 处，恢复录音且零内存冲突）**：
+  - 收缩视频环 `RINGSZ` `0x34A800 → 0x2A8000`：`0x015DDA18`（`-(RINGSZ+1)`）、`0x015DEF78`/`0x015DEF7C`（`clip` 环长立即数）；
+  - 迁移 `DMA` `0x01612200 → 0x1D4B0000` 与 `MONO` `0x01641200 → 0x1D4DF000`（保持 `MONO - DMA == 0x2F000` 不变）：`0x015DF988`（`snd_yield`）、`0x015E00C4`（`snd_step: DMA`）、`0x015E00C8`（`snd_step: -DMA = 0xE2B50000`）、`0x015E00D0`（`snd_step: DMASZ-DMA = 0xE2B7EE00`）、`0x015E0298`（`take: VIEW+DMA = 0x5D4B0000`）、`0x015E04E8`（`prepare: bl ext_snd_pcm_buf` 调用原厂 `0x00400CE0`）、`0x015E0538`（`DMA>>2`）、`0x015E05BC`（`snd_zero: VIEW+MONO = 0x5D4DF000`）、`0x015E0764`/`0x015E076C`/`0x015E07C0`（`snd_range` 起始与 `SNDEND+1 = 0x1D54DC01`）。
 - 页面 `0x4004` 四回调槽位（`0x015DC7FC` / `0x015DC7F4` / `0x015DC7F8` / `0x015DC800`）→ `ext_4004_enter` / `ext_4004_draw` / `ext_4004_msg` / `ext_4004_exit`。
 
 ### 3.2 运行期分支 Hook（`ext_begin()` in `src/mta/ext32plus.c`）

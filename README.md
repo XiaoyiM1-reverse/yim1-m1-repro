@@ -24,7 +24,8 @@
 
 | 功能模块 | 状态 | 说明 |
 |---|---|---|
-| 安卓互传联盟（MTA） | 【真机】 | 一加/ColorOS 实测一次搜到、稳定传输、实时进度 `%`、无头 SoftAP 跳过 `0x1D00`、Solinas P-256 + Shoup GHASH 提速 |
+| 安卓互传联盟（MTA） | 【真机】 | 一加/ColorOS、荣耀 Magic5/MagicOS 实测打通：BLE `0x038C`/`0x0000` 识别、CPU2 `0x0F` P2P Group ID + `0x1049` WPS 2.0 IE + `chanspec` 频点、实时进度 `%`、无头 SoftAP 跳过 `0x1D00`、Solinas P-256 + Shoup GHASH 提速 |
+| Live 图录音（音频环重定位） | 【真机】 | 移除 `snd_step`/`snd_zero` 禁用补丁，从 `RING` 顶部划出 640 KB（`RINGSZ=0x2A8000`，`DMA=0x1D4B0000`，`MONO=0x1D4DF000..0x1D54DC00`）并完成全部 14 处重定位（含 `snd_step` 补码偏移），新拍 Live 图声音完全恢复 |
 | 4 模式非阻塞 USB（MSC/UVC/PTP/Vendor） | 【真机】 | 全程不跳「USB数据通讯中」、不断 Wi-Fi、可自由操作屏幕与切页 |
 | UVC `YI-M1` 双分辨率 | 【真机】 | `VID_2DBD&PID_012F`，`1280×720@30fps` 与 `640×480@30fps` 自由切换（`tx_ok=60/60`） |
 | 拔线不自动重启 | 【真机】 | 封堵全部 4 条拔线/任务/VBUS 重启链，拔线后保持在线 |
@@ -42,16 +43,19 @@
 
 ```text
 0x015DA000..0x016325FF   361,984 B  作者 3.2+ 主模块 (orig_main)
-0x01632600..0x0164FEFF   121,088 B  链式扩展模块 (EXT_MAX = 0x1D900, 已用 113,448 B, 剩余 7,640 B)
+0x01632600..0x0164FEFF   121,088 B  链式扩展模块 (EXT_MAX = 0x1D900, 已用 115,116 B, 剩余 5,972 B)
                                     入口 0xC1632604，入口前 4 字节 magic "3-f3"
 0x0164FF00..0x016A58E3   350,692 B  作者原版 ADRP 覆盖层 (ADRP_OFF = 0x75F00, hdr[7] 已更新, 32-bit sum == 0)
-0x416A5900..0x416A77FF     7,936 B  扩展 .bss (EXT_BSS_SZ = 0x1F00, 已用 7,736 B)
+0x416A5900..0x416A77FF     7,936 B  扩展 .bss (EXT_BSS_SZ = 0x1F00, 已用 7,744 B)
 0x416A7800..0x416AFFFF    34,816 B  MTA_RAM (严格 < 0x416B0000，不碰作者高位区)
 0x416B0000..0x416D1A4F              作者高位副本（未动）
+0x1D203C00..0x1D4ABBFF 2,785,280 B  Live 图视频环 RING (RINGSZ = 0x2A8000, ~6.5s)
+0x1D4B0000..0x1D4DEDFF   192,000 B  重定位 Live 图 PCM DMA 环 (原 0x01612200)
+0x1D4DF000..0x1D54DBFF   453,632 B  重定位 Live 图 MONO 音频环 (原 0x01641200, 距上界 0x1D54E400 留 2 KB)
 ```
 
-- 代码体积构成：安卓互传 + TLS/NIST P-256 约 `75 KB`；USB/UVC/OTA/HTTP 约 `16 KB`；3.2+ 设置页/回放 UI 约 `11 KB`；2bpp 微软雅黑中文字库约 `10.5 KB`。
-- 瓶颈在 `0x416B0000` 之前的 RAM 缝隙，`2022588` 已将 `MTA_ZIP_BUF` 从 `16 KB` 降至 `8 KB` 腾出 **+8 KB**（当前剩 **`7,640 B`**）。
+- 代码体积构成：安卓互传 + TLS/NIST P-256 约 `76 KB`；USB/UVC/OTA/HTTP 约 `16 KB`；3.2+ 设置页/回放 UI 约 `11 KB`；2bpp 微软雅黑中文字库约 `10.5 KB`。
+- 瓶颈在 `0x416B0000` 之前的 RAM 缝隙，`2022588` 已将 `MTA_ZIP_BUF` 从 `16 KB` 降至 `8 KB` 腾出 **+8 KB**（当前剩 **`5,972 B`**）。
 
 ### 3. 4 模式非阻塞 USB 与 UVC 720p 硬件上限
 
@@ -97,7 +101,8 @@ python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
 | `431d3b2` | 归档 `dump/DUMP.zip`、`PROBE.LOG`、`ext32plus_mta_uvc.md` 与 `session_log_2026_12.md` |
 | `883cbd0` | 随仓库归档 `official/3.2-cn.zip`、重写 README 并注明原作者与复现归属 |
 | `b9d26d2` | 添加 MIT License |
-| — | 新增 `3.2-l1` 洁净室源码重编底座（[`src/l1/loader.c`](src/l1/loader.c)、[`tools/build_l1.py`](tools/build_l1.py)、`out/8_3.2-l1/firmware.bin`）与 [`notes/fw_32f3_vs_32f2.md`](notes/fw_32f3_vs_32f2.md)（真机实测通过） |
+| `0f67343` | 新增 `3.2-l1` 洁净室源码重编底座（[`src/l1/loader.c`](src/l1/loader.c)、[`tools/build_l1.py`](tools/build_l1.py)、`out/8_3.2-l1/firmware.bin`）与 [`notes/fw_32f3_vs_32f2.md`](notes/fw_32f3_vs_32f2.md)（真机实测通过） |
+| `d5392ab` | 重定位 Live 图音频环至 `0x1D4B0000`/`0x1D4DF000`（14 处补丁，真机恢复录音），并补齐荣耀 Magic5/MagicOS BLE `0x038C`/`0x0000`、CPU2 P2P Group ID + WPS 2.0 IE + `chanspec` 频点、`P2pInfo` 与 ECDH 非零密钥重试（真机互传通过） |
 
 ---
 
@@ -128,7 +133,7 @@ python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
 | 做自己的色彩 | 写几个颜色的变化和一条明暗曲线，做进固件 | 3.2-f1 的四款胶片色彩【真机】 |
 | 在固件里加自己的程序 | 用 C 写，放进固件里没有用到的地方 | 3.2-f2 的 Live 图和手机网页【真机】 |
 | 不刷机加功能 | 3.2-f2 会读取存储卡上的 `M1PLUS.BIN`，新功能都放在这个文件里 | 滤镜、胶卷模式、2 合 1、印日期等【模拟】 |
-| 3.2+ 增强版（MTA + UVC + 常驻 Wi-Fi） | 在作者 3.2+ (`3.2-f3`) `M1PLUS.BIN` 上嫁接链式扩展 | 安卓互传、4 模式 USB、UVC `YI-M1` 720p/480p、拔线不重启、Wi-Fi OTA【真机】 |
+| 3.2+ 增强版（MTA + UVC + 常驻 Wi-Fi + Live 图录音） | 在作者 3.2+ (`3.2-f3`) `M1PLUS.BIN` 上嫁接链式扩展 | 安卓互传（一加/荣耀 Magic5）、Live 图录音、4 模式 USB、UVC `YI-M1` 720p/480p、拔线不重启、Wi-Fi OTA【真机】 |
 | 在电脑上点相机的屏幕 | 运行 `simulator.py`，鼠标就是手指 | 在电脑上用 |
 | 查官方程序怎么工作 | 反汇编清单（把机器码翻译成能读的指令）、地址参考、原始笔记 | 在电脑上用 |
 
@@ -236,7 +241,7 @@ python simulator.py build/my_text/firmware.bin
 
 ## 版本
 
-这一份包含 2026 年 12 月 23 日的原始复现基线（`reference.json` 仍对应这一版），以及 **2026 年 12 月 26 日补充的 `3.2+ 增强版`（提交 `2022588`）源码、文档与真机 NAND Dump 归档**。本公开仓库所有 commit 均来自本人的复现与后续二次开发记录。
+这一份包含 2026 年 12 月 23 日的原始复现基线（`reference.json` 仍对应这一版），以及 **2026 年 12 月 26–29 日持续迭代的 `3.2+ 增强版`（提交 `d5392ab`：荣耀 Magic5/MagicOS 互传与 Live 图录音双真机验证通过）、`3.2-l1` 洁净室底座与真机 NAND Dump 归档**。本公开仓库所有 commit 均来自本人的复现与后续二次开发记录。
 
 ## 许可和感谢
 
