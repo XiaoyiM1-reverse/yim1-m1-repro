@@ -77,6 +77,7 @@ python rescue/kit/救砖工具.py flash --firmware <3.2-cn/firmware.bin> --confi
 | 文件 | 大小 | 贡献者 | 说明 |
 |---|---:|---|---|
 | [`小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md`](小蚁M1%20BOOT固件USB救砖通道与MAIN侧逆向成果.md) | 84,852 B | 饿的薛定猫 | 750 行独立逆向说明（协议、事件 `0x12`、刷写路径、MAIN 侧分析） |
+| [`usb_notes/`](usb_notes/) | — | 饿的薛定猫 | 合并文档引用的原始笔记与脚本（`event12.md`、`hostcomm.md`、`upgrade_plan.md` 等；本机路径已归一化） |
 | [`救砖脚本(先读指南).zip`](救砖脚本(先读指南).zip) | 79,484 B | 饿的薛定猫 | 原始压缩包归档（已解包至 `kit/`） |
 | [`kit/救砖工具.py`](kit/救砖工具.py) | 151,944 B | 饿的薛定猫 | 跨平台单文件救砖工具（`selftest` 已验证 `83/83` 通过） |
 | [`kit/救砖指南.md`](kit/救砖指南.md) | 6,534 B | 饿的薛定猫 | 面向普通用户的五步救砖操作指南 |
