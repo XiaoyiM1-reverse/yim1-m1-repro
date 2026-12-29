@@ -8,6 +8,7 @@ Connect PC to the Yi M1 Wi-Fi hotspot (192.168.0.10), then run:
   python tools/m1_wifi_dbg.py radio                 Print \\M1RADIO.TXT AirDrop radio log from SD
   python tools/m1_wifi_dbg.py mta                   Trigger BLE scan (3s), wait, and print log
   python tools/m1_wifi_dbg.py uvc                   Launch official UVC live-view (0x0E6CB0 + 0x12)
+  python tools/m1_wifi_dbg.py peek <HEX> [N]        Read-only peek N 32-bit words from camera RAM/MMIO
   python tools/m1_wifi_dbg.py push <M1PLUS.BIN>     Safely upload & checksum-verify M1PLUS.BIN OTA
 """
 import base64
@@ -32,7 +33,7 @@ def verify_m1plus(data):
     if len(data) < 64 or len(data) % 4 != 0 or len(data) > 0xFD000:
         raise ValueError(f"Invalid M1PLUS.BIN size: {len(data)}")
     w = struct.unpack(f"<{len(data)//4}I", data)
-    if w[0] != 0x4C50314D or w[1] != 1 or w[2] != len(data) or w[3] != 0xC15DA000 or w[6] != 0x32662D32:
+    if w[0] != 0x4C50314D or w[1] != 1 or w[2] != len(data) or w[3] != 0xC15DA000 or w[6] not in (0x32662D32, 0x314C3133):
         raise ValueError("Invalid M1PL header")
     if (sum(w) & 0xFFFFFFFF) != 0:
         raise ValueError("M1PL 32-bit word checksum mismatch")
@@ -117,6 +118,9 @@ def main():
         print(http_get("/log"), end="")
     elif cmd == "uvc":
         print(http_get("/uvc").strip())
+    elif cmd == "peek" and len(sys.argv) in (3, 4):
+        n = sys.argv[3] if len(sys.argv) == 4 else "1"
+        print(http_get(f"/peek?a={sys.argv[2]}&n={n}").strip())
     elif cmd == "push" and len(sys.argv) == 3:
         cmd_push(sys.argv[2])
     else:

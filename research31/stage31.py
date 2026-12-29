@@ -68,40 +68,9 @@ static void blog_flush(void) {
 void ext_pre_author(void) {
     for (volatile u32 *p = (volatile u32 *)EXT_BSS; p < (volatile u32 *)(EXT_BSS + EXT_BSS_SIZE); p++) *p = 0u;
     dlog("\\r\\n=== 31L1 ===\\r\\n[0A]", MEM32(VIEW + 0x000262ACu));
-    dcache_drop(0x015DA000u, 0x01610B8Bu);
-    u32 r = ((u32 (*)(void))0x015DC848u)();
-    dlog("[0B]", r); if (!r) return;
-    dcache_drop(0xC16B0000u, 0xC16D1A4Fu);
-    {
-        const volatile u32 *s = (const volatile u32 *)0x41610B8Cu;
-        volatile u32 *d = (volatile u32 *)0x416B0000u;
-        for (u32 i = 0; i < 0x8694u; i++) d[i] = s[i];
-        for (u32 a = 0x416D3000u; a < 0x416D7000u; a += 4u) MEM32(a) = 0u;
-    }
-    u32 r2 = ((u32 (*)(void))0x01609B85u)();
-    dlog("[0D]", r2); if (r2 >= 3u) { MEM32(0x416D6954u) = 3u; return; }
-    dlog("[0E]", ((u32 (*)(u32, u32))0x015DC214u)(0x01610A3Cu, 0x15u));
-    MEM32(0x416D6954u) = 1u;
-    u32 r4 = ((u32 (*)(void))0x0160B2F4u)();
-    dlog("[0F]", r4);
-    if (r4 != 0u) {
-        MEM32(0x416D6960u) = r4;
-        MEM32(VIEW + 0x000262ACu) = encode_branch(BL_OP, 0x000262ACu, 0x015DB620u);
-        dcache_drop(0x000262ACu, 0x000262AFu); icache_flush();
-        return;
-    }
-    u32 r5 = ((u32 (*)(void))0x015DC8E9u)();
-    dlog("[0G]", r5); if (!r5) { MEM32(0x416D6960u) = 5u; return; }
-    u32 r6 = ((u32 (*)(void))0x0160B2F4u)();
-    dlog("[0H]", r6); if (r6 != 0u) { MEM32(0x416D6960u) = r6; return; }
-    MEM32(VIEW + 0x000262ACu) = 0xEB003629u;
-    dcache_drop(0x000262ACu, 0x000262AFu); icache_flush();
-    ((void (*)(void))0x015DC37Cu)();
-    dlog("[0I]", 1u);
-    MEM32(0x416D6954u) = 2u;
-    MEM32(0x416D696Cu) = ((u32 (*)(void))0x00191BB4u)();
-    ((void (*)(u32, u32))0x001957ACu)(MEM32(0xC140E350u), 1u);
-    dlog("[0J]", 1u);
+    ((void (*)(void))0xC15DA024u)();
+    dlog("[0J]", MEM32(0x416D6954u));
+    dlog("[0R]", MEM32(VIEW + 0x0008F96Cu));
 }
 
 '''+anchor)
@@ -368,47 +337,69 @@ static void dev_stop_usb_nb(void) {
             data=data.replace(http_anchor,'''    if (mta_strcmp(uri, "/dump") == 0 || (uri[0]=='/' && uri[1]=='d' && uri[2]=='u' && uri[3]=='m' && uri[4]=='p' && uri[5]=='?')) {
         if (uri[5] == '?' && query_param(uri + 6, "stop")) {
             dump31_stop();
-            send_text(handle, "OK DUMP_STOP\\n", 13, 1);
+            send_text(handle, "OK\\n", 3, 1);
             return 1;
         }
         if (dump31.state == 1u) {
-            send_text(handle, "OK DUMP_BUSY\\n", 13, 1);
+            send_text(handle, "BUSY\\n", 5, 1);
             return 1;
         }
         uint32_t why = dump31_refused();
         if (why != 0u) {
             size_t p = 0; http_resp[0] = 0;
-            rsp_str(&p, "ERR DUMP_REFUSED="); rsp_u32(&p, why); rsp_ch(&p, '\\n');
+            rsp_str(&p, "ERR="); rsp_u32(&p, why); rsp_ch(&p, '\\n');
             send_text(handle, http_resp, (uint32_t)p, 1);
             return 1;
         }
-        dev_log_line("HTTP", "/dump", 1);
         dump31_start();
-        send_text(handle, "OK DUMP\\n", 8, 1);
+        send_text(handle, "OK\\n", 3, 1);
         return 1;
     }
     if (mta_strcmp(uri, "/bootlog") == 0) {
-        if (ota_fh_open || ota_st == 1u) {
-            send_text(handle, "busy\\n", 5, 1);
-            return 1;
-        }
+        if (ota_fh_open || ota_st == 1u) { send_text(handle, "BUSY\\n", 5, 1); return 1; }
         uint8_t *rbuf = (uint8_t *)OTA_STREAM_BUF;
         u32 fh[4] = {0, 0, 0, 0};
-        if (file_open(fh, "\\\\EXTBOOT.LOG", 0u) != 0) {
-            send_text(handle, "no EXTBOOT.LOG\\n", 16, 1);
-            return 1;
-        }
+        if (file_open(fh, "\\\\EXTBOOT.LOG", 0u) != 0) { send_text(handle, "NO\\n", 3, 1); return 1; }
         uint32_t fsz = file_size(fh);
-        if (fsz > 4096u) {
-            u32 res = 0u;
-            fh[1] = fsz - 4096u; fh[2] = 0u;
-            file_seek(fh, 0u, &res);
-        }
+        if (fsz > 4096u) { u32 res = 0u; fh[1] = fsz - 4096u; fh[2] = 0u; file_seek(fh, 0u, &res); }
         file_read(fh, rbuf, 4096u);
         uint32_t got = fh[3];
         file_close(fh);
-        if (got > 0u) send_text(handle, rbuf, got, 1);
-        else send_text(handle, "empty EXTBOOT.LOG\\n", 19, 1);
+        send_text(handle, got ? (const char *)rbuf : "EMPTY\\n", got ? got : 6u, 1);
+        return 1;
+    }
+    if (mta_strcmp(uri, "/peek") == 0) {
+        const char *q = uri + 6, *va = query_param(q, "a"), *vn = query_param(q, "n");
+        uint32_t addr = 0u, dig = 0u;
+        if (va) {
+            if (va[0] == '0' && ((va[1] | 32) == 'x')) va += 2;
+            while (*va && *va != '&') {
+                uint32_t c = (uint8_t)*va++, lc = c | 32u;
+                if (c - '0' < 10u) c -= '0';
+                else if (lc - 'a' < 6u) c = lc - ('a' - 10u);
+                else { dig = 0u; break; }
+                addr = (addr << 4) | c; dig++;
+            }
+        }
+        uint32_t top = addr >> 29;
+        if (!dig || dig > 8u || (addr & 3u) || !(top <= 2u || top == 6u)) {
+            send_text(handle, "ERR\\n", 4, 1);
+            return 1;
+        }
+        uint32_t cnt = vn ? parse_u32(vn) : 1u;
+        if (cnt < 1u) cnt = 1u;
+        if (cnt > 48u) cnt = 48u;
+        size_t p = 0; http_resp[0] = 0;
+        for (uint32_t i = 0u; i <= cnt; i++) {
+            uint32_t w = i ? *(const volatile uint32_t *)(addr + (i - 1u) * 4u) : addr;
+            if (i) rsp_ch(&p, i == 1u ? ':' : ' ');
+            for (int s = 28; s >= 0; s -= 4) {
+                uint32_t d = (w >> s) & 15u;
+                rsp_ch(&p, (char)(d < 10u ? '0' + d : 'A' - 10u + d));
+            }
+        }
+        rsp_ch(&p, '\\n');
+        send_text(handle, http_resp, (uint32_t)p, 1);
         return 1;
     }
 '''+http_anchor)

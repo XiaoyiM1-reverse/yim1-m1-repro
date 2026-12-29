@@ -1,11 +1,11 @@
-﻿"""Observe native UI-generated OSD submissions. No synthetic submit call."""
+"""Observe native UI-generated OSD submissions. No synthetic submit call."""
 from retry_sealed31 import p,segments,trial,sha,json,image
 from joint31 import test,sym,pack,uc
 from guard_test31 import check
 from unicorn.arm_const import *
 import playback31,extensionboot31,jobs31,tick31,firstboot31,resume31
 if not __debug__:raise RuntimeError('checks required')
-folder=p.parent/'epoch-experiment';ext=(folder/'extension31.partial.raw').read_bytes();assert sha(ext)=='c1032442589e9acd7cf6ad1a0360bb5844dfecbcff100686b502cb7d2a2ae6a9'
+folder=p.parent/'epoch-experiment';ext=(folder/'extension31.partial.raw').read_bytes();assert sha(ext)=='0a8124fca87ef91a2e1ce2d739b864fe4fcdd2af542827e315357634eac15494'
 new=json.loads((folder/'extension31.symbols.json').read_text());mod=bytearray(trial);mod[0x58600:0x75f00]=ext.ljust(0x1d900,b'\0')
 for off,key in [(0x27fc,'enter'),(0x27f4,'draw'),(0x27f8,'msg'),(0x2800,'exit')]:
  k='ext_4004_'+key;assert mod[off:off+4]==pack(sym[k]);mod[off:off+4]=pack(new[k])

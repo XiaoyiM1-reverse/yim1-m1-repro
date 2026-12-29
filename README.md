@@ -25,7 +25,7 @@
 |---|---:|---|---|
 | [`official/3.1-cn.zip`](official/3.1-cn.zip) | `10,159,840 B` | `9ad49ba806894a41e94990812e1d17ed57b8355eb9d7d94801443c8bad5ef9c2` | 原厂 `3.1-cn` 固件压缩包（内置 `firmware.bin` SHA-256 `97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be`） |
 | [`out/9_3.1-l1/firmware.bin`](out/9_3.1-l1/firmware.bin) | `11,704,832 B` | `d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7` | 派生 `3.1-l1` 洁净室有限重试加载器底座（【真机已启动】） |
-| [`out/9_3.1-l1/M1PLUS.BIN`](out/9_3.1-l1/M1PLUS.BIN) | `833,764 B` | `21445ed4171971b90c79b6b1a8118a1d3836191e02f73531caaa4ae4bc0dfbf0` | 派生纯 `3.1-l1` 统一模块（含 70 处 3.1 地址修复、纯 3.1 `ADRP` 覆盖层、`dump31` 16 分区备份、追加写 `\EXTBOOT.LOG`；`sum_all == 0`、`sum_adrp == 0`） |
+| [`out/9_3.1-l1/M1PLUS.BIN`](out/9_3.1-l1/M1PLUS.BIN) | `833,764 B` | `5a4a153eb57935c33894c85f1df9096d487f0d3351bc31369227f44bc81cdaab` | 派生纯 `3.1-l1` 统一模块（含 70+ 处 3.1 地址修复、恢复 `0x01610B8C` 全部 11 条 `f=1` 运行时补丁、只读 `/peek` 内存直读、纯 3.1 `ADRP` 覆盖层、`dump31` 16 分区备份、追加写 `\EXTBOOT.LOG`；`sum_all == 0`、`sum_adrp == 0`） |
 | [`research31/reports/`](research31/reports/) | `170` 文件（约 `3.5 MB`） | — | 全量原始逆向分析产出：含 `ram-deltas31.csv`、`map.csv`、`relocation-plan.csv`、`stock.pseudo.c`、`trial.pseudo.c`、`retry-lab/`、`unified31/` 等 |
 | [`official/3.2-cn.zip`](official/3.2-cn.zip) / `out/4..8_*` | — | — | 继承自 `main` 的 3.2 对照原包与成品（**切勿与 3.1 混刷**） |
 

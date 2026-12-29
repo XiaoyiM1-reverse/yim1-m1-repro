@@ -63,8 +63,6 @@ for va_slot, old_w, new_w in [
     (0x015dc844, 0x00834674, 0x00834678),  # "3.1-cn " version string (ARM)
     (0x015ec740, 0x00834674, 0x00834678),  # "3.1-cn " version string (Thumb)
     (0x015eb3ac, 0x00833b00, 0x00833b04),  # [0,4,5,6,0,1,2,3] index table (was 52!)
-    (0x0160ba20, 0x00642520, 0x00642524),  # LUT/gamma table
-    (0x015e37d4, 0x008cf400, 0x008cf404),  # rodata table
     (0x0160b20c, 0xe3a00fbe, 0xe3a00fab),  # mov r0, #0x2f8 -> mov r0, #0x2ac (0x262AC dcache_drop)
     (0x015dc9dc, 0x4008f9bc, 0x4008f96c),  # 3.1 RAM slot 0x4008F96C (was 3.2 0x4008F9BC)
     (0x0160ca64, 0x00145a04, 0x001459dc),  # 15E118C[8] addr: 3.1 0x1459DC (0x0A00002E)
@@ -134,10 +132,67 @@ for va_slot, old_w, new_w in [
     (0x015edf54, 0x0017a428, 0x0017a3f4),  # THM@0x15EDECE blx r1: 3.1 0x0017A3F4
     (0x015edf98, 0xeba8ec4c, 0xeba8ec39),  # bl whole_file: 3.1 0x00029084
     (0x015edfb0, 0xeba8dd4c, 0xeba8dd39),  # bl file_delete: 3.1 0x0002549C
+    # 0x015DFA60/64 burst_v sound address: 3.2 0x00016448 -> 3.1 0x000163F0
+    (0x015dfa60, 0xe3a00048, 0xe3a00b58),  # mov r0, #0x16000
+    (0x015dfa64, 0xe3800b59, 0xe3800e3f),  # orr r0, r0, #0x3f0
 ]:
     so = va_slot - 0x015da000
     assert struct.unpack_from('<I', buf, so)[0] == old_w, (hex(va_slot), hex(struct.unpack_from('<I', buf, so)[0]))
     struct.pack_into('<I', buf, so, new_w)
+
+# Restore ALL 11 flag=1 runtime binary patches in 0x01610B8C (wiped to NOP by strict31.py), relocated to 3.1-cn:
+#   - [1] 0x076428: rsb r0, r7, #1
+#   - [2] 0x079364 (127w): playback fast-decode with all 11 internal BLs relocated to 3.1-cn
+#   - [3..6] 0x0796A4, 0x0797D0, 0x07A084, 0x07B83C: branch redirects to 0x079364 / 0x079690
+#   - [9,10,11,13,14] 0x08F96C, 0x090878, 0x09118C, 0x09D508, 0x09F358: Live Photo DRAM ceiling 0x1D54E400 -> 0x1D203C00
+_orig_32p = (ROOT / 'out/7_3.2+增强版/M1PLUS.BIN').read_bytes()
+_rec2_bl31 = {
+    0x008: 0x0c601c, 0x014: 0x0f0ec8, 0x028: 0x076b18, 0x064: 0x0f1b74,
+    0x078: 0x0f1054, 0x07c: 0x0fd998, 0x090: 0x0f1fd0, 0x09c: 0x0f1ec8,
+    0x0b4: 0x2832a4, 0x108: 0x076938, 0x114: 0x0c601c,
+}
+_rec_single31 = {
+    1:  (0x076428, 0xe3a00000, 0xe2670001),
+    3:  (0x0796a4, 0xeb01325c, 0xebffff2e),  # bl 0x079364
+    4:  (0x0797d0, 0xebfffee3, 0xebffffae),  # bl 0x079690
+    5:  (0x07a084, 0xeb012fe4, 0xebfffcb6),  # bl 0x079364
+    6:  (0x07b83c, 0xebfff6c8, 0xebfff793),  # bl 0x079690
+    9:  (0x08f96c, 0x1d54e400, 0x1d203c00),  # Live Photo RING ceiling
+    10: (0x090878, 0x1d54e400, 0x1d203c00),  # Live Photo RING ceiling
+    11: (0x09118c, 0x07553900, 0x07480f00),  # Live Photo RING >> 2
+    13: (0x09d508, 0x07553900, 0x07480f00),  # Live Photo RING >> 2
+    14: (0x09f358, 0x07553900, 0x07480f00),  # Live Photo RING >> 2
+}
+_p_off = 0x01610b8c - 0x015da000
+_p_idx = 0
+_restored_f1 = 0
+while True:
+    _hdr, _n = struct.unpack_from('<II', buf, _p_off)
+    if _hdr == 0:
+        break
+    _va31, _flag = _hdr & ~3, _hdr & 3
+    _arr2_off = _p_off + 8 + 4 * _n
+    if _flag == 1:
+        if _p_idx == 2:
+            assert _va31 == 0x079364 and _n == 127
+            _orig_arr2 = bytearray(_orig_32p[_arr2_off : _arr2_off + 4 * _n])
+            for _boff, _tgt31 in _rec2_bl31.items():
+                _w0 = struct.unpack_from('<I', _orig_arr2, _boff)[0]
+                assert (_w0 & 0x0f000000) == 0x0b000000, hex(_boff)
+                _bl31 = 0xeb000000 | (((_tgt31 - (0x079364 + _boff) - 8) >> 2) & 0xffffff)
+                struct.pack_into('<I', _orig_arr2, _boff, _bl31)
+            buf[_arr2_off : _arr2_off + 4 * _n] = _orig_arr2
+            _restored_f1 += 1
+        else:
+            _exp_va, _exp_old, _new_w = _rec_single31[_p_idx]
+            assert _va31 == _exp_va and _n == 1
+            assert struct.unpack_from('<I', buf, _p_off + 8)[0] == _exp_old
+            assert struct.unpack_from('<I', buf, _arr2_off)[0] == _exp_old
+            struct.pack_into('<I', buf, _arr2_off, _new_w)
+            _restored_f1 += 1
+    _p_off += 8 + 8 * _n
+    _p_idx += 1
+assert _restored_f1 == 11, _restored_f1
 buf[0x58600:0x75f00] = ext.ljust(0x1d900, b'\0')
 for off_slot, name in [(0x27fc, 'enter'), (0x27f4, 'draw'), (0x27f8, 'msg'), (0x2800, 'exit')]:
     k = 'ext_4004_' + name
