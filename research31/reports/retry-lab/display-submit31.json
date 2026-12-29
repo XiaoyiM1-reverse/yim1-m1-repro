@@ -1,0 +1,7 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "pairs": 256,
+  "trace": "5548e38383327f6bfa36a305d06bcf415f5950a501d6a0e5907846f1e39a3ce8",
+  "release_failure_outer": 0,
+  "scope": "synthetic cache, lock, clock, status register and submission endpoint; no DMA executed"
+}

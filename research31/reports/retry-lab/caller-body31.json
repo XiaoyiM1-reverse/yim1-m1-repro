@@ -1,0 +1,14 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "checks": {
+    "show": {
+      "pairs": 120,
+      "digest": "71b729a2c9046bdf551134b8ea809a46240968e52c0c708f5d7d015b786790c2"
+    },
+    "rect": {
+      "pairs": 896,
+      "digest": "acbfbaf5bb143dcd2284be60f5f728169359fdf504352fac6ec1b714a1671110"
+    }
+  },
+  "scope": "original ARM wrappers through descriptor construction and return; lower display services mocked"
+}

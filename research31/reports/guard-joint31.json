@@ -1,0 +1,72 @@
+{
+  "model": "2cb78666ec9e98099ef7299de032985499056912e2083356c5a8037876f04a14",
+  "firmware": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "scope": "single machine, simulated scheduler and file I/O, stop before overlay",
+  "cases": {
+    "old-header": {
+      "status": [
+        1,
+        5,
+        1,
+        2,
+        3
+      ],
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_close"
+      ],
+      "boundaries": [
+        "0x26ca4"
+      ]
+    },
+    "mixed": {
+      "status": [
+        1,
+        5,
+        1,
+        2,
+        3,
+        4,
+        6,
+        5
+      ],
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "seek",
+        "file_read",
+        "file_close"
+      ],
+      "boundaries": [
+        "0x26ca4"
+      ]
+    },
+    "retry": {
+      "status": [
+        1,
+        5,
+        1,
+        2,
+        3,
+        4,
+        6,
+        0
+      ],
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "seek",
+        "file_read",
+        "file_close"
+      ],
+      "boundaries": [
+        "0x26ca4",
+        "0x15f783e"
+      ]
+    }
+  }
+}

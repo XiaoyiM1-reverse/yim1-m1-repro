@@ -1,0 +1,49 @@
+{
+  "results": {
+    "31": {
+      "entry": "0x434928",
+      "aligned_descriptor_refs": [],
+      "writes": [
+        [
+          "0xc14c21dc",
+          4,
+          "0x0"
+        ],
+        [
+          "0xc14c21e0",
+          4,
+          "0x0"
+        ],
+        [
+          "0xc14c21dc",
+          4,
+          "0xc14c23ec"
+        ]
+      ],
+      "code": "cc4924c30507e1b31fcf6cc4149922c02245626ebc11a236285414410f0f66cb"
+    },
+    "32": {
+      "entry": "0x434950",
+      "aligned_descriptor_refs": [],
+      "writes": [
+        [
+          "0xc14c21dc",
+          4,
+          "0x0"
+        ],
+        [
+          "0xc14c21e0",
+          4,
+          "0x0"
+        ],
+        [
+          "0xc14c21dc",
+          4,
+          "0xc14c23ec"
+        ]
+      ],
+      "code": "da781ebd70ce1cae6ded261e2e8e66d66c165ad1939c90bdc9a6eb7432610992"
+    }
+  },
+  "scope": "forced driver path only; no boot reachability proof"
+}

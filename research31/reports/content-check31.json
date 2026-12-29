@@ -1,0 +1,24 @@
+{
+  "cases": {
+    "old": 1,
+    "new": 1,
+    "old-new": 0,
+    "new-old": 0,
+    "changed-0x0": 0,
+    "changed-0x10": 0,
+    "changed-0x2132c": 0,
+    "changed-0x2acf0": 0,
+    "changed-0x559e0": 0,
+    "exact": 1,
+    "short": 0,
+    "long": 0,
+    "alias": 0,
+    "unaligned": 0,
+    "null": 0
+  },
+  "code": "e4e75bc45b29d2832435742ce73101f9af13cebcf04a3b09f7acee0b9945c26f",
+  "size": 152,
+  "trial": "b62eb9534bfb78c8415bfa8e29604550b03eea6d1559df668c84e09e8e079b39",
+  "simulation": "0a62e86d9d3c703f6e843af011c26396c77ac4a2543ea9b6a58a4e7c41852642",
+  "scope": "separate ARM function; resident data provided by test; not integrated or a release"
+}

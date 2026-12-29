@@ -1,0 +1,36 @@
+{
+  "module": "b62eb9534bfb78c8415bfa8e29604550b03eea6d1559df668c84e09e8e079b39",
+  "cases": [
+    [
+      2560,
+      "open",
+      "skipped stale draw and restored entry"
+    ],
+    [
+      2560,
+      "restore",
+      "skipped stale draw and restored entry"
+    ],
+    [
+      16388,
+      "open",
+      "skipped stale draw and restored entry"
+    ],
+    [
+      16388,
+      "restore",
+      "skipped stale draw and restored entry"
+    ],
+    [
+      null,
+      "open",
+      "skipped stale draw and restored entry"
+    ],
+    [
+      null,
+      "restore",
+      "skipped stale draw and restored entry"
+    ]
+  ],
+  "scope": "ordered transitions only, mocked display"
+}

@@ -1,0 +1,1401 @@
+{
+  "versions": {
+    "31": [
+      {
+        "call": "0x23bc",
+        "entry": "0xdbac",
+        "origin": "0x2414",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14154",
+        "entry": "0x33610",
+        "origin": "0x14960",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14194",
+        "entry": "0x3986c",
+        "origin": "0x1496c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x141b4",
+        "entry": "0x39aac",
+        "origin": "0x14970",
+        "kind": "pool"
+      },
+      {
+        "call": "0x141d4",
+        "entry": "0xf6a78",
+        "origin": "0x14978",
+        "kind": "pool"
+      },
+      {
+        "call": "0x141f4",
+        "entry": "0xfdd10",
+        "origin": "0x14980",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1426c",
+        "entry": "0x153dc",
+        "origin": "0x149a0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14290",
+        "entry": "0x156d0",
+        "origin": "0x149a8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x142b4",
+        "entry": "0x156d4",
+        "origin": "0x149b0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x142d4",
+        "entry": "0x15818",
+        "origin": "0x149b8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x142f4",
+        "entry": "0x109d64",
+        "origin": "0x149c0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14340",
+        "entry": "0x343c60",
+        "origin": "0x149d4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14360",
+        "entry": "0x343f78",
+        "origin": "0x149dc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14380",
+        "entry": "0x346258",
+        "origin": "0x149e4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x143a8",
+        "entry": "0x341e54",
+        "origin": "0x149ec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x143d0",
+        "entry": "0x34ca0c",
+        "origin": "0x149f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x143f8",
+        "entry": "0x32ebe0",
+        "origin": "0x149fc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14414",
+        "entry": null,
+        "origin": null,
+        "kind": "unknown"
+      },
+      {
+        "call": "0x14434",
+        "entry": "0x341448",
+        "origin": "0x14a08",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14454",
+        "entry": "0x32dd54",
+        "origin": "0x14a10",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14474",
+        "entry": "0x10045c",
+        "origin": "0x14a18",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14494",
+        "entry": "0x2f2fc0",
+        "origin": "0x14a20",
+        "kind": "pool"
+      },
+      {
+        "call": "0x144b4",
+        "entry": "0x2f3344",
+        "origin": "0x14a28",
+        "kind": "pool"
+      },
+      {
+        "call": "0x144d4",
+        "entry": "0x2ef954",
+        "origin": "0x14a30",
+        "kind": "pool"
+      },
+      {
+        "call": "0x144f4",
+        "entry": "0x395e14",
+        "origin": "0x14a38",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14514",
+        "entry": "0x3ea134",
+        "origin": "0x14a40",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14534",
+        "entry": "0x3ea1cc",
+        "origin": "0x14a48",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14554",
+        "entry": "0x39aa40",
+        "origin": "0x14a50",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14574",
+        "entry": "0x35721c",
+        "origin": "0x14a58",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14594",
+        "entry": "0x358e48",
+        "origin": "0x14a60",
+        "kind": "pool"
+      },
+      {
+        "call": "0x145b4",
+        "entry": "0x354850",
+        "origin": "0x14a68",
+        "kind": "pool"
+      },
+      {
+        "call": "0x145d4",
+        "entry": "0x97c7c",
+        "origin": "0x14a70",
+        "kind": "pool"
+      },
+      {
+        "call": "0x153b8",
+        "entry": null,
+        "origin": null,
+        "kind": "unknown"
+      },
+      {
+        "call": "0x15b28",
+        "entry": "0x15d40",
+        "origin": "0x15fd4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f720",
+        "entry": "0x62de8",
+        "origin": "0x20198",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f74c",
+        "entry": "0x9fab8",
+        "origin": "0x201a0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f778",
+        "entry": "0xe4c1c",
+        "origin": "0x201a8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f7a0",
+        "entry": "0xc2070",
+        "origin": "0x201b0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f7cc",
+        "entry": "0x174bc",
+        "origin": "0x201b8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f7f8",
+        "entry": "0x1e6a4",
+        "origin": "0x201c0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f820",
+        "entry": "0x1e6a4",
+        "origin": "0x201c0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f848",
+        "entry": "0xe01a0",
+        "origin": "0x201cc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f874",
+        "entry": "0xedb5c",
+        "origin": "0x201d4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f89c",
+        "entry": "0x33ccc",
+        "origin": "0x201dc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f8c8",
+        "entry": "0x962e0",
+        "origin": "0x201e4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f8f0",
+        "entry": "0x28154",
+        "origin": "0x201ec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f930",
+        "entry": "0xa1fe0",
+        "origin": "0x201f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f95c",
+        "entry": "0xa1fe0",
+        "origin": "0x201f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f984",
+        "entry": "0x88f74",
+        "origin": "0x20204",
+        "kind": "reviewed-load"
+      },
+      {
+        "call": "0x1f9b0",
+        "entry": "0x9ad8c",
+        "origin": "0x2020c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f9dc",
+        "entry": "0x22b8c",
+        "origin": "0x20214",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2534c",
+        "entry": "0x2521c",
+        "origin": "0x25b78",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2624c",
+        "entry": "0x2550c",
+        "origin": "0x25b94",
+        "kind": "pool"
+      },
+      {
+        "call": "0x26bc4",
+        "entry": "0x26a18",
+        "origin": "0x26d8c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x285ec",
+        "entry": "0x2872c",
+        "origin": "0x28d64",
+        "kind": "pool"
+      },
+      {
+        "call": "0x28b10",
+        "entry": "0x28c18",
+        "origin": "0x28d84",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2d9cc",
+        "entry": "0x2d8d0",
+        "origin": "0x2d9f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x7eb2c",
+        "entry": "0x7e250",
+        "origin": "0x7f5fc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x7eb5c",
+        "entry": "0x7ddb8",
+        "origin": "0x7f600",
+        "kind": "pool"
+      },
+      {
+        "call": "0xa3cfc",
+        "entry": "0xaaaa0",
+        "origin": "0xa43d8",
+        "kind": "pool"
+      },
+      {
+        "call": "0xb5288",
+        "entry": "0xb56e8",
+        "origin": "0xb5b54",
+        "kind": "pool"
+      },
+      {
+        "call": "0xb52cc",
+        "entry": "0xb6740",
+        "origin": "0xb5b5c",
+        "kind": "pool"
+      },
+      {
+        "call": "0xdfeb4",
+        "entry": "0x3986c",
+        "origin": "0xe03f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0xee694",
+        "entry": "0xee1a4",
+        "origin": "0xee944",
+        "kind": "reviewed-load"
+      },
+      {
+        "call": "0x11cebc",
+        "entry": "0x121d08",
+        "origin": "0x54c630",
+        "kind": "template"
+      },
+      {
+        "call": "0x11d040",
+        "entry": "0x11f0f4",
+        "origin": "0x11d460",
+        "kind": "pool"
+      },
+      {
+        "call": "0x11d070",
+        "entry": "0x11f564",
+        "origin": "0x11d464",
+        "kind": "pool"
+      },
+      {
+        "call": "0x11d090",
+        "entry": "0x120ce0",
+        "origin": "0x11d468",
+        "kind": "pool"
+      },
+      {
+        "call": "0x11d0b0",
+        "entry": "0x121904",
+        "origin": "0x11d46c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x126f24",
+        "entry": "0x126f58",
+        "origin": "0x127048",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1989e4",
+        "entry": "0x52f0",
+        "origin": "0x43f91c",
+        "kind": "descriptor"
+      },
+      {
+        "call": "0x1b2220",
+        "entry": "0x1b2098",
+        "origin": "0x1b23b4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x20c1c8",
+        "entry": null,
+        "origin": null,
+        "kind": "unknown"
+      },
+      {
+        "call": "0x213864",
+        "entry": "0x218738",
+        "origin": "0x21428c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2249d0",
+        "entry": "0x223ad8",
+        "origin": "0x224a84",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245d2c",
+        "entry": "0x2d56e4",
+        "origin": "0x246c78",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245d8c",
+        "entry": "0x2d5c04",
+        "origin": "0x246c7c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245dec",
+        "entry": "0x2d676c",
+        "origin": "0x246c80",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245e4c",
+        "entry": "0x2d7050",
+        "origin": "0x246c84",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245eac",
+        "entry": "0x2d7a08",
+        "origin": "0x246c88",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245f0c",
+        "entry": "0x2484f0",
+        "origin": "0x246c8c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245f6c",
+        "entry": "0x2d55e0",
+        "origin": "0x246c90",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245fcc",
+        "entry": "0x2d89e0",
+        "origin": "0x246c94",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24602c",
+        "entry": "0x2c4768",
+        "origin": "0x246c98",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24608c",
+        "entry": "0x2c4944",
+        "origin": "0x246c9c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2460ec",
+        "entry": "0x2c4cdc",
+        "origin": "0x246ca0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24614c",
+        "entry": "0x2c50d4",
+        "origin": "0x246ca4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2461ac",
+        "entry": "0x2b47f0",
+        "origin": "0x246ca8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24622c",
+        "entry": "0x2d84e4",
+        "origin": "0x246cac",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24628c",
+        "entry": "0x2d6308",
+        "origin": "0x246cb0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2462ec",
+        "entry": "0x2d676c",
+        "origin": "0x246c80",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24634c",
+        "entry": "0x2d84e4",
+        "origin": "0x246cac",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2463ac",
+        "entry": "0x248584",
+        "origin": "0x246cb4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24640c",
+        "entry": "0x2d7050",
+        "origin": "0x246c84",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24646c",
+        "entry": "0x2d7a08",
+        "origin": "0x246c88",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2b8fa0",
+        "entry": "0x2b8ff8",
+        "origin": "0x2b975c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2f5c74",
+        "entry": "0x2f69f8",
+        "origin": "0x2f6640",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2fe340",
+        "entry": "0x2fe2c0",
+        "origin": "0x2fe44c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2fe6c4",
+        "entry": "0x2fe540",
+        "origin": "0x2fe91c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x322714",
+        "entry": "0x32363c",
+        "origin": "0x322fe4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3506fc",
+        "entry": "0x35057c",
+        "origin": "0x3508ec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3515d0",
+        "entry": "0x35129c",
+        "origin": "0x3516b8",
+        "kind": "reviewed-load"
+      },
+      {
+        "call": "0x352fb4",
+        "entry": [
+          "0x352bbc",
+          "0x352d4c"
+        ],
+        "origin": [
+          "0x3530f4",
+          "0x3530f8"
+        ],
+        "kind": "array"
+      },
+      {
+        "call": "0x353be0",
+        "entry": "0x354344",
+        "origin": "0x354354",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bfe60",
+        "entry": "0x3c3f98",
+        "origin": "0x3c0838",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bfee4",
+        "entry": "0x3c380c",
+        "origin": "0x3c084c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bff74",
+        "entry": "0x3c5c1c",
+        "origin": "0x3c0858",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bffa4",
+        "entry": "0x3c5ddc",
+        "origin": "0x3c0860",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bffd4",
+        "entry": "0x3c5e48",
+        "origin": "0x3c0868",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3c0248",
+        "entry": "0x3c39e0",
+        "origin": "0x3c0844",
+        "kind": "pool"
+      },
+      {
+        "call": "0x40a864",
+        "entry": "0x40a514",
+        "origin": "0x40a88c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x42747c",
+        "entry": "0x2402a0",
+        "origin": "0xc0a00cb4",
+        "kind": "descriptor"
+      },
+      {
+        "call": "0x427d8c",
+        "entry": "0x427c04",
+        "origin": "0x427e00",
+        "kind": "pool"
+      },
+      {
+        "call": "0x42fb98",
+        "entry": "0x43037c",
+        "origin": "0x4305f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x42fc90",
+        "entry": "0x430418",
+        "origin": "0x430608",
+        "kind": "pool"
+      }
+    ],
+    "32": [
+      {
+        "call": "0x23bc",
+        "entry": "0xdbac",
+        "origin": "0x2414",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14154",
+        "entry": "0x33658",
+        "origin": "0x14960",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14194",
+        "entry": "0x398bc",
+        "origin": "0x1496c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x141b4",
+        "entry": "0x39afc",
+        "origin": "0x14970",
+        "kind": "pool"
+      },
+      {
+        "call": "0x141d4",
+        "entry": "0xf6aa8",
+        "origin": "0x14978",
+        "kind": "pool"
+      },
+      {
+        "call": "0x141f4",
+        "entry": "0xfdd40",
+        "origin": "0x14980",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1426c",
+        "entry": "0x153dc",
+        "origin": "0x149a0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14290",
+        "entry": "0x156b4",
+        "origin": "0x149a8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x142b4",
+        "entry": "0x156b8",
+        "origin": "0x149b0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x142d4",
+        "entry": "0x157fc",
+        "origin": "0x149b8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x142f4",
+        "entry": "0x109d94",
+        "origin": "0x149c0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14340",
+        "entry": "0x343cbc",
+        "origin": "0x149d4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14360",
+        "entry": "0x343fd4",
+        "origin": "0x149dc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14380",
+        "entry": "0x3462b4",
+        "origin": "0x149e4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x143a8",
+        "entry": "0x341eb0",
+        "origin": "0x149ec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x143d0",
+        "entry": "0x34ca68",
+        "origin": "0x149f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x143f8",
+        "entry": "0x32ec38",
+        "origin": "0x149fc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14414",
+        "entry": null,
+        "origin": null,
+        "kind": "unknown"
+      },
+      {
+        "call": "0x14434",
+        "entry": "0x3414a4",
+        "origin": "0x14a08",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14454",
+        "entry": "0x32ddac",
+        "origin": "0x14a10",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14474",
+        "entry": "0x10048c",
+        "origin": "0x14a18",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14494",
+        "entry": "0x2f2ff8",
+        "origin": "0x14a20",
+        "kind": "pool"
+      },
+      {
+        "call": "0x144b4",
+        "entry": "0x2f337c",
+        "origin": "0x14a28",
+        "kind": "pool"
+      },
+      {
+        "call": "0x144d4",
+        "entry": "0x2ef998",
+        "origin": "0x14a30",
+        "kind": "pool"
+      },
+      {
+        "call": "0x144f4",
+        "entry": "0x395e38",
+        "origin": "0x14a38",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14514",
+        "entry": "0x3ea128",
+        "origin": "0x14a40",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14534",
+        "entry": "0x3ea1c0",
+        "origin": "0x14a48",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14554",
+        "entry": "0x39aa68",
+        "origin": "0x14a50",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14574",
+        "entry": "0x357278",
+        "origin": "0x14a58",
+        "kind": "pool"
+      },
+      {
+        "call": "0x14594",
+        "entry": "0x358ea4",
+        "origin": "0x14a60",
+        "kind": "pool"
+      },
+      {
+        "call": "0x145b4",
+        "entry": "0x3548ac",
+        "origin": "0x14a68",
+        "kind": "pool"
+      },
+      {
+        "call": "0x145d4",
+        "entry": "0x97cd8",
+        "origin": "0x14a70",
+        "kind": "pool"
+      },
+      {
+        "call": "0x153b8",
+        "entry": null,
+        "origin": null,
+        "kind": "unknown"
+      },
+      {
+        "call": "0x15b0c",
+        "entry": "0x15d24",
+        "origin": "0x16000",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f76c",
+        "entry": "0x62e38",
+        "origin": "0x201e4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f798",
+        "entry": "0x9fb0c",
+        "origin": "0x201ec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f7c4",
+        "entry": "0xe4c4c",
+        "origin": "0x201f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f7ec",
+        "entry": "0xc20ac",
+        "origin": "0x201fc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f818",
+        "entry": "0x17514",
+        "origin": "0x20204",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f844",
+        "entry": "0x1e6f0",
+        "origin": "0x2020c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f86c",
+        "entry": "0x1e6f0",
+        "origin": "0x2020c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f894",
+        "entry": "0xe01d0",
+        "origin": "0x20218",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f8c0",
+        "entry": "0xedb8c",
+        "origin": "0x20220",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f8e8",
+        "entry": "0x33d14",
+        "origin": "0x20228",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f914",
+        "entry": "0x9633c",
+        "origin": "0x20230",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f93c",
+        "entry": "0x281a0",
+        "origin": "0x20238",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f97c",
+        "entry": "0xa2034",
+        "origin": "0x20240",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f9a8",
+        "entry": "0xa2034",
+        "origin": "0x20240",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1f9d0",
+        "entry": "0x88fc4",
+        "origin": "0x20250",
+        "kind": "reviewed-load"
+      },
+      {
+        "call": "0x1f9fc",
+        "entry": "0x9ade8",
+        "origin": "0x20258",
+        "kind": "pool"
+      },
+      {
+        "call": "0x1fa28",
+        "entry": "0x22bd8",
+        "origin": "0x20260",
+        "kind": "pool"
+      },
+      {
+        "call": "0x25398",
+        "entry": "0x25268",
+        "origin": "0x25bc4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x26298",
+        "entry": "0x25558",
+        "origin": "0x25be0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x26c10",
+        "entry": "0x26a64",
+        "origin": "0x26dd8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x28638",
+        "entry": "0x28778",
+        "origin": "0x28db0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x28b5c",
+        "entry": "0x28c64",
+        "origin": "0x28dd0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2da18",
+        "entry": "0x2d91c",
+        "origin": "0x2da40",
+        "kind": "pool"
+      },
+      {
+        "call": "0x7eb70",
+        "entry": "0x7e294",
+        "origin": "0x7f640",
+        "kind": "pool"
+      },
+      {
+        "call": "0x7eba0",
+        "entry": "0x7ddfc",
+        "origin": "0x7f644",
+        "kind": "pool"
+      },
+      {
+        "call": "0xa3d54",
+        "entry": "0xaaae0",
+        "origin": "0xa4430",
+        "kind": "pool"
+      },
+      {
+        "call": "0xb52c4",
+        "entry": "0xb5724",
+        "origin": "0xb5b90",
+        "kind": "pool"
+      },
+      {
+        "call": "0xb5308",
+        "entry": "0xb677c",
+        "origin": "0xb5b98",
+        "kind": "pool"
+      },
+      {
+        "call": "0xdfee4",
+        "entry": "0x398bc",
+        "origin": "0xe0424",
+        "kind": "pool"
+      },
+      {
+        "call": "0xee6c4",
+        "entry": "0xee1d4",
+        "origin": "0xee974",
+        "kind": "reviewed-load"
+      },
+      {
+        "call": "0x11cee8",
+        "entry": "0x121d34",
+        "origin": "0x54c630",
+        "kind": "template"
+      },
+      {
+        "call": "0x11d06c",
+        "entry": "0x11f120",
+        "origin": "0x11d48c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x11d09c",
+        "entry": "0x11f590",
+        "origin": "0x11d490",
+        "kind": "pool"
+      },
+      {
+        "call": "0x11d0bc",
+        "entry": "0x120d0c",
+        "origin": "0x11d494",
+        "kind": "pool"
+      },
+      {
+        "call": "0x11d0dc",
+        "entry": "0x121930",
+        "origin": "0x11d498",
+        "kind": "pool"
+      },
+      {
+        "call": "0x126f5c",
+        "entry": "0x126f90",
+        "origin": "0x127080",
+        "kind": "pool"
+      },
+      {
+        "call": "0x198a24",
+        "entry": "0x52f0",
+        "origin": "0x43f91c",
+        "kind": "descriptor"
+      },
+      {
+        "call": "0x1b2260",
+        "entry": "0x1b20d8",
+        "origin": "0x1b23f4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x20c208",
+        "entry": null,
+        "origin": null,
+        "kind": "unknown"
+      },
+      {
+        "call": "0x2138a4",
+        "entry": "0x218778",
+        "origin": "0x2142cc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x224a10",
+        "entry": "0x223b18",
+        "origin": "0x224ac4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245d6c",
+        "entry": "0x2d5724",
+        "origin": "0x246cb8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245dcc",
+        "entry": "0x2d5c44",
+        "origin": "0x246cbc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245e2c",
+        "entry": "0x2d67ac",
+        "origin": "0x246cc0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245e8c",
+        "entry": "0x2d7090",
+        "origin": "0x246cc4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245eec",
+        "entry": "0x2d7a48",
+        "origin": "0x246cc8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245f4c",
+        "entry": "0x248530",
+        "origin": "0x246ccc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x245fac",
+        "entry": "0x2d5620",
+        "origin": "0x246cd0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24600c",
+        "entry": "0x2d8a20",
+        "origin": "0x246cd4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24606c",
+        "entry": "0x2c47a8",
+        "origin": "0x246cd8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2460cc",
+        "entry": "0x2c4984",
+        "origin": "0x246cdc",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24612c",
+        "entry": "0x2c4d1c",
+        "origin": "0x246ce0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24618c",
+        "entry": "0x2c5114",
+        "origin": "0x246ce4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2461ec",
+        "entry": "0x2b4830",
+        "origin": "0x246ce8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24626c",
+        "entry": "0x2d8524",
+        "origin": "0x246cec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2462cc",
+        "entry": "0x2d6348",
+        "origin": "0x246cf0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24632c",
+        "entry": "0x2d67ac",
+        "origin": "0x246cc0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24638c",
+        "entry": "0x2d8524",
+        "origin": "0x246cec",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2463ec",
+        "entry": "0x2485c4",
+        "origin": "0x246cf4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x24644c",
+        "entry": "0x2d7090",
+        "origin": "0x246cc4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2464ac",
+        "entry": "0x2d7a48",
+        "origin": "0x246cc8",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2b8fe0",
+        "entry": "0x2b9038",
+        "origin": "0x2b979c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2f5cac",
+        "entry": "0x2f6a30",
+        "origin": "0x2f6678",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2fe37c",
+        "entry": "0x2fe2fc",
+        "origin": "0x2fe488",
+        "kind": "pool"
+      },
+      {
+        "call": "0x2fe700",
+        "entry": "0x2fe57c",
+        "origin": "0x2fe958",
+        "kind": "pool"
+      },
+      {
+        "call": "0x322770",
+        "entry": "0x323698",
+        "origin": "0x323040",
+        "kind": "pool"
+      },
+      {
+        "call": "0x350758",
+        "entry": "0x3505d8",
+        "origin": "0x350948",
+        "kind": "pool"
+      },
+      {
+        "call": "0x35162c",
+        "entry": "0x3512f8",
+        "origin": "0x351714",
+        "kind": "reviewed-load"
+      },
+      {
+        "call": "0x353010",
+        "entry": [
+          "0x352c18",
+          "0x352da8"
+        ],
+        "origin": [
+          "0x353150",
+          "0x353154"
+        ],
+        "kind": "array"
+      },
+      {
+        "call": "0x353c3c",
+        "entry": "0x3543a0",
+        "origin": "0x3543b0",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bfe68",
+        "entry": "0x3c3fa0",
+        "origin": "0x3c0840",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bfeec",
+        "entry": "0x3c3814",
+        "origin": "0x3c0854",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bff7c",
+        "entry": "0x3c5c24",
+        "origin": "0x3c0860",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bffac",
+        "entry": "0x3c5de4",
+        "origin": "0x3c0868",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3bffdc",
+        "entry": "0x3c5e50",
+        "origin": "0x3c0870",
+        "kind": "pool"
+      },
+      {
+        "call": "0x3c0250",
+        "entry": "0x3c39e8",
+        "origin": "0x3c084c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x40a88c",
+        "entry": "0x40a53c",
+        "origin": "0x40a8b4",
+        "kind": "pool"
+      },
+      {
+        "call": "0x4274a4",
+        "entry": "0x2402e0",
+        "origin": "0xc0a00cb4",
+        "kind": "descriptor"
+      },
+      {
+        "call": "0x427db4",
+        "entry": "0x427c2c",
+        "origin": "0x427e28",
+        "kind": "pool"
+      },
+      {
+        "call": "0x42fbc0",
+        "entry": "0x4303a4",
+        "origin": "0x43061c",
+        "kind": "pool"
+      },
+      {
+        "call": "0x42fcb8",
+        "entry": "0x430440",
+        "origin": "0x430630",
+        "kind": "pool"
+      }
+    ]
+  },
+  "scope": "local candidates, not global proof; unmodeled stores and intervening calls may affect stack"
+}

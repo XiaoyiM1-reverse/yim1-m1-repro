@@ -1,0 +1,107 @@
+﻿slot,value,symbol,candidate,load candidates,call hints,review
+0x15da050,0x2ce8,dcache_drop,0x2ce8,ARM:015DA030:r3,ARM:015DA038,nearby-BX/BLX
+0x15dbc3c,0x26a64,worker_task,0x26a18,Thumb:015DBBFA:r5 Thumb:015DBC2A:r1,,load-only
+0x15dc2f0,0x1499cc,message_dispatch,0x149988,ARM:015DC2D0:r2,,load-only
+0x15e0b7c,0x1957ec,set_flg,0x1957ac,Thumb:015E0A5C:r2 Thumb:015E0ADE:r2,Thumb:015E0A5E Thumb:015E0AE0,nearby-BX/BLX
+0x15e6b54,0xa8d08,store_item,0xa8cd0,Thumb:015E6B2E:r7,Thumb:015E6B32,nearby-BX/BLX
+0x15e9210,0x12d890,timer_step,0x12d858,ARM:015E917C:r5,,load-only
+0x15e9218,0x12c8d8,mode_drawn,0x12c8a0,ARM:015E919C:r6,,load-only
+0x15e93b8,0x185880,wifi_state_text,0x18584c,Thumb:015E936A:r0,,load-only
+0x15e9e4c,0x185880,wifi_state_text,0x18584c,Thumb:015E9D62:r1 Thumb:015E9D76:r0,,load-only
+0x15ea790,0x2ea7c,record_sum,0x2ea30,,,no-load
+0x15ec134,0x14ea88,gui_store,0x14ea44,Thumb:015EC110:r3,Thumb:015EC112,nearby-BX/BLX
+0x15ec8c0,0x76410,count_job,0x763bc,Thumb:015EC89C:r0,,load-only
+0x15efadc,0x18db8c,memcpy,0x18db50,Thumb:015EFAD0:r3,Thumb:015EFAD2,nearby-BX/BLX
+0x15f3d6c,0x12c8d8,mode_drawn,0x12c8a0,Thumb:015F3D5A:r0,,load-only
+0x15f85d8,0x1639ec,ap_stop,0x1639b0,ARM:015F850C:r0,ARM:015F8510,nearby-BX/BLX
+0x15f9420,0x12a3ec,photo_draw,0x12a3b4,ARM:015F9160:r0 ARM:015F93E8:r0,,load-only
+0x15f9434,0x12d890,timer_step,0x12d858,ARM:015F9184:r0,,load-only
+0x15ff7fc,0x1957ec,set_flg,0x1957ac,Thumb:015FF45E:r2,Thumb:015FF460,nearby-BX/BLX
+0x160043c,0x14b544,touch_forget,0x14b500,Thumb:01600110:r0,Thumb:01600112,nearby-BX/BLX
+0x1600680,0x14b544,touch_forget,0x14b500,Thumb:0160060A:r0,Thumb:0160060C,nearby-BX/BLX
+0x1607978,0x79764,show_job,0x79714,Thumb:01607960:r2,,load-only
+0x160836c,0x195908,clr_flg,0x1958c8,ARM:016081F0:r5 ARM:01608278:r0 ARM:01608300:r2,ARM:0160820C ARM:01608294 ARM:01608308,nearby-BX/BLX
+0x1608370,0x198d44,sem_give,0x198d04,ARM:01608220:r5,,load-only
+0x16083c4,0x198ecc,sem_take,0x198e8c,ARM:01608384:r3,ARM:0160838C,nearby-BX/BLX
+0x160843c,0x1957ec,set_flg,0x1957ac,ARM:01608420:r2,ARM:01608430,nearby-BX/BLX
+0x16086d8,0x1999a4,rcv_msg,0x199964,ARM:016085EC:r3,ARM:016085F4,nearby-BX/BLX
+0x1608838,0x1959b4,wai_flg,0x195974,ARM:0160870C:r7,ARM:01608720,nearby-BX/BLX
+0x1608d6c,0x198ecc,sem_take,0x198e8c,ARM:01608C40:r3,ARM:01608C50,nearby-BX/BLX
+0x1608d74,0x199874,snd_msg,0x199834,ARM:01608C64:r2,ARM:01608C78,nearby-BX/BLX
+0x16096d0,0x26a64,worker_task,0x26a18,Thumb:01609372:r0,,load-only
+0x16096d4,0xdbac,first_task,0xdbac,Thumb:0160937C:r0,,load-only
+0x160b2f0,0x1957ec,set_flg,0x1957ac,ARM:0160B2C0:r2,ARM:0160B2D0,nearby-BX/BLX
+0x160b6c4,0x7d564,live_half_v / half_v,0x7d520,,,no-load
+0x160b6d4,0x7d668,live_shot / shot_v,0x7d624,,,no-load
+0x160b6e4,0x11da14,exposure_v,0x11d9e8,,,no-load
+0x160b6f4,0x121958,encoder_v,0x12192c,,,no-load
+0x160b704,0x121c08,sent_v,0x121bdc,,,no-load
+0x160b714,0x121eb4,live_append_v / closed_v,0x121e88,,,no-load
+0x160b724,0x121d58,next_v,0x121d2c,,,no-load
+0x160b734,0x4015cc,wanted_v,0x4015a4,,,no-load
+0x160b744,0x16448,burst_v,0x163f0,,,no-load
+0x160b754,0x12a324,bar_v,0x12a2ec,,,no-load
+0x160b760,0x15da354,author_bar_v,0x15da354,,,no-load
+0x160b764,0x12c9c4,bar_v,0x12c98c,,,no-load
+0x160b770,0x15da354,author_bar_v,0x15da354,,,no-load
+0x160b774,0x262f8,tick_v,0x262ac,,,no-load
+0x160b780,0x15da36c,author_tick_v,0x15da36c,,,no-load
+0x160b784,0x1320c0,tap_v,0x132088,,,no-load
+0x160b790,0x15da384,author_tap_v,0x15da384,,,no-load
+0x160b794,0xfe904,lvback_v,0xfe8d4,,,no-load
+0x160b7a4,0x10a304,off_v,0x10a2d4,,,no-load
+0x160c9e4,0x3e6664,film_code,0x3e6678,,,no-load
+0x160c9f4,0x3e5c18,film_grey / look_matrix_v,0x3e5c2c,,,no-load
+0x160ca04,0x3e6d9c,look_gamma_v,0x3e6db0,,,no-load
+0x160ca14,0x41464,converter,0x41418,,,no-load
+0x160ca24,0x44ad0,look_job_v,0x44a84,,,no-load
+0x160ca34,0x43710,look_reset_v,0x436c4,,,no-load
+0x160ca44,0x15a80c,look_set_v,0x15a7c8,,,no-load
+0x160ca74,0x14930c,open_page,0x1492c8,,,no-load
+0x160ca84,0x2eb70,look_text_v,0x2eb24,,,no-load
+0x160cb64,0x11f5f0,stamp_shot_v,0x11f5c4,,,no-load
+0x160cb74,0x121ad4,stamp_v,0x121aa8,,,no-load
+0x160d28c,0x1209c8,half_dev_v,0x12099c,,,no-load
+0x160d29c,0xf9c6c,half_main_v,0xf9c3c,,,no-load
+0x160d2ac,0x8f9bc,work_area_1,0x8f96c,,,no-load
+0x160d2b0,0x908c8,work_area_2,0x90878,,,no-load
+0x160d2b4,0x9d55c,work_area_4,0x9d508,,,no-load
+0x160d2bc,0x911e8,work_area_3,0x9118c,,,no-load
+0x160d4dc,0x14d68c,bitmap_draw,0x14d648,,,no-load
+0x160d4ec,0x14d6d0,draw_text,0x14d68c,,,no-load
+0x160d4fc,0x14d438,round_box,0x14d3f4,,,no-load
+0x160d644,0x132d9c,photo_msg,0x132d64,,,no-load
+0x160d654,0x5a4b8,filter_v,0x5a460,,,no-load
+0x160d664,0x5a530,filter_v,0x5a4d8,,,no-load
+0x160d674,0x37788,finder_v,0x37740,,,no-load
+0x160d684,0x11feb0,review,0x11fe84,,,no-load
+0x160d694,0x12e260,review_v,0x12e228,,,no-load
+0x160f8d4,0x12a3ec,photo_draw,0x12a3b4,,,no-load
+0x160f918,0x12a3ec,photo_draw,0x12a3b4,,,no-load
+0x160f920,0x12c8d8,mode_drawn,0x12c8a0,,,no-load
+0x160f92c,0x12919c,draw_wifi,0x129164,,,no-load
+0x160f930,0x128b00,draw_drive,0x128ac8,,,no-load
+0x160f940,0x12d890,timer_step,0x12d858,,,no-load
+0x160fa74,0x12a3ec,photo_draw,0x12a3b4,,,no-load
+0x160fff4,0x1499cc,message_dispatch,0x149988,,,no-load
+0x1610054,0x48ba8,glyph,0x48b5c,,,no-load
+0x16100c4,0x51e28,plane_word,0x51ddc,,,no-load
+0x1610194,0x38050,plane0_flip,0x38008,,,no-load
+0x1610824,0x26cf0,job_and_wait,0x26ca4,,,no-load
+0x1610900,0x26a64,worker_task,0x26a18,,,no-load
+0x161090c,0x25268,gui_messages,0x2521c,,,no-load
+0x1610918,0x28778,screen_entry,0x2872c,,,no-load
+0x1610930,0x323698,touch_driver,0x32363c,,,no-load
+0x1610b8c,0x336fc,live_append,0x336b4,,,no-load
+0x1610fec,0x7d564,live_half_v / half_v,0x7d520,,,no-load
+0x1610ffc,0x7d668,live_shot / shot_v,0x7d624,,,no-load
+0x161103c,0x95654,live_append_2,0x955f8,,,no-load
+0x161106c,0x121eb4,live_append_v / closed_v,0x121e88,,,no-load
+0x161107c,0x14f5b0,http_v / web_v,0x14f56c,,,no-load
+0x161108c,0x169290,portrait_text,0x169258,,,no-load
+0x161109c,0x17c358,tap_v,0x17c324,,,no-load
+0x16110bc,0x185e74,page_v,0x185e40,,,no-load
+0x16110d4,0x185880,wifi_state_text,0x18584c,ARM:01610C14:r1 ARM:01610CFC:r4,,load-only
+0x16110dc,0x3e5b98,film_chroma,0x3e5bac,,,no-load
+0x16110ec,0x3e5c18,film_grey / look_matrix_v,0x3e5c2c,,,no-load
+0x1611224,0x3e6664,film_code,0x3e6678,,,no-load

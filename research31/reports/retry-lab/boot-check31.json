@@ -1,0 +1,33 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "stock": "97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be",
+  "ipl_result": "jump to MAIN entry 0x0",
+  "segments": {
+    "text": {
+      "off": "0x2000",
+      "clen": "0x2f91f7",
+      "size": "0x43d410",
+      "va": "0x2000",
+      "used": "0x2f91f6",
+      "sha256": "5407062378f93e0dfb49555a132d5ca4485fcd3e5f53d8bb43902c469738b0dd"
+    },
+    "rodata": {
+      "off": "0x2fb800",
+      "clen": "0x3eef86",
+      "size": "0x57061c",
+      "va": "0x43f800",
+      "used": "0x3eef85",
+      "sha256": "a1e0b63c2b32d78bced15b320a18b8d8c6737686676e6848292281b6b9c285ba"
+    },
+    "data": {
+      "off": "0x6ea800",
+      "clen": "0x1c830",
+      "size": "0x52e50",
+      "va": "0xc09b0000",
+      "used": "0x1c82f",
+      "sha256": "895fc87dc320d70786b9136aff3a1ceea455b807f878f4bfa3f58d17d4f70ac1"
+    }
+  },
+  "starved": [],
+  "scope": "real 3.1-cn second-stage IPL unpack into simulated DRAM; no hardware flash"
+}

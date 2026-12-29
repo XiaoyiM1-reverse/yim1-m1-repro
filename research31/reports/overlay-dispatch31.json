@@ -1,0 +1,177 @@
+{
+  "scope": "unmodified overlay only; transfer instruction, not target function",
+  "counts": {
+    "stale": 20,
+    "unchanged": 8
+  },
+  "rows": [
+    {
+      "pc": "0x5611320",
+      "old": "0x191c10",
+      "candidate": "0x191bd4",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611328",
+      "old": "0x191bf0",
+      "candidate": "0x191bb4",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611330",
+      "old": "0x5384",
+      "candidate": "0x5384",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x5611338",
+      "old": "0x5394",
+      "candidate": "0x5394",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x561134c",
+      "old": "0x251e8",
+      "candidate": "0x2519c",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611354",
+      "old": "0x1967ec",
+      "candidate": "0x1967ac",
+      "result": "stale"
+    },
+    {
+      "pc": "0x561135c",
+      "old": "0x3350",
+      "candidate": "0x3350",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x5611364",
+      "old": "0xf06d0",
+      "candidate": "0xf06a0",
+      "result": "stale"
+    },
+    {
+      "pc": "0x561136c",
+      "old": "0x1ac74",
+      "candidate": "0x1ac28",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611374",
+      "old": "0x3155b8",
+      "candidate": "0x315560",
+      "result": "stale"
+    },
+    {
+      "pc": "0x561137c",
+      "old": "0x1acac",
+      "candidate": "0x1ac60",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611384",
+      "old": "0x1ac3c",
+      "candidate": "0x1abf0",
+      "result": "stale"
+    },
+    {
+      "pc": "0x561138c",
+      "old": "0x190b78",
+      "candidate": "0x190b3c",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611394",
+      "old": "0x15fb60",
+      "candidate": "0x15fb1c",
+      "result": "stale"
+    },
+    {
+      "pc": "0x56113a8",
+      "old": "0x2ce8",
+      "candidate": "0x2ce8",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x56113b0",
+      "old": "0x31535c",
+      "candidate": "0x315304",
+      "result": "stale"
+    },
+    {
+      "pc": "0x56113b8",
+      "old": "0x290d0",
+      "candidate": "0x29084",
+      "result": "stale"
+    },
+    {
+      "pc": "0x56113f0",
+      "old": "0x38014",
+      "candidate": "0x37fcc",
+      "result": "stale"
+    },
+    {
+      "pc": "0x56113f8",
+      "old": "0x215ef0",
+      "candidate": "0x215eb0",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611400",
+      "old": "0x2eac",
+      "candidate": "0x2eac",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x5611408",
+      "old": "0x3048",
+      "candidate": "0x3048",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x5611410",
+      "old": "0x312c",
+      "candidate": "0x312c",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x5611418",
+      "old": "0x33e0",
+      "candidate": "0x33e0",
+      "result": "unchanged"
+    },
+    {
+      "pc": "0x5611428",
+      "old": "0x4b5b8",
+      "candidate": "0x4b56c",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611430",
+      "old": "0x14d730",
+      "candidate": "0x14d6ec",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611438",
+      "old": "0x51e28",
+      "candidate": "0x51ddc",
+      "result": "stale"
+    },
+    {
+      "pc": "0x5611440",
+      "old": "0x14c108",
+      "candidate": "0x14c0c4",
+      "result": "stale"
+    },
+    {
+      "pc": "0x56115a4",
+      "old": "0x26c8c",
+      "candidate": "0x26c40",
+      "result": "stale"
+    }
+  ]
+}

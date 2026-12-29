@@ -1,0 +1,105 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "code": "43c550fd47fa60cbb2dc0afc2b81a5b187c74e77e8839fbd88ea5087295d69f8",
+  "cases": [
+    {
+      "cut": "0x0",
+      "arg": 1,
+      "blocked": false,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x0",
+      "arg": 15,
+      "blocked": false,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a45c",
+      "arg": 1,
+      "blocked": false,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a45c",
+      "arg": 15,
+      "blocked": false,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x164e800",
+      "arg": 1,
+      "blocked": false,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x164e800",
+      "arg": 15,
+      "blocked": false,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x2000800",
+      "arg": 1,
+      "blocked": false,
+      "drained": 0,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x2000800",
+      "arg": 15,
+      "blocked": false,
+      "drained": 0,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a464",
+      "arg": 1,
+      "blocked": true,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a464",
+      "arg": 15,
+      "blocked": true,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a480",
+      "arg": 1,
+      "blocked": true,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a480",
+      "arg": 15,
+      "blocked": true,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a4fc",
+      "arg": 1,
+      "blocked": true,
+      "drained": 1,
+      "reclaimed": true
+    },
+    {
+      "cut": "0x5a4fc",
+      "arg": 15,
+      "blocked": true,
+      "drained": 1,
+      "reclaimed": true
+    }
+  ],
+  "scope": "manual lock handoff and external lock recovery, single UI producer, explicit reconciliation after overwrite"
+}

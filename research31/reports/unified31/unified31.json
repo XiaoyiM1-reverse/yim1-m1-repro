@@ -1,0 +1,27 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "module": "7bf62a88de2e3237b3d531d02b7d5d25da6bfd7a0dcf4b894933338731056a34",
+  "adrp31": "91a6c2999f598f8acb9ffda341e070c135980a826f591b422d1c4f9afbb260f8",
+  "guard_worker": "0x164e8cc",
+  "guard_sha256": "10b888147b9b94b587e26153c5b817764cab596407321c90d12e8981f81dd823",
+  "remaining_ext_bytes": 5320,
+  "adrp_trampolines": 28,
+  "adrp_arith_pairs": 5,
+  "regression_paths": {
+    "settings": 286,
+    "worker": 285,
+    "playback": 285,
+    "bad-initializer": 18,
+    "timeout": 271,
+    "old": 6,
+    "tail-corrupt": 6
+  },
+  "pairing": {
+    "old": 3,
+    "mixed-32-adrp": 5,
+    "match-31-adrp": 0
+  },
+  "epoch_preempt_count": 8,
+  "adrp_init_cases": 16,
+  "scope": "UNIFIED pure-3.1 candidate (retry-lab firmware + epoch/wifi-guard ext + overlay-guard + checksummed pure-3.1 ADRP); offline simulation only"
+}

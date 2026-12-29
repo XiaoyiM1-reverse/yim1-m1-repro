@@ -1,0 +1,41 @@
+{
+  "results": {
+    "31": {
+      "0x14414": [
+        "0x346258"
+      ],
+      "0x153b8": [
+        "0xf5c74",
+        "0xf5d20",
+        "0x34faa0"
+      ],
+      "0x20c1c8": [
+        "0x20a0fc",
+        "0x20bec4",
+        "0x20bec8",
+        "0x20be04",
+        "0x20bfb4",
+        "0x20becc"
+      ]
+    },
+    "32": {
+      "0x14414": [
+        "0x3462b4"
+      ],
+      "0x153b8": [
+        "0xf5ca4",
+        "0xf5d50",
+        "0x34fafc"
+      ],
+      "0x20c208": [
+        "0x20a13c",
+        "0x20bf04",
+        "0x20bf08",
+        "0x20be44",
+        "0x20bff4",
+        "0x20bf0c"
+      ]
+    }
+  },
+  "scope": "shared caller cases, preserved r7 under mocked calls, six static table entries; not indirect reachability"
+}

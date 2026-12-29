@@ -1,0 +1,112 @@
+{
+  "input": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+  "origins": {
+    "0x5606284": {
+      "kind": "argument",
+      "defs": [
+        "0x560626c"
+      ]
+    },
+    "0x56065d8": {
+      "kind": "object",
+      "defs": [
+        "0x56065bc"
+      ]
+    },
+    "0x560664c": {
+      "kind": "object",
+      "defs": [
+        "0x5606638"
+      ]
+    },
+    "0x55f33d4": {
+      "kind": "stack",
+      "defs": [
+        "0x55f3394"
+      ]
+    },
+    "0x55f4668": {
+      "kind": "stack",
+      "defs": [
+        "0x55f462c"
+      ]
+    },
+    "0x55f6b18": {
+      "kind": "conditional",
+      "defs": [
+        "0x55f6b08",
+        "0x55f6b14"
+      ]
+    },
+    "0x5605a8c": {
+      "kind": "object",
+      "defs": [
+        "0x5605a74"
+      ]
+    },
+    "0x55fce58": {
+      "kind": "object",
+      "defs": [
+        "0x55fce30"
+      ]
+    },
+    "0x560c454": {
+      "kind": "conditional",
+      "defs": [
+        "0x560c444",
+        "0x560c450"
+      ]
+    }
+  },
+  "observations": [
+    [
+      "0x55f6af8",
+      0,
+      "0x55f6b1c",
+      null
+    ],
+    [
+      "0x55f6af8",
+      1,
+      "0x55f6b18",
+      "0x4283ec"
+    ],
+    [
+      "0x55f6af8",
+      2,
+      "0x55f6b18",
+      "0x35039c"
+    ],
+    [
+      "0x55f6af8",
+      3,
+      "0x55f6b1c",
+      null
+    ],
+    [
+      "0x560c41c",
+      0,
+      "0x560c460",
+      null
+    ],
+    [
+      "0x560c41c",
+      1,
+      "0x560c454",
+      "0x4283ec"
+    ],
+    [
+      "0x560c41c",
+      2,
+      "0x560c454",
+      "0x35039c"
+    ],
+    [
+      "0x560c41c",
+      3,
+      "0x560c458",
+      null
+    ]
+  ],
+  "scope": "stock overlay fragments only; unresolved callback values remain unknown"
+}

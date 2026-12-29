@@ -1,0 +1,18 @@
+[
+  {
+    "corrupt": true,
+    "writes": 0,
+    "mocks": [
+      "0x191bb4"
+    ]
+  },
+  {
+    "corrupt": false,
+    "writes": 21,
+    "mocks": [
+      "0x191bb4",
+      "0x5118",
+      "0x515c"
+    ]
+  }
+]

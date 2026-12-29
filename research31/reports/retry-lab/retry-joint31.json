@@ -1,0 +1,51 @@
+{
+  "candidate": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "reference": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "outputs": {
+    "baseline": {
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "events": {
+        "settings": 286,
+        "playback": 285,
+        "worker": 285,
+        "timeout": 271,
+        "bad-initializer": 18,
+        "old": 6,
+        "tail-corrupt": 6
+      },
+      "checks": {
+        "extension-timeout31.json": "e8c53785b53b29fd26f16fa791e899365faf23273616bf00732b311b1cc61283",
+        "extensionboot31.json": "898b9334b7ec3b119bc95d9e16554714eecf401587beb5d451c34e584ee48006",
+        "group-check31.json": "12c03896ca6dd26b694bc22c9f5670a0fddda38f23ad4a03ea025b9783a277ad",
+        "jobs31.json": "e7921a939e56e8893c4a4021082148c8c3f0d51c9d2a7808a28fb2688e9b2a7e",
+        "playback31.json": "af528dfa1e817d89643a0accfe7bc84253645834f0136e0e8157c6475705499f",
+        "settings31.json": "1377fc51a48b2b62a36b84f5962489e0f8a54a4132761058907002196b234f55",
+        "task31.json": "f3b4966805906b3ceeb4f63be26b074a19c721661a3f8bde4c07521a5f54ead3",
+        "tick31.json": "a217db445c46e678c3c17e218f300957ba1f0ff5467ba15c9b6990321fe63c03"
+      }
+    },
+    "model": {
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "events": {
+        "settings": 286,
+        "playback": 285,
+        "worker": 285,
+        "timeout": 271,
+        "bad-initializer": 18,
+        "old": 6,
+        "tail-corrupt": 6
+      },
+      "checks": {
+        "extension-timeout31.json": "e8c53785b53b29fd26f16fa791e899365faf23273616bf00732b311b1cc61283",
+        "extensionboot31.json": "898b9334b7ec3b119bc95d9e16554714eecf401587beb5d451c34e584ee48006",
+        "group-check31.json": "12c03896ca6dd26b694bc22c9f5670a0fddda38f23ad4a03ea025b9783a277ad",
+        "jobs31.json": "e7921a939e56e8893c4a4021082148c8c3f0d51c9d2a7808a28fb2688e9b2a7e",
+        "playback31.json": "af528dfa1e817d89643a0accfe7bc84253645834f0136e0e8157c6475705499f",
+        "settings31.json": "1377fc51a48b2b62a36b84f5962489e0f8a54a4132761058907002196b234f55",
+        "task31.json": "f3b4966805906b3ceeb4f63be26b074a19c721661a3f8bde4c07521a5f54ead3",
+        "tick31.json": "a217db445c46e678c3c17e218f300957ba1f0ff5467ba15c9b6990321fe63c03"
+      }
+    }
+  },
+  "scope": "decoded ARM with OS/file/UI mocks; only first queue pointer normalized for comparison"
+}

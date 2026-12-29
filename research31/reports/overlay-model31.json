@@ -1,0 +1,44 @@
+{
+  "original": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+  "model": "7d089f6f92cb6794856b6cc530f4b16ebdb9b3214c9808210861dc1ba58c211e",
+  "changed": 73,
+  "entries": [
+    [
+      "original",
+      9,
+      1,
+      "0x191bf0"
+    ],
+    [
+      "original",
+      8,
+      0,
+      "0x191bf0"
+    ],
+    [
+      "original",
+      8,
+      1,
+      "0x55f92cc"
+    ],
+    [
+      "simulated",
+      9,
+      1,
+      "0x191bb4"
+    ],
+    [
+      "simulated",
+      8,
+      0,
+      "0x191bb4"
+    ],
+    [
+      "simulated",
+      8,
+      1,
+      "0x55f92cc"
+    ]
+  ],
+  "scope": "simulation only; checksum intentionally invalid; no target execution or module integration"
+}

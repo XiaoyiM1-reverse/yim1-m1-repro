@@ -1,0 +1,57 @@
+{
+  "scope": "RAM model only; distinguishes three known builds; does not verify overlay bytes on camera",
+  "baseline": "b62eb9534bfb78c8415bfa8e29604550b03eea6d1559df668c84e09e8e079b39",
+  "variants": {
+    "legacy": "b62eb9534bfb78c8415bfa8e29604550b03eea6d1559df668c84e09e8e079b39",
+    "tagged-original": "d7f435cad47e2b38f0a3a499a63fdf820c7cfa1dbe2a2fd675a0e4e5fd799758",
+    "tagged-model": "31464ec08c375e32336e6b98d63bcec6c98e4bcce39013213a7db265b6436772"
+  },
+  "matrix": [
+    [
+      "legacy",
+      "legacy",
+      0
+    ],
+    [
+      "legacy",
+      "tagged-original",
+      3
+    ],
+    [
+      "legacy",
+      "tagged-model",
+      3
+    ],
+    [
+      "tagged-original",
+      "legacy",
+      3
+    ],
+    [
+      "tagged-original",
+      "tagged-original",
+      0
+    ],
+    [
+      "tagged-original",
+      "tagged-model",
+      3
+    ],
+    [
+      "tagged-model",
+      "legacy",
+      3
+    ],
+    [
+      "tagged-model",
+      "tagged-original",
+      3
+    ],
+    [
+      "tagged-model",
+      "tagged-model",
+      0
+    ]
+  ],
+  "header_preserving_mismatch": "accepted by existing worker, HOLD"
+}

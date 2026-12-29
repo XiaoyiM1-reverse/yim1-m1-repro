@@ -1,0 +1,38 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "module": "7bf62a88de2e3237b3d531d02b7d5d25da6bfd7a0dcf4b894933338731056a34",
+  "wifi_guard_cases": {
+    "busy": [
+      "scan",
+      "enter"
+    ],
+    "page": [
+      "scan",
+      "enter"
+    ],
+    "mode": [
+      "scan",
+      "enter"
+    ],
+    "replacement": [
+      "scan",
+      "enter"
+    ],
+    "other-id": [
+      "scan",
+      "enter"
+    ],
+    "negative": [
+      "scan",
+      "enter"
+    ]
+  },
+  "usb_transitions": 16,
+  "suspend_decoder": {
+    "entry": "0x323928",
+    "clen": 116784,
+    "size": 339536,
+    "sha256": "895fc87dc320d70786b9136aff3a1ceea455b807f878f4bfa3f58d17d4f70ac1"
+  },
+  "scope": "unified pure-3.1 pair: 6 Wi-Fi guard + 16 USB 4x4 transitions + real 3.1-cn .data suspend decoder"
+}

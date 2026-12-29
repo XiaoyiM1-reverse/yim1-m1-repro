@@ -1,0 +1,123 @@
+{
+  "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "cases": {
+    "content-mismatch": {
+      "trace": [
+        [
+          "0x164e4dc",
+          5
+        ],
+        [
+          "0x15f7a3c",
+          1
+        ],
+        [
+          "0x15f7a52",
+          2
+        ],
+        [
+          "0x15f7a66",
+          3
+        ],
+        [
+          "0x15f7ab2",
+          4
+        ],
+        [
+          "compared-through",
+          "0x456459e0"
+        ],
+        [
+          "0x15f7b24",
+          6
+        ],
+        [
+          "compared-through",
+          "0x4164ff00"
+        ],
+        [
+          "0x164e580",
+          5
+        ]
+      ],
+      "premature": false,
+      "final": 5
+    },
+    "valid": {
+      "trace": [
+        [
+          "0x164e4dc",
+          5
+        ],
+        [
+          "0x15f7a3c",
+          1
+        ],
+        [
+          "0x15f7a52",
+          2
+        ],
+        [
+          "0x15f7a66",
+          3
+        ],
+        [
+          "0x15f7ab2",
+          4
+        ],
+        [
+          "compared-through",
+          "0x456459e0"
+        ],
+        [
+          "0x15f7b24",
+          6
+        ],
+        [
+          "compared-through",
+          "0x4164ff00"
+        ],
+        [
+          "compared-through",
+          "0x416a58e0"
+        ],
+        [
+          "compared-through",
+          "0x456459e0"
+        ],
+        [
+          "0x164e580",
+          0
+        ]
+      ],
+      "premature": false,
+      "final": 0
+    },
+    "short": {
+      "trace": [
+        [
+          "0x164e4dc",
+          5
+        ],
+        [
+          "0x15f7a3c",
+          1
+        ],
+        [
+          "0x15f7a52",
+          2
+        ],
+        [
+          "0x15f7a66",
+          3
+        ],
+        [
+          "0x15f7ab2",
+          4
+        ]
+      ],
+      "premature": false,
+      "final": 4
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "firmware": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "baseline": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+  "model": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "original": "a48744ebf2e7f8c4fe895f8ddd7b4823dab82b7307acb19a185e31684579cc7a",
+  "runtime": "3bcdc1588d8678edbbd856a9f5139a8db6852418c624721c1ba500c3a5dd6d84",
+  "writes": {
+    "baseline:settings": 42,
+    "baseline:playback": 42,
+    "baseline:worker": 42,
+    "model:settings": 42,
+    "model:playback": 42,
+    "model:worker": 42
+  },
+  "changed_bytes": 137,
+  "changed_words": 39,
+  "scope": "CPU1 resource buffer after module entry, not device-side CPU2 copy, execution or DMA"
+}

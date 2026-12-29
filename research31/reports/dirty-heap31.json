@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "path": "settings",
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "fill": 165,
+      "written": 9043,
+      "uninitialized": [],
+      "bss": "5321b503f988330132e3ee2584ad36186c12ca87ac8b7a99069fd7bc37788132"
+    },
+    {
+      "path": "settings",
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "fill": 90,
+      "written": 9043,
+      "uninitialized": [],
+      "bss": "5321b503f988330132e3ee2584ad36186c12ca87ac8b7a99069fd7bc37788132"
+    },
+    {
+      "path": "settings",
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "fill": 165,
+      "written": 9043,
+      "uninitialized": [],
+      "bss": "5321b503f988330132e3ee2584ad36186c12ca87ac8b7a99069fd7bc37788132"
+    },
+    {
+      "path": "settings",
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "fill": 90,
+      "written": 9043,
+      "uninitialized": [],
+      "bss": "5321b503f988330132e3ee2584ad36186c12ca87ac8b7a99069fd7bc37788132"
+    },
+    {
+      "path": "playback",
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "fill": 165,
+      "written": 8990,
+      "uninitialized": [],
+      "bss": "ffc0ab7343592649ece79a09174ff08ecb3f67fe6484d1900e46a83cc4615296"
+    },
+    {
+      "path": "playback",
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "fill": 90,
+      "written": 8990,
+      "uninitialized": [],
+      "bss": "ffc0ab7343592649ece79a09174ff08ecb3f67fe6484d1900e46a83cc4615296"
+    },
+    {
+      "path": "playback",
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "fill": 165,
+      "written": 8990,
+      "uninitialized": [],
+      "bss": "ffc0ab7343592649ece79a09174ff08ecb3f67fe6484d1900e46a83cc4615296"
+    },
+    {
+      "path": "playback",
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "fill": 90,
+      "written": 8990,
+      "uninitialized": [],
+      "bss": "ffc0ab7343592649ece79a09174ff08ecb3f67fe6484d1900e46a83cc4615296"
+    },
+    {
+      "path": "worker",
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "fill": 165,
+      "written": 8702,
+      "uninitialized": [],
+      "bss": "2c95676099d6977451468e79ceb0e2cca1b80594d65ed2946bb3f46dc7aa0dc8"
+    },
+    {
+      "path": "worker",
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "fill": 90,
+      "written": 8702,
+      "uninitialized": [],
+      "bss": "2c95676099d6977451468e79ceb0e2cca1b80594d65ed2946bb3f46dc7aa0dc8"
+    },
+    {
+      "path": "worker",
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "fill": 165,
+      "written": 8702,
+      "uninitialized": [],
+      "bss": "2c95676099d6977451468e79ceb0e2cca1b80594d65ed2946bb3f46dc7aa0dc8"
+    },
+    {
+      "path": "worker",
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "fill": 90,
+      "written": 8702,
+      "uninitialized": [],
+      "bss": "2c95676099d6977451468e79ceb0e2cca1b80594d65ed2946bb3f46dc7aa0dc8"
+    }
+  ],
+  "scope": "host-prefilled heap; CPU accesses in extension BSS and MTA during three mock paths; host writes not traced"
+}

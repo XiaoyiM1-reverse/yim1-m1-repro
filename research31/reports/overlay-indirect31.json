@@ -1,0 +1,768 @@
+{
+  "sha256": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+  "rows": [
+    {
+      "pc": "0x5611344",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x15e09bd",
+      "origin": "0x5611348",
+      "kind": "main",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56113a0",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x15e6ac9",
+      "origin": "0x56113a4",
+      "kind": "main",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56113c4",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55f95d5",
+      "origin": "0x56113c8",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56113d0",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc5c9",
+      "origin": "0x56113d4",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56113dc",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55f9855",
+      "origin": "0x56113e0",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56113e8",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc605",
+      "origin": "0x56113ec",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x561144c",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x15f2cbd",
+      "origin": "0x5611450",
+      "kind": "main",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611548",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc7b9",
+      "origin": "0x561154c",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611554",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc69d",
+      "origin": "0x5611558",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611560",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc651",
+      "origin": "0x5611564",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x561156c",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc729",
+      "origin": "0x5611570",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611578",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc749",
+      "origin": "0x561157c",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611584",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc6bd",
+      "origin": "0x5611588",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611590",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x55fc7ad",
+      "origin": "0x5611594",
+      "kind": "overlay",
+      "source": "pool"
+    },
+    {
+      "pc": "0x561159c",
+      "op": "bx ip",
+      "basis": "strict",
+      "target": "0x15e71f1",
+      "origin": "0x56115a0",
+      "kind": "main",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611454",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f9700",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x5611460",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f9714",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x561146c",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f095c",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x5611478",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f9820",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x5611484",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f9844",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x5611490",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f0964",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x561149c",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x560db08",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x55f1310",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x55f14a8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5606284",
+      "op": "blx r4",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x56065d8",
+      "op": "blx ip",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x56114a8",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb2a8",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x5611514",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb738",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560c608",
+      "op": "blx r5",
+      "basis": "strict",
+      "target": "0x163a54",
+      "origin": "0x560cdcc",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c624",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x163a54",
+      "origin": "0x560cdcc",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c640",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x14e7d4",
+      "origin": "0x560cdd8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c678",
+      "op": "blx r0",
+      "basis": "strict",
+      "target": "0x34f840",
+      "origin": "0x560c674",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x560c72c",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560ce00",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c1a0",
+      "op": "blx sl",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560c1f0",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c1e0",
+      "op": "blx sl",
+      "basis": "AAPCS",
+      "target": "0x18db8c",
+      "origin": "0x560c1f0",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560d6f8",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560d7f4",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560d774",
+      "op": "blx r0",
+      "basis": "strict",
+      "target": "0x4283ec",
+      "origin": "0x560d800",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560664c",
+      "op": "blx ip",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x55f6a94",
+      "op": "blx r8",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x55f6b84",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56114c0",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f0960",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560d94c",
+      "op": "blx r7",
+      "basis": "AAPCS",
+      "target": "0x2c9c",
+      "origin": "0x560d930",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x560c584",
+      "op": "blx r7",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560c5a8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560cf3c",
+      "op": "blx r3",
+      "basis": "strict",
+      "target": "0x42fe64",
+      "origin": "0x560cfb8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560cf84",
+      "op": "blx fp",
+      "basis": "AAPCS",
+      "target": "0x42ff98",
+      "origin": "0x560cf1c",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x560c0cc",
+      "op": "blx sl",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560c134",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c120",
+      "op": "blx sl",
+      "basis": "AAPCS",
+      "target": "0x18db8c",
+      "origin": "0x560c134",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560be7c",
+      "op": "blx sl",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560becc",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560beb8",
+      "op": "blx sl",
+      "basis": "AAPCS",
+      "target": "0x18db8c",
+      "origin": "0x560becc",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c274",
+      "op": "blx r3",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560c290",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56106b4",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x5610858",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560bf6c",
+      "op": "blx fp",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560bfb0",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5610a18",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x5610a64",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5610a34",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x5610a64",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560d784",
+      "op": "blx r0",
+      "basis": "strict",
+      "target": "0x35039c",
+      "origin": "0x560d780",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x560d7d4",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x14e7d4",
+      "origin": "0x560d804",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x55f33d4",
+      "op": "blx r8",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x56114d8",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb528",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x56114e4",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb538",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x56114f0",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb558",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x56114fc",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb60c",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560d428",
+      "op": "blx r3",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560d614",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560f210",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x560f3a8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5610734",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x5610858",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56106d8",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x5610858",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560f5fc",
+      "op": "blx r8",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560f6a8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x55f4668",
+      "op": "blx sb",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x55f6b18",
+      "op": "blx r0",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x55f6b3c",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x14e7d4",
+      "origin": "0x55f6b8c",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56114b4",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb2e4",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x5611520",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb818",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560c990",
+      "op": "blx r6",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560ce00",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560f33c",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x560f3a8",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611508",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55f0a10",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560c390",
+      "op": "blx r3",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560c408",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c3b0",
+      "op": "blx r3",
+      "basis": "strict",
+      "target": "0x18db8c",
+      "origin": "0x560c408",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560ca74",
+      "op": "blx r6",
+      "basis": "strict",
+      "target": "0x428170",
+      "origin": "0x560ce3c",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560ca7c",
+      "op": "blx r0",
+      "basis": "AAPCS",
+      "target": "0x4283ec",
+      "origin": "0x560ca78",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x5611538",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x560daec",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560d0d4",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1967ec",
+      "origin": "0x560d11c",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5605a8c",
+      "op": "blx r7",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x55fce58",
+      "op": "blx ip",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x56114cc",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x55fb32c",
+      "source": "interworking veneer"
+    },
+    {
+      "pc": "0x560c470",
+      "op": "blx r6",
+      "basis": "AAPCS",
+      "target": "0x428170",
+      "origin": "0x560c52c",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c478",
+      "op": "blx r0",
+      "basis": "AAPCS",
+      "target": "0x4281d8",
+      "origin": "0x560c474",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x560c480",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560c528",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x560c454",
+      "op": "blx r0",
+      "basis": "unknown"
+    },
+    {
+      "pc": "0x560c45c",
+      "op": "blx r5",
+      "basis": "AAPCS",
+      "target": "0x1967ec",
+      "origin": "0x560c528",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x56111e4",
+      "op": "blx r0",
+      "basis": "strict",
+      "target": "0x1b07dc",
+      "origin": "0x56111e0",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x5611268",
+      "op": "blx r1",
+      "basis": "strict",
+      "target": "0x1c91b0",
+      "origin": "0x561131c",
+      "kind": "stock",
+      "source": "pool"
+    },
+    {
+      "pc": "0x5611280",
+      "op": "blx r4",
+      "basis": "AAPCS",
+      "target": "0x1b0860",
+      "origin": "0x56111dc",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x56112b0",
+      "op": "blx r4",
+      "basis": "AAPCS",
+      "target": "0x1b0860",
+      "origin": "0x56111dc",
+      "kind": "stock",
+      "source": "arithmetic"
+    },
+    {
+      "pc": "0x561152c",
+      "op": "bx pc",
+      "basis": "two-instruction mock CPU",
+      "kind": "overlay",
+      "target": "0x560dad0",
+      "source": "interworking veneer"
+    }
+  ]
+}

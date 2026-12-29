@@ -1,0 +1,174 @@
+{
+  "module": "eb7e1ab8ac800d388e1520f13dc2c843500882f33fb9c59c8bfecd7998d05472",
+  "results": {
+    "baseline": [
+      {
+        "mode": 4,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "stop",
+          "lower-failure",
+          "stop"
+        ]
+      },
+      {
+        "mode": 8,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "encoder-stop",
+          50,
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "encoder-stop",
+          50,
+          "stop",
+          "lower-failure",
+          "encoder-stop",
+          50,
+          "stop"
+        ]
+      },
+      {
+        "mode": 5,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "stop",
+          "lower-failure",
+          "stop"
+        ]
+      },
+      {
+        "mode": 13,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "stop",
+          "lower-failure",
+          "stop"
+        ]
+      }
+    ],
+    "model": [
+      {
+        "mode": 4,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "stop",
+          "lower-failure",
+          "stop"
+        ]
+      },
+      {
+        "mode": 8,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "encoder-stop",
+          50,
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "encoder-stop",
+          50,
+          "stop",
+          "lower-failure",
+          "encoder-stop",
+          50,
+          "stop"
+        ]
+      },
+      {
+        "mode": 5,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "stop",
+          "lower-failure",
+          "stop"
+        ]
+      },
+      {
+        "mode": 13,
+        "after_error": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          "lower-failure",
+          "stop"
+        ],
+        "services": [
+          "lower-failure",
+          "stop",
+          "lower-failure",
+          "stop"
+        ]
+      }
+    ]
+  },
+  "scope": "lower open service forced failure, stop mocked"
+}

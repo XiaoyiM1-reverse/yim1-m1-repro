@@ -1,0 +1,442 @@
+{
+  "firmware": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "baseline": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+  "model": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "cases": {
+    "baseline": {
+      "post-error": {
+        "immediate": true,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd1": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd2": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "system": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "osd": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "missing": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "file_open",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "short": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "read-error": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd1:observed": {
+        "immediate": true,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd2:observed": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "system:observed": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "osd:observed": {
+        "immediate": true,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      }
+    },
+    "model": {
+      "post-error": {
+        "immediate": true,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd1": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd2": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "system": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "osd": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "missing": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "file_open",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "short": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "read-error": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd1:observed": {
+        "immediate": true,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "sd2:observed": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "system:observed": {
+        "immediate": false,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      },
+      "osd:observed": {
+        "immediate": true,
+        "entry": 1,
+        "calls": [
+          "work_post",
+          "work_post",
+          "file_open",
+          "file_size",
+          "dcache_clean",
+          "file_read",
+          "file_close",
+          "dcache_drop",
+          "dcache_drop",
+          "icache_flush",
+          "entry"
+        ]
+      }
+    }
+  },
+  "scope": "manual queue; SD readiness reset is a simulated state change, not hardware removal"
+}

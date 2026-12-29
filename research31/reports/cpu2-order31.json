@@ -1,0 +1,56 @@
+{
+  "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "cases": {
+    "before-init": {
+      "target": "a48744ebf2e7f8c4fe895f8ddd7b4823dab82b7307acb19a185e31684579cc7a",
+      "source": "3bcdc1588d8678edbbd856a9f5139a8db6852418c624721c1ba500c3a5dd6d84",
+      "copies": [
+        [
+          3231719684,
+          4459520,
+          44
+        ],
+        [
+          3754491904,
+          4460032,
+          945664
+        ]
+      ],
+      "services": [
+        "0x42ec18",
+        "0x42cca0",
+        "0x42d2fc",
+        "0x5384",
+        "0x5394",
+        "0x5384",
+        "0x5394"
+      ]
+    },
+    "after-init": {
+      "target": "3bcdc1588d8678edbbd856a9f5139a8db6852418c624721c1ba500c3a5dd6d84",
+      "source": "3bcdc1588d8678edbbd856a9f5139a8db6852418c624721c1ba500c3a5dd6d84",
+      "copies": [
+        [
+          3231719684,
+          4459520,
+          44
+        ],
+        [
+          3754491904,
+          4460032,
+          945664
+        ]
+      ],
+      "services": [
+        "0x42ec18",
+        "0x42cca0",
+        "0x42d2fc",
+        "0x5384",
+        "0x5394",
+        "0x5384",
+        "0x5394"
+      ]
+    }
+  },
+  "scope": "two forced CPU1 orders; three configuration services and interrupt state simulated; hardware start excluded"
+}

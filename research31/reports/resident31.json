@@ -1,0 +1,10 @@
+{
+  "module": "b62eb9534bfb78c8415bfa8e29604550b03eea6d1559df668c84e09e8e079b39",
+  "overlay": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+  "writes": {
+    "settings": [],
+    "playback": [],
+    "worker": []
+  },
+  "scope": "sampled CPU writes only, not DMA or concurrency"
+}

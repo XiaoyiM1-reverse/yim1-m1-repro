@@ -1,0 +1,898 @@
+{
+  "module": "eb7e1ab8ac800d388e1520f13dc2c843500882f33fb9c59c8bfecd7998d05472",
+  "results": {
+    "baseline": [
+      {
+        "mode": 4,
+        "dispatch_rc": 0,
+        "after": 4,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 8,
+        "dispatch_rc": 0,
+        "after": 8,
+        "services": [
+          "open-failure",
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 5,
+        "dispatch_rc": 0,
+        "after": 5,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 13,
+        "dispatch_rc": 0,
+        "after": 13,
+        "services": [
+          "open-failure",
+          "stop",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 4,
+        "dispatch_rc": 4294967295,
+        "after": 4,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 8,
+        "dispatch_rc": 4294967295,
+        "after": 8,
+        "services": [
+          "open-failure",
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 5,
+        "dispatch_rc": 4294967295,
+        "after": 5,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 13,
+        "dispatch_rc": 4294967295,
+        "after": 13,
+        "services": [
+          "open-failure",
+          "stop",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      }
+    ],
+    "model": [
+      {
+        "mode": 4,
+        "dispatch_rc": 0,
+        "after": 4,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 8,
+        "dispatch_rc": 0,
+        "after": 8,
+        "services": [
+          "open-failure",
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 5,
+        "dispatch_rc": 0,
+        "after": 5,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 13,
+        "dispatch_rc": 0,
+        "after": 13,
+        "services": [
+          "open-failure",
+          "stop",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 4,
+        "dispatch_rc": 4294967295,
+        "after": 4,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x30f8d8",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            4
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 8,
+        "dispatch_rc": 4294967295,
+        "after": 8,
+        "services": [
+          "open-failure",
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "unplug": [
+          "0x159ac",
+          50,
+          "stop",
+          "0x42c648",
+          "0x309ccc",
+          "0x42c648",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            8
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 5,
+        "dispatch_rc": 4294967295,
+        "after": 5,
+        "services": [
+          "open-failure",
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "0x42c648",
+          "0x2ffc40",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            5
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      },
+      {
+        "mode": 13,
+        "dispatch_rc": 4294967295,
+        "after": 13,
+        "services": [
+          "open-failure",
+          "stop",
+          "dispatch"
+        ],
+        "unplug": [
+          "stop",
+          "dispatch"
+        ],
+        "writes": [
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0x2fe0c0",
+            "0xc1461850",
+            0
+          ],
+          [
+            "0x2fe0c4",
+            "0xc146184c",
+            13
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ],
+          [
+            "0xdea0",
+            "0xc1461854",
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "scope": "real stop wrapper; lower cleanup and task dispatch mocked, no inferred mode reset"
+}

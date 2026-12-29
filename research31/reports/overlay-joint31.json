@@ -1,0 +1,376 @@
+{
+  "results": {
+    "original": {
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "overlay": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+      "prefix": {
+        "cache": [
+          3311927296,
+          3311931391
+        ],
+        "workspace": "0e9cb12c17a1a866a6a9926d98a8967b91a76ab63ff2021d4b04744330957da6",
+        "stores": 16392
+      },
+      "cases": {
+        "not-ready": {
+          "status": 1,
+          "calls": [],
+          "reads": [],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "missing": {
+          "status": 2,
+          "calls": [
+            "file_open"
+          ],
+          "reads": [],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "truncated": {
+          "status": 3,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_close"
+          ],
+          "reads": [],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "header": {
+          "status": 3,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "short": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350691
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "tail": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "magic": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "size": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "valid": {
+          "status": 0,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "dcache_drop",
+            "icache_flush",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4",
+            "0x15f783e"
+          ]
+        }
+      }
+    },
+    "model": {
+      "module": "0605464bec1e0677aa1745b9d9390b7b0894b5944ce0969a725e46350d012a31",
+      "overlay": "91a6c2999f598f8acb9ffda341e070c135980a826f591b422d1c4f9afbb260f8",
+      "prefix": {
+        "cache": [
+          3311927296,
+          3311931391
+        ],
+        "workspace": "0e9cb12c17a1a866a6a9926d98a8967b91a76ab63ff2021d4b04744330957da6",
+        "stores": 16392
+      },
+      "cases": {
+        "not-ready": {
+          "status": 1,
+          "calls": [],
+          "reads": [],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "missing": {
+          "status": 2,
+          "calls": [
+            "file_open"
+          ],
+          "reads": [],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "truncated": {
+          "status": 3,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_close"
+          ],
+          "reads": [],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "header": {
+          "status": 3,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "short": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350691
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "tail": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "magic": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "size": {
+          "status": 4,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4"
+          ]
+        },
+        "valid": {
+          "status": 0,
+          "calls": [
+            "file_open",
+            "file_size",
+            "file_read",
+            "file_seek",
+            "file_read",
+            "dcache_drop",
+            "icache_flush",
+            "file_close"
+          ],
+          "reads": [
+            [
+              0,
+              32
+            ],
+            [
+              483072,
+              350692
+            ]
+          ],
+          "page_trace": [
+            "0x26ca4",
+            "0x15f783e"
+          ]
+        }
+      }
+    },
+    "identity_gap": "alternate same-header overlay accepted in both directions; HOLD"
+  },
+  "scope": "RAM-only paired fixture; first cache call only, no device I/O, no release"
+}

@@ -1,0 +1,55 @@
+{
+  "versions": {
+    "31": {
+      "text": "cc4924c30507e1b31fcf6cc4149922c02245626ebc11a236285414410f0f66cb",
+      "tasks": [
+        {
+          "call": "0x42747c",
+          "descriptor": "0xc0a00cac",
+          "entry": "0x2402a0"
+        },
+        {
+          "call": "0x427d8c",
+          "descriptor": "0x2001000",
+          "entry": "0x427c04"
+        },
+        {
+          "call": "0x42fb98",
+          "descriptor": "0x2001030",
+          "entry": "0x43037c"
+        },
+        {
+          "call": "0x42fc90",
+          "descriptor": "0x2001030",
+          "entry": "0x430418"
+        }
+      ]
+    },
+    "32": {
+      "text": "da781ebd70ce1cae6ded261e2e8e66d66c165ad1939c90bdc9a6eb7432610992",
+      "tasks": [
+        {
+          "call": "0x4274a4",
+          "descriptor": "0xc0a00cac",
+          "entry": "0x2402e0"
+        },
+        {
+          "call": "0x427db4",
+          "descriptor": "0x2001000",
+          "entry": "0x427c2c"
+        },
+        {
+          "call": "0x42fbc0",
+          "descriptor": "0x2001030",
+          "entry": "0x4303a4"
+        },
+        {
+          "call": "0x42fcb8",
+          "descriptor": "0x2001030",
+          "entry": "0x430440"
+        }
+      ]
+    }
+  },
+  "scope": "upper-region direct BL only; task name copy mocked; no proof of global unreachability"
+}

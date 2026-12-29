@@ -1,0 +1,123 @@
+﻿VA32,candidate31,basis,occurrences
+0x15990,0x159ac,literal-resolved-8,mta_dev:43
+0x15b74,0x15b90,literal-resolved-8,mta_dev:42
+0x15dd4,0x15de8,branch-masked -16/+16,ext32plus:1310
+0x24be8,0x24b9c,exact -16/+16,mta_wifi:46
+0x25c40,0x25bf4,branch-masked -32/+64,ext32plus:1294
+0x25c44,0x25bf8,branch-masked -32/+64,ext32plus:1295
+0x262f8,0x262ac,branch-masked -32/+64,ext32plus:1199;ext32plus:1204;ext32plus:1226;ext32plus:1239;ext32plus:1239;ext32plus:1240;ext32plus:1272
+0x262fb,0x262af,branch-masked -32/+64,ext32plus:1240
+0x267b0,0x26764,exact -16/+16,ext32plus:1287
+0x267dc,0x26790,branch-masked -32/+64,ext32plus:1288
+0x2ad98,0x2ad3c,literal-resolved-8,ext32plus:1285
+0x2bff0,0x2bfa4,branch-masked -32/+64,mta_ui:50
+0x32a98,0x32a5c,literal-resolved-3,mta_ui:47
+0x4b5b8,0x4b56c,exact -0/+64,ext32plus:51
+0x51e28,0x51ddc,exact -0/+64,ext32plus:54
+0xaaef8,0xaaeb8,exact -16/+16,ext32plus:1284
+0xb1958,0xb1918,exact -0/+32,ext32plus:1299
+0xb1c40,0xb1c00,branch-masked -32/+64,ext32plus:1300;ext32plus:1342;mta_dev:44
+0xb1c44,0xb1c04,branch-masked -32/+64,mta_dev:733
+0xb1cc8,0xb1c88,branch-masked -32/+64,ext32plus:1301;mta_dev:45
+0xb1ccc,0xb1c8c,branch-masked -32/+64,mta_dev:743
+0xb4c00,0xb4bc4,branch-masked -0/+64,ext32plus:1286
+0xb4d00,0xb4cc4,branch-masked -32/+64,mta_dev:40
+0xb4d14,0xb4cd8,branch-masked -32/+64,ext32plus:1247;ext32plus:1252;ext32plus:1341
+0xb4db0,0xb4d74,branch-masked -0/+64,ext32plus:1283
+0xe6cb0,0xe6c80,branch-masked -32/+64,mta_dev:38
+0xf36a8,0xf3678,exact -0/+64,mta_ui:46
+0xf6d2c,0xf6cfc,exact -32/+64,mta_ui:48
+0xf6df0,0xf6dc0,exact -16/+16,mta_ui:49
+0x128e38,0x128e00,exact -0/+32,ext32plus:1290
+0x129138,0x129100,branch-masked -32/+64,ext32plus:1289
+0x12a324,0x12a2ec,exact -0/+32,ext32plus:1273
+0x12a3f8,0x12a3c0,branch-masked -32/+64,ext32plus:1292
+0x12aac8,0x12aa90,branch-masked -32/+64,ext32plus:1293
+0x1320c0,0x132088,branch-masked -32/+64,ext32plus:1274
+0x132d9c,0x132d64,exact -0/+64,ext32plus:1017;ext32plus:1018;ext32plus:1040;ext32plus:1043;ext32plus:1044;ext32plus:1228;ext32plus:1234
+0x132d9f,0x132d67,exact -0/+64,ext32plus:1044
+0x132da0,0x132d68,exact -0/+64,ext32plus:1193
+0x14930c,0x1492c8,branch-masked -32/+64,ext32plus:1304
+0x149310,0x1492cc,branch-masked -32/+64,mta_dev:775
+0x14d730,0x14d6ec,branch-masked -32/+64,ext32plus:53
+0x14e198,0x14e154,branch-masked -32/+64,ext32plus:1296
+0x14f5b0,0x14f56c,branch-masked -32/+64,ext32plus:1013;ext32plus:1014;ext32plus:1033;ext32plus:1036;ext32plus:1037;ext32plus:1227;ext32plus:1233
+0x14f5b3,0x14f56f,branch-masked -32/+64,ext32plus:1037
+0x14f5b4,0x14f570,branch-masked -32/+64,ext32plus:1178
+0x150988,0x150944,branch-masked -16/+16,ext32plus:1291
+0x150aac,0x150a68,branch-masked -16/+16,ext32plus:1302;ext32plus:1343
+0x150ab0,0x150a6c,branch-masked -16/+16,mta_dev:753
+0x15fb60,0x15fb1c,branch-masked -32/+64,ext32plus:57
+0x162624,0x1625dc,literal-resolved-8,mta_dev:571;mta_dev:578
+0x163620,0x1635e4,branch-masked -32/+64,mta_wifi:45
+0x1637a0,0x163764,branch-masked -32/+64,mta_wifi:47
+0x163858,0x16381c,branch-masked -32/+64,mta_wifi:43
+0x1639ec,0x1639b0,branch-masked -32/+64,ext32plus:1305;mta_dev:570;mta_wifi:44
+0x1639f0,0x1639b4,branch-masked -32/+64,mta_dev:785
+0x163a54,0x163a18,branch-masked -16/+16,mta_wifi:42
+0x185f00,0x185ecc,branch-masked -32/+64,ext32plus:1306
+0x1862d4,0x1862a0,branch-masked -32/+64,ext32plus:1303
+0x1862d8,0x1862a4,branch-masked -32/+64,mta_dev:764
+0x1957ec,0x1957ac,exact -0/+32,mta_dev:595
+0x19d39c,0x19d35c,exact -32/+64,mta_ble:343
+0x1b07dc,0x1b079c,exact -32/+64,mta_ble:27
+0x1b0860,0x1b0820,exact -32/+64,mta_ble:28
+0x1b2474,0x1b2434,exact -0/+64,mta_ble:29
+0x1b3984,0x1b3944,exact -32/+64,mta_ble:32
+0x1b3ab4,0x1b3a74,exact -32/+64,mta_ble:33
+0x1b3b3c,0x1b3afc,exact -32/+64,mta_ble:34
+0x1b3e18,0x1b3dd8,exact -32/+64,mta_ble:35
+0x1b3f88,0x1b3f48,exact -32/+64,mta_ble:36
+0x1bf358,0x1bf318,exact -32/+64,mta_ble:7
+0x1c0e38,0x1c0df8,exact -32/+64,mta_ble:30
+0x1c91b0,0x1c9170,exact -32/+64,mta_ble:347
+0x1d6038,0x1d5ff8,exact -32/+64,mta_ble:42
+0x1d6550,0x1d6510,exact -0/+64,mta_ble:43
+0x1d65f0,0x1d65b0,exact -0/+64,mta_ble:44
+0x1d704c,0x1d700c,exact -32/+64,mta_ble:45
+0x1d79a8,0x1d7968,exact -32/+64,mta_ble:38
+0x1d79fc,0x1d79bc,exact -32/+64,mta_ble:39
+0x1d7ac4,0x1d7a84,exact -32/+64,mta_ble:40
+0x1d7cf4,0x1d7cb4,exact -0/+64,mta_ble:41
+0x2ec26c,0x2ec22c,exact -32/+64,ext32plus:1309
+0x2ecd00,0x2eccc0,exact -32/+64,mta_dev:664
+0x2ed2c0,0x2ed280,exact -32/+64,ext32plus:1282
+0x2ed3c4,0x2ed384,exact -32/+64,mta_dev:597
+0x2ed74c,0x2ed70c,exact -32/+64,ext32plus:1281;ext32plus:1344
+0x2fe0e8,0x2fe0ac,exact -0/+32,mta_dev:39
+0x2fe1a8,0x2fe16c,branch-masked -32/+64,mta_dev:41
+0x2feea8,0x2fee6c,branch-masked -32/+64,ext32plus:1311
+0x30b824,0x30b7cc,branch-masked -32/+64,mta_dev:699
+0x30b958,0x30b900,branch-masked -32/+64,ext32plus:1307
+0x30b988,0x30b930,branch-masked -32/+64,ext32plus:1308
+0x30bbf0,0x30bb98,exact -0/+32,mta_dev:638
+0x42ca54,0x42ca2c,exact -32/+64,mta_dev:631
+0x42d340,0x42d318,exact -32/+64,mta_sock:20
+0x42d410,0x42d3e8,exact -0/+64,mta_sock:18
+0x42d494,0x42d46c,exact -32/+64,mta_sock:24
+0x42d844,0x42d81c,exact -0/+64,mta_sock:19
+0x42d8ac,0x42d884,exact -32/+64,mta_sock:22
+0x42dad8,0x42dab0,exact -0/+64,mta_sock:21
+0x42dc30,0x42dc08,exact -0/+64,mta_sock:23
+0x42de0c,0x42dde4,exact -32/+64,mta_sock:17
+0x42df68,0x42df40,exact -32/+64,mta_sock:16
+0x42e030,0x42e008,exact -32/+64,mta_sock:25
+0x435150,0x435128,exact -16/+16,mta_wifi:48
+0x54b188,0x54b188,descriptor-context,ext32plus:1321;ext32plus:1322;ext32plus:1334
+0x54b18c,0x54b18c,descriptor-context,ext32plus:1323
+0x54b194,0x54b194,descriptor-context,ext32plus:1324
+0x54b198,0x54b198,descriptor-context,ext32plus:1325
+0x54b1a0,0x54b1a0,descriptor-context,ext32plus:1326
+0x54b1a4,0x54b1a4,descriptor-context,ext32plus:1327
+0x54b1b4,0x54b1b4,descriptor-context,ext32plus:1328
+0x54b1b8,0x54b1b8,descriptor-context,ext32plus:1329
+0x54b1c8,0x54b1c8,descriptor-context,ext32plus:1330
+0x54b1cc,0x54b1cc,descriptor-context,ext32plus:1331
+0x54b1dc,0x54b1dc,descriptor-context,ext32plus:1332
+0x54b1e0,0x54b1e0,descriptor-context,ext32plus:1333
+0x54b1e3,0x54b1e3,descriptor-context,ext32plus:1334
+0x85d94c,0x85d950,descriptor-context,ext32plus:1314;ext32plus:1315;ext32plus:1319
+0x85d950,0x85d954,descriptor-context,ext32plus:1316
+0x85d954,0x85d958,descriptor-context,ext32plus:1317
+0x85d958,0x85d95c,descriptor-context,ext32plus:1318
+0x85d95b,0x85d95f,descriptor-context,ext32plus:1319

@@ -1,0 +1,550 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "rows": [
+    {
+      "prior": 0,
+      "word": 0,
+      "selector": 0,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2097152,
+      "selector": 0,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 4096,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2101248,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 8192,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2105344,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 12288,
+      "selector": 1,
+      "reads": 2,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2109440,
+      "selector": 2,
+      "reads": 2,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 16384,
+      "selector": 4,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2113536,
+      "selector": 4,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 20480,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2117632,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 24576,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2121728,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 28672,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 0,
+      "word": 2125824,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc14010f4",
+          4,
+          100
+        ]
+      ],
+      "depth": 108,
+      "result": null,
+      "digest": "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    },
+    {
+      "prior": 100,
+      "word": 0,
+      "selector": 0,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2097152,
+      "selector": 0,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 4096,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2101248,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 8192,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2105344,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 12288,
+      "selector": 1,
+      "reads": 2,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2109440,
+      "selector": 2,
+      "reads": 2,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 16384,
+      "selector": 4,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2113536,
+      "selector": 4,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 20480,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2117632,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 24576,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2121728,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 28672,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    },
+    {
+      "prior": 100,
+      "word": 2125824,
+      "selector": 3,
+      "reads": 1,
+      "stop": [
+        [
+          "write",
+          "0xc09b0608",
+          4,
+          0
+        ]
+      ],
+      "depth": 196,
+      "result": null,
+      "digest": "53ba60c11904bffd0d6c192ae308ce460132c68a3a604a09dce99cc8ee14d775"
+    }
+  ],
+  "scope": "synthetic stable status; stops before unmodeled service or RAM write; not device verification"
+}

@@ -1,0 +1,28 @@
+{
+  "overlay_dispatch": [
+    "enter",
+    "draw",
+    "exit"
+  ],
+  "chooser_pixels": 146880,
+  "picker_pixels": 345600,
+  "chooser": "6f73a73eac99b30db6c6c63bd85ad010868de847763642ae095e12cdd4a925c7",
+  "picker": "dcac6cefdd3db4e8cf6baa676f38595d449d91aeefcc87718d048a540445ec7e",
+  "depth": 0,
+  "mocks": [
+    "plane",
+    "flush",
+    "show",
+    "prepare",
+    "request",
+    "name",
+    "switch",
+    "ack",
+    "scan",
+    "stop",
+    "enter",
+    "draw",
+    "msg",
+    "exit"
+  ]
+}

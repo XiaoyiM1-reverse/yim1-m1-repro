@@ -1,0 +1,8 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "pairs": 2400,
+  "service_calls": 1152,
+  "trace": "f4b43a837b16da69fe40b6d7bdea561087fed102b7312701563fccd9132a2bf3",
+  "lookup_pairs": 30,
+  "scope": "ARM stock wrappers including plane lookup; final display primitives mocked; no hardware or clipping claims"
+}

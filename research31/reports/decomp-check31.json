@@ -1,0 +1,69 @@
+{
+  "firmware": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "original": "97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be",
+  "pseudo": {
+    "stock": "082e29ec6c288a3bc8200b56d20c4329284f10c3bea90fd61d30163ea937e5ba",
+    "trial": "9fdd3dd8f3603d76f79d4482f5692894116eeebe35b38eef8443b5744cfdecac"
+  },
+  "unchanged": [
+    "191a20:clock_scale",
+    "191a8c:clock_snapshot",
+    "191bb4:clock_ms",
+    "191bd4:clock_us",
+    "1abf0:file_close",
+    "1ac28:file_size",
+    "1ac60:file_read",
+    "26c40:work_post",
+    "26ca4:sync_file_job",
+    "2c9c:dcache_clean",
+    "2ce8:dcache_drop",
+    "2d40:icache_flush",
+    "3055f0:orig_call",
+    "315560:file_seek",
+    "f06a0:file_open"
+  ],
+  "added": [
+    "91b864:loader_v",
+    "91b884:hook_tick",
+    "91b914:ready",
+    "91b960:plus_load"
+  ],
+  "main_diff": [
+    "--- \n",
+    "+++ \n",
+    "@@ -56,3 +56,3 @@\n",
+    "   do {",
+    "-    orig_call(100,0xffffffff);",
+    "+    loader_v(100,0xffffffff);",
+    "     func_0x00195974();"
+  ],
+  "warnings": {
+    "stock": {
+      "3055f0:orig_call": [
+        "/* WARNING: Could not recover jumptable at 0x003055f8. Too many branches */",
+        "/* WARNING: Treating indirect jump as call */"
+      ],
+      "261d0:main_loop": [
+        "/* WARNING: Removing unreachable block (ram,0x0002629c) */",
+        "/* WARNING: Do nothing block with infinite loop */",
+        "/* WARNING: Do nothing block with infinite loop */"
+      ]
+    },
+    "trial": {
+      "3055f0:orig_call": [
+        "/* WARNING: Could not recover jumptable at 0x003055f8. Too many branches */",
+        "/* WARNING: Treating indirect jump as call */"
+      ],
+      "91b864:loader_v": [
+        "/* WARNING: Could not recover jumptable at 0x003055f8. Too many branches */",
+        "/* WARNING: Treating indirect jump as call */"
+      ],
+      "261d0:main_loop": [
+        "/* WARNING: Removing unreachable block (ram,0x0002629c) */",
+        "/* WARNING: Do nothing block with infinite loop */",
+        "/* WARNING: Do nothing block with infinite loop */"
+      ]
+    }
+  },
+  "scope": "selected ARM functions, no runtime equivalence claim"
+}

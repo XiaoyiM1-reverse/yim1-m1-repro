@@ -1,0 +1,20 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "checks": [
+    {
+      "pc32": "0x16b5f0",
+      "pc31": "0x16b5a0",
+      "callee31": "0x14d6ec",
+      "pairs": 256,
+      "trace_sha": "db59eeaeeae469a918d34bd02a675d8c0b57bfe092f22558788be8506dce4da5"
+    },
+    {
+      "pc32": "0x146920",
+      "pc31": "0x146908",
+      "callee31": "0x14c0c4",
+      "pairs": 256,
+      "trace_sha": "18736aa9cc1cb6dff203d06cbf2d13b52d645d550a1698217fddb9ca7ab18e77"
+    }
+  ],
+  "scope": "wrapper only; synthetic clobbered registers, no callee body execution"
+}

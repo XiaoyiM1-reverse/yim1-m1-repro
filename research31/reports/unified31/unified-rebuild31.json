@@ -1,0 +1,37 @@
+{
+  "stock_zip": "9ad49ba806894a41e94990812e1d17ed57b8355eb9d7d94801443c8bad5ef9c2",
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "module": "7bf62a88de2e3237b3d531d02b7d5d25da6bfd7a0dcf4b894933338731056a34",
+  "runs": [
+    {
+      "seed": 17,
+      "dir": "clean-u31-s17-8ayle4j8",
+      "hashes": {
+        "retry-lab/31-l1.NOT-FOR-FLASH.img": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+        "retry-lab/loader.raw": "dfffc4489e6f3fcc27a86e9f20fa35f5234a7f540966a66a7bd80523edab7818",
+        "retry-lab/boot-check31.json": "5e16c9762ce3b005f8b229da3dd7f29bd10102e5ca66957f8aa92a866947bff6",
+        "retry-lab/post-clock/handoff.json": "a81a59825afc7a457ab51299dcf7d51a992069d9efa3ba6a869554b721aa6e84",
+        "retry-lab/service-215eb0-31.json": "de00e1991ea0163a617472e5defafddf801e075a404efc0dd89c09c275d37284",
+        "unified31/M1PLUS-31.NOT-FOR-FLASH.bin": "7bf62a88de2e3237b3d531d02b7d5d25da6bfd7a0dcf4b894933338731056a34",
+        "unified31/unified31.json": "e8057e573146ff2844adc87e6f00f77a9b677060d0114cd996e518304bf82700",
+        "unified31/unified-extra31.json": "c71b31944d2c27ce5ab1731f04c9815f7337b0f340ea930e30999a9d10a35e84"
+      }
+    },
+    {
+      "seed": 39,
+      "dir": "clean-u31-s39-alviugvu",
+      "hashes": {
+        "retry-lab/31-l1.NOT-FOR-FLASH.img": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+        "retry-lab/loader.raw": "dfffc4489e6f3fcc27a86e9f20fa35f5234a7f540966a66a7bd80523edab7818",
+        "retry-lab/boot-check31.json": "5e16c9762ce3b005f8b229da3dd7f29bd10102e5ca66957f8aa92a866947bff6",
+        "retry-lab/post-clock/handoff.json": "a81a59825afc7a457ab51299dcf7d51a992069d9efa3ba6a869554b721aa6e84",
+        "retry-lab/service-215eb0-31.json": "de00e1991ea0163a617472e5defafddf801e075a404efc0dd89c09c275d37284",
+        "unified31/M1PLUS-31.NOT-FOR-FLASH.bin": "7bf62a88de2e3237b3d531d02b7d5d25da6bfd7a0dcf4b894933338731056a34",
+        "unified31/unified31.json": "e8057e573146ff2844adc87e6f00f77a9b677060d0114cd996e518304bf82700",
+        "unified31/unified-extra31.json": "c71b31944d2c27ce5ab1731f04c9815f7337b0f340ea930e30999a9d10a35e84"
+      }
+    }
+  ],
+  "diff_vs_lab": [],
+  "scope": "dual-directory clean rebuild (seeds 17, 39) of unified pure-3.1 pair; offline verification only"
+}

@@ -1,0 +1,15 @@
+{
+  "31": {
+    "setter_caller": "0x34f7fc",
+    "local": "0x91b85c",
+    "remote": "0x490594",
+    "cpu2": "a48744ebf2e7f8c4fe895f8ddd7b4823dab82b7307acb19a185e31684579cc7a"
+  },
+  "32": {
+    "setter_caller": "0x34f858",
+    "local": "0x91b858",
+    "remote": "0x490594",
+    "cpu2": "a48744ebf2e7f8c4fe895f8ddd7b4823dab82b7307acb19a185e31684579cc7a"
+  },
+  "scope": "static direct references only; not indirect or hardware execution"
+}

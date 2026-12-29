@@ -1,0 +1,15 @@
+{
+  "times": [
+    1010,
+    1020,
+    1030,
+    2000,
+    3010,
+    6000
+  ],
+  "stack": 3584,
+  "stack_touched": 72,
+  "faults": [],
+  "code_writes": [],
+  "scope": "manual scheduling at delay call boundary, no sensor input"
+}

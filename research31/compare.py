@@ -5,7 +5,7 @@ out=repo/'build/lab31';out.mkdir(parents=True,exist_ok=True)
 sys.path.insert(0,str(repo/'tools'))
 import m1codec as mc
 import os
-zp=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith('-') else Path(os.environ.get('M1_STOCK31_ZIP',repo/'build/inputs/3.1-cn.zip'))
+zp=Path(sys.argv[1]) if len(sys.argv)>1 and not sys.argv[1].startswith('-') else Path(os.environ.get('M1_STOCK31_ZIP',repo/'official/3.1-cn.zip'))
 def load(p):
  with zipfile.ZipFile(p) as z:
   name,=[s for s in z.namelist() if s.split('/')[-1].lower()=='firmware.bin']

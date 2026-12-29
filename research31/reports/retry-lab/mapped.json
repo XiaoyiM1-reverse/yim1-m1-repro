@@ -1,0 +1,37 @@
+{
+  "base": "97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be",
+  "candidate": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "loader": "dfffc4489e6f3fcc27a86e9f20fa35f5234a7f540966a66a7bd80523edab7818",
+  "calls": [
+    [
+      156296,
+      4,
+      "bl",
+      "#0x3055f0"
+    ],
+    [
+      156296,
+      4,
+      "bl",
+      "#0x91b864"
+    ]
+  ],
+  "text": {
+    "raw_diff": 3,
+    "consumed": 3117558,
+    "compressed_diff": 3
+  },
+  "resource_unique": false,
+  "rodata": {
+    "raw_diff": 821,
+    "consumed": 4124549,
+    "compressed_diff": 17046
+  },
+  "data": {
+    "raw_diff": 0,
+    "consumed": 116783,
+    "compressed_diff": 0
+  },
+  "stock_mapped_sha256": "82760ad69d72a732c25b97445aad81b490be7abf84958d2af20322742db53509",
+  "trial_mapped_sha256": "46063673cbf01d0fdc0fcf20d4057f9268a1ce9fd12e20b0e0f9608bf6e58f76"
+}

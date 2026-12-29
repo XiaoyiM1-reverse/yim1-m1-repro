@@ -1,0 +1,14 @@
+{
+  "entry": "8d37df06dbb38822ba5754367b87a85bfe2cd449fd95657e2c853a6d907e6e58",
+  "panel": "4d0329af3cdc079ab2221d1825452ea7dee2b7b4880b972f00b23ab5a939287b",
+  "restored": "8d37df06dbb38822ba5754367b87a85bfe2cd449fd95657e2c853a6d907e6e58",
+  "mocks": [
+    "plane",
+    "flush",
+    "request",
+    "ui-enabled",
+    "background",
+    "fallthrough"
+  ],
+  "flushes": 3
+}

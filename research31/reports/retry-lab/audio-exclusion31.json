@@ -1,0 +1,116 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "results": {
+    "baseline": {
+      "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+      "returns": [
+        [
+          "0x15dfa84",
+          0
+        ],
+        [
+          "0x15dfa84",
+          1
+        ],
+        [
+          "0x415dfa84",
+          0
+        ],
+        [
+          "0x415dfa84",
+          1
+        ],
+        [
+          "0xc15dfa84",
+          0
+        ],
+        [
+          "0xc15dfa84",
+          1
+        ],
+        [
+          "0x15e053c",
+          0
+        ],
+        [
+          "0x15e053c",
+          1
+        ],
+        [
+          "0x415e053c",
+          0
+        ],
+        [
+          "0x415e053c",
+          1
+        ],
+        [
+          "0xc15e053c",
+          0
+        ],
+        [
+          "0xc15e053c",
+          1
+        ]
+      ],
+      "writes": [],
+      "protected_sha": "68d53e474224fd3414a3bfb80c9989d6c3620fb73d121a072250e7cafa1ca730"
+    },
+    "model": {
+      "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+      "returns": [
+        [
+          "0x15dfa84",
+          0
+        ],
+        [
+          "0x15dfa84",
+          1
+        ],
+        [
+          "0x415dfa84",
+          0
+        ],
+        [
+          "0x415dfa84",
+          1
+        ],
+        [
+          "0xc15dfa84",
+          0
+        ],
+        [
+          "0xc15dfa84",
+          1
+        ],
+        [
+          "0x15e053c",
+          0
+        ],
+        [
+          "0x15e053c",
+          1
+        ],
+        [
+          "0x415e053c",
+          0
+        ],
+        [
+          "0x415e053c",
+          1
+        ],
+        [
+          "0xc15e053c",
+          0
+        ],
+        [
+          "0xc15e053c",
+          1
+        ]
+      ],
+      "writes": [],
+      "protected_sha": "32d60872f51a34be409b108af0c13eba408b5a4a896ef7c13f2c8e9bfbcfb47f"
+    }
+  },
+  "scope": "post-init entry checks only, no DMA, no proof about other writers"
+}

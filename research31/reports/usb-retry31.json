@@ -1,0 +1,498 @@
+{
+  "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "results": {
+    "baseline": [
+      {
+        "mode": 4,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 8,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 5,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 13,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 4,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 8,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 5,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 13,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 4,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 4,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 4,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 4,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "filled_at_delay": true
+      },
+      {
+        "mode": 8,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      }
+    ],
+    "model": [
+      {
+        "mode": 4,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 8,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 5,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 13,
+        "stage": 1,
+        "failed": [
+          "setup",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 4,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 8,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "encoder-stop",
+          50,
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 5,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 13,
+        "stage": 2,
+        "failed": [
+          "setup",
+          "create",
+          "cancel",
+          "stop",
+          "callback"
+        ],
+        "retry": [
+          "setup",
+          "create",
+          "timer"
+        ],
+        "unplug": [
+          "stop",
+          "callback"
+        ]
+      },
+      {
+        "mode": 4,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 4,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 4,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 4,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "filled_at_delay": true
+      },
+      {
+        "mode": 8,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 8,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 5,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "full_request": 2,
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "full_request": 3,
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "late_full": "0x164e430",
+        "recovered": true
+      },
+      {
+        "mode": 13,
+        "late_full": "0x2fe6ec",
+        "recovered": true
+      }
+    ]
+  },
+  "scope": "actual stock open/stop and synchronous dispatch; simulated service errors and OS"
+}

@@ -1,0 +1,42 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "rows": [
+    [
+      3,
+      4294967213,
+      0,
+      "e9564c1e0bbddaac111b7c92610b0c1e1ffd53ea701da162ed9881942900f13c"
+    ],
+    [
+      5,
+      4294967213,
+      0,
+      "e9564c1e0bbddaac111b7c92610b0c1e1ffd53ea701da162ed9881942900f13c"
+    ],
+    [
+      6,
+      4294967213,
+      0,
+      "e9564c1e0bbddaac111b7c92610b0c1e1ffd53ea701da162ed9881942900f13c"
+    ],
+    [
+      7,
+      4294967213,
+      0,
+      "e9564c1e0bbddaac111b7c92610b0c1e1ffd53ea701da162ed9881942900f13c"
+    ],
+    [
+      9,
+      4294967213,
+      0,
+      "e9564c1e0bbddaac111b7c92610b0c1e1ffd53ea701da162ed9881942900f13c"
+    ],
+    [
+      1,
+      null,
+      92,
+      "648337798488fd77e5d7b76549d8fa560fab3aa03e1fc659b004f48347187612"
+    ]
+  ],
+  "scope": "isolated wrapper, simulated RAM"
+}

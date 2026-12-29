@@ -1,0 +1,37 @@
+{
+  "old": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close"
+  ],
+  "tail-corrupt": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close"
+  ],
+  "valid": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close",
+    "dcache_drop",
+    "dcache_drop",
+    "icache_flush",
+    "0xc1632604",
+    "dcache_drop",
+    "0xc15da024",
+    "dcache_drop",
+    "0x160b12c",
+    "0x15dc848",
+    "dcache_drop",
+    "0x160b19c"
+  ]
+}

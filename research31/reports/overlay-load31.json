@@ -1,0 +1,331 @@
+{
+  "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+  "cases": {
+    "not-ready": {
+      "status": 1,
+      "calls": [],
+      "reads": [],
+      "page_trace": []
+    },
+    "missing": {
+      "status": 2,
+      "calls": [
+        "file_open"
+      ],
+      "reads": [],
+      "page_trace": []
+    },
+    "truncated": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_close"
+      ],
+      "reads": [],
+      "page_trace": []
+    },
+    "header": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ]
+      ],
+      "page_trace": []
+    },
+    "short": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350691
+        ]
+      ],
+      "page_trace": []
+    },
+    "tail": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": []
+    },
+    "magic": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": []
+    },
+    "size": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": []
+    },
+    "valid": {
+      "status": 0,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "dcache_drop",
+        "icache_flush",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": []
+    }
+  },
+  "page": {
+    "not-ready": {
+      "status": 1,
+      "calls": [],
+      "reads": [],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "missing": {
+      "status": 2,
+      "calls": [
+        "file_open"
+      ],
+      "reads": [],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "truncated": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_close"
+      ],
+      "reads": [],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "header": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "short": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350691
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "tail": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "magic": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "size": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "valid": {
+      "status": 0,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "dcache_drop",
+        "icache_flush",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4",
+        "0x15f783e"
+      ]
+    }
+  },
+  "scope": "file and scheduler mocks, stop at overlay call before execution"
+}

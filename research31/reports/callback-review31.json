@@ -1,0 +1,174 @@
+{
+  "tables": {
+    "0x15f2c50": {
+      "slot": "0x55f0020",
+      "targets": [
+        "0x55f92b0"
+      ]
+    },
+    "0x15f2d2c": {
+      "slot": "0x55f0024",
+      "targets": [
+        "0x55f6808"
+      ]
+    },
+    "0x15f4d0c": {
+      "slot": "0x55f001c",
+      "targets": [
+        "0x55f0df8"
+      ]
+    },
+    "0x15f4d1a": {
+      "slot": "0x55f0024",
+      "targets": [
+        "0x55f6808"
+      ]
+    },
+    "0x15f783e": {
+      "slot": "0x55f0010",
+      "targets": [
+        "0x55f61e4"
+      ]
+    },
+    "0x15f7896": {
+      "slot": "0x55f0014",
+      "targets": [
+        "0x55f6b90"
+      ]
+    },
+    "0x15f7930": {
+      "slot": "0x55f0018",
+      "targets": [
+        "0x55f9344"
+      ]
+    },
+    "0x15f7998": {
+      "slot": "0x55f0024",
+      "targets": [
+        "0x55f6808"
+      ]
+    },
+    "0x15f93a8": {
+      "slot": "0x160f96c",
+      "targets": [
+        "0x15f99a0",
+        "0x15f99a0",
+        "0x15f99a0",
+        "0x15f99a0",
+        "0x15f9ac9",
+        "0x15f9c24",
+        "0x15f9c24",
+        "0x15f9d10",
+        "0x15f9d90",
+        "0x15f9dd4",
+        "0x15f9e74",
+        "0x15f9ed0",
+        "0x15f9fe4",
+        "0x15fa054",
+        "0x15fa1a0"
+      ]
+    },
+    "0x15faeac": {
+      "slot": "0x160f96c",
+      "targets": [
+        "0x15f99a0",
+        "0x15f99a0",
+        "0x15f99a0",
+        "0x15f99a0",
+        "0x15f9ac9",
+        "0x15f9c24",
+        "0x15f9c24",
+        "0x15f9d10",
+        "0x15f9d90",
+        "0x15f9dd4",
+        "0x15f9e74",
+        "0x15f9ed0",
+        "0x15f9fe4",
+        "0x15fa054",
+        "0x15fa1a0"
+      ]
+    },
+    "0x15fc494": {
+      "slot": "0x55f0020",
+      "targets": [
+        "0x55f92b0"
+      ]
+    }
+  },
+  "conditional": {
+    "0x15e7218": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x15e722e": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x15e7252": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7361"
+      ]
+    },
+    "0x15e725a": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x15e7262": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x15e727a": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x15e727e": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x15e72b0": {
+      "via": "known caller 0x15f4f88 only",
+      "targets": [
+        "0x15f7341"
+      ]
+    },
+    "0x1607208": {
+      "via": "conditional literals",
+      "targets": [
+        "0x16031e4",
+        "0x1603c68"
+      ]
+    }
+  },
+  "unclassified": [
+    "0x15e58b0",
+    "0x15e91ac",
+    "0x15e93dc",
+    "0x15ea61c",
+    "0x15ed45c",
+    "0x15edc66",
+    "0x15edc8a",
+    "0x15f14c4",
+    "0x15f4906",
+    "0x15f52b8",
+    "0x15f5448",
+    "0x15f68ae",
+    "0x15f69f2",
+    "0x15f6c46",
+    "0x15f9478",
+    "0x16080ec",
+    "0x1608d1c"
+  ]
+}

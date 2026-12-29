@@ -1,0 +1,275 @@
+{
+  "simulated": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "baseline": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+  "worker": "10b888147b9b94b587e26153c5b817764cab596407321c90d12e8981f81dd823",
+  "results": {
+    "valid": {
+      "status": 0,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "dcache_drop",
+        "icache_flush",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4",
+        "0x15f783e"
+      ]
+    },
+    "not-ready": {
+      "status": 1,
+      "calls": [],
+      "reads": [],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "missing": {
+      "status": 2,
+      "calls": [
+        "file_open"
+      ],
+      "reads": [],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "truncated": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_close"
+      ],
+      "reads": [],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "header": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "short": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350691
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "tail": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "magic": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "size": {
+      "status": 4,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "old-header": {
+      "status": 3,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "old-overlay": {
+      "status": 5,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "dcache_drop",
+        "icache_flush",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "0x2132c": {
+      "status": 5,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "dcache_drop",
+        "icache_flush",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    },
+    "0x559e0": {
+      "status": 5,
+      "calls": [
+        "file_open",
+        "file_size",
+        "file_read",
+        "file_seek",
+        "file_read",
+        "dcache_drop",
+        "icache_flush",
+        "file_close"
+      ],
+      "reads": [
+        [
+          0,
+          32
+        ],
+        [
+          483072,
+          350692
+        ]
+      ],
+      "page_trace": [
+        "0x26ca4"
+      ]
+    }
+  },
+  "scope": "page and worker RAM simulation; no concurrent observers or target execution"
+}

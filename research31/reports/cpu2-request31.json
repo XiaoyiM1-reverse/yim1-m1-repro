@@ -1,0 +1,81 @@
+{
+  "text": {
+    "31": "cc4924c30507e1b31fcf6cc4149922c02245626ebc11a236285414410f0f66cb",
+    "32": "4e3a577067472d20e614d658a2ff5b81a260660085fa88615d02364280027c4e"
+  },
+  "rows": [
+    [
+      0,
+      0,
+      0,
+      "request setup"
+    ],
+    [
+      0,
+      0,
+      1,
+      "setup present"
+    ],
+    [
+      0,
+      1,
+      0,
+      "reference held"
+    ],
+    [
+      0,
+      1,
+      1,
+      "reference held"
+    ],
+    [
+      0,
+      2,
+      0,
+      "reference held"
+    ],
+    [
+      0,
+      2,
+      1,
+      "reference held"
+    ],
+    [
+      1,
+      0,
+      0,
+      "already active"
+    ],
+    [
+      1,
+      0,
+      1,
+      "already active"
+    ],
+    [
+      1,
+      1,
+      0,
+      "already active"
+    ],
+    [
+      1,
+      1,
+      1,
+      "already active"
+    ],
+    [
+      1,
+      2,
+      0,
+      "already active"
+    ],
+    [
+      1,
+      2,
+      1,
+      "already active"
+    ]
+  ],
+  "scope": "synthetic state; stopped at branch boundaries, no physical ordering conclusion"
+}

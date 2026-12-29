@@ -1,0 +1,71 @@
+{
+  "candidate": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "records": 55,
+  "manifest": "8e65048e56dff8f04d1b99eceed66ad815d3e2143daf430b6a696be033547a8c",
+  "tail_word": "0xe42cc312",
+  "segments": {
+    ".vector": {
+      "offset": "0x0",
+      "va": "0x0",
+      "length": 68,
+      "stored": 68,
+      "tail": "318b31c7",
+      "raw": true
+    },
+    ".itcm": {
+      "offset": "0x80",
+      "va": "0x80",
+      "length": 236,
+      "stored": 236,
+      "tail": "08f33721",
+      "raw": true
+    },
+    ".secinfo": {
+      "offset": "0x1000",
+      "va": "0x1000",
+      "length": 1956,
+      "stored": 1956,
+      "tail": "12c32ce4",
+      "raw": true
+    },
+    ".syscall": {
+      "offset": "0x1800",
+      "va": "0x1800",
+      "length": 12,
+      "stored": 12,
+      "tail": "ead0cbc2",
+      "raw": true
+    },
+    ".text": {
+      "offset": "0x2000",
+      "va": "0x2000",
+      "length": 4445200,
+      "stored": 3117559,
+      "tail": "f04b3c7e",
+      "raw": false
+    },
+    ".rodata": {
+      "offset": "0x2fb800",
+      "va": "0x43f800",
+      "length": 5703196,
+      "stored": 4124550,
+      "tail": "dd0b4cb9",
+      "raw": false
+    },
+    ".data": {
+      "offset": "0x6ea800",
+      "va": "0xc09b0000",
+      "length": 339536,
+      "stored": 116784,
+      "tail": "43a0e649",
+      "raw": false
+    }
+  },
+  "rejected": [
+    "0x1000",
+    "0x10f8",
+    "0x1230",
+    "0x1778"
+  ],
+  "scope": "section metadata and static containment only, not live RAM ownership"
+}

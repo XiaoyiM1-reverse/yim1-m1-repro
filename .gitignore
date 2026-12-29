@@ -7,6 +7,7 @@
 # Large / proprietary / original dumps & firmware images
 work/
 official/*
+!official/3.1-cn.zip
 !official/3.2-cn.zip
 !official/小蚁M1_3.2+_安装包.zip
 private/
@@ -32,6 +33,8 @@ M1SPEED.TXT
 !out/4_Live图版/firmware.bin
 !out/7_3.2+增强版/firmware.bin
 !out/8_3.2-l1/firmware.bin
+!out/9_3.1-l1/firmware.bin
+!out/9_3.1-l1/M1PLUS.BIN
 
 # Keep camera NAND dump archive & probe log tracked
 !dump/

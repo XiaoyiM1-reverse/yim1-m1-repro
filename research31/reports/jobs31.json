@@ -1,0 +1,49 @@
+{
+  "storage": [
+    "seek",
+    "write"
+  ],
+  "log": "previous\r\n[1000] BOOT [1] EXT_BEGIN cpu2_rc=0x00000000 usb_insn=0xEB0924F3 plug=0xEA560322 uui=0xEA538796 ep0a=0xE1A00000\r\n[1000] BOOT [3] AUTHOR_READY web=0xE5940008 pmsg=0xEA530047 gmsg=0x015FFB5C\r\n[1000] BOOT [4] HOOKS_INSTALLED cpu2=0x00000000 usb=0xEB0924F3 orig_gmsg=0x015FFB5C\r\n[1000] BOOT [5] EXT_TICK page=0x00000000 gmsg=0x015FFB5C\r\n[1000] WIFI st=0 prev=-1 wmem=0x00000000 ssid= mac=00:00:00:00:00:00 cpu2=0x00000000 p2p=0x00000000/0/0/0/0\r\n[1000] MTA st=0 devs=0 mta=0 err=0 sent=0\r\n",
+  "selector": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      3
+    ],
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      3,
+      1
+    ],
+    [
+      4,
+      0,
+      4
+    ],
+    [
+      4,
+      1,
+      3
+    ],
+    [
+      4,
+      2,
+      1
+    ],
+    [
+      4,
+      3,
+      1
+    ]
+  ]
+}

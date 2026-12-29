@@ -1,0 +1,611 @@
+{
+  "original": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+  "simulation": "7d089f6f92cb6794856b6cc530f4b16ebdb9b3214c9808210861dc1ba58c211e",
+  "observations": {
+    "original": [
+      [
+        "0x55f1308",
+        "0x55f14a8",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x55f6a7c",
+        "0x55f6b84",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x55f6b08",
+        "0x55f6b88",
+        "0x4283ec",
+        "code candidate"
+      ],
+      [
+        "0x55f6b34",
+        "0x55f6b8c",
+        "0x14e7d4",
+        "code candidate"
+      ],
+      [
+        "0x560be68",
+        "0x560becc",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560bf10",
+        "0x560bfb0",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560c0b8",
+        "0x560c134",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560c17c",
+        "0x560c1f0",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560c264",
+        "0x560c290",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560c384",
+        "0x560c408",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560c39c",
+        "0x560c408",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560c418",
+        "0x560c528",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560c41c",
+        "0x560c52c",
+        "0x428170",
+        "code candidate"
+      ],
+      [
+        "0x560c56c",
+        "0x560c5a8",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560c604",
+        "0x560cdcc",
+        "0x163a54",
+        "code candidate"
+      ],
+      [
+        "0x560c610",
+        "0x560cdd0",
+        "0xc1514a28",
+        "RAM"
+      ],
+      [
+        "0x560c634",
+        "0x560cdd8",
+        "0x14e7d4",
+        "code candidate"
+      ],
+      [
+        "0x560c700",
+        "0x560ce00",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560c968",
+        "0x560ce00",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560ca70",
+        "0x560ce3c",
+        "0x428170",
+        "code candidate"
+      ],
+      [
+        "0x560cf00",
+        "0x560cfb8",
+        "0x42fe64",
+        "code candidate"
+      ],
+      [
+        "0x560cf20",
+        "0x560cfb8",
+        "0x42fe64",
+        "code candidate"
+      ],
+      [
+        "0x560d0c4",
+        "0x560d11c",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560d414",
+        "0x560d614",
+        "0x18db8c",
+        "code candidate"
+      ],
+      [
+        "0x560d6bc",
+        "0x560d7f4",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560d770",
+        "0x560d800",
+        "0x4283ec",
+        "code candidate"
+      ],
+      [
+        "0x560d7cc",
+        "0x560d804",
+        "0x14e7d4",
+        "code candidate"
+      ],
+      [
+        "0x560f208",
+        "0x560f3a8",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560f334",
+        "0x560f3a8",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x560f5b4",
+        "0x560f6a8",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x56106ac",
+        "0x5610858",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x561072c",
+        "0x5610858",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x56106d0",
+        "0x5610858",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x56109a4",
+        "0x5610a64",
+        "0x1967ec",
+        "code candidate"
+      ],
+      [
+        "0x5610cc0",
+        "0x5610dfc",
+        "0xc1559dc0",
+        "RAM"
+      ],
+      [
+        "0x5610b7c",
+        "0x5610dfc",
+        "0xc1559dc0",
+        "RAM"
+      ],
+      [
+        "0x5610cd0",
+        "0x5610e00",
+        "0xc1559f24",
+        "RAM"
+      ],
+      [
+        "0x5610b70",
+        "0x5610e00",
+        "0xc1559f24",
+        "RAM"
+      ],
+      [
+        "0x5610e1c",
+        "0x5610e6c",
+        "0xc1559dc0",
+        "RAM"
+      ],
+      [
+        "0x5610e30",
+        "0x5610e70",
+        "0xc1559f24",
+        "RAM"
+      ],
+      [
+        "0x5610e78",
+        "0x5610ee4",
+        "0xc1559dc0",
+        "RAM"
+      ],
+      [
+        "0x5610e8c",
+        "0x5610ee8",
+        "0xc1559f24",
+        "RAM"
+      ],
+      [
+        "0x5610f00",
+        "0x5611030",
+        "0xc1559eb4",
+        "RAM"
+      ],
+      [
+        "0x56110e8",
+        "0x56111ac",
+        "0xc1559dc0",
+        "RAM"
+      ],
+      [
+        "0x56110fc",
+        "0x56111b0",
+        "0xc1559f24",
+        "RAM"
+      ],
+      [
+        "0x56111e8",
+        "0x561130c",
+        "0xc1559754",
+        "RAM"
+      ],
+      [
+        "0x56111fc",
+        "0x5611310",
+        "0xc1559dc0",
+        "RAM"
+      ],
+      [
+        "0x5611210",
+        "0x5611314",
+        "0xc1559f24",
+        "RAM"
+      ],
+      [
+        "0x5611244",
+        "0x5611318",
+        "0x19d39c",
+        "code candidate"
+      ],
+      [
+        "0x5611248",
+        "0x561131c",
+        "0x1c91b0",
+        "code candidate"
+      ]
+    ],
+    "simulated": [
+      [
+        "0x55f1308",
+        "0x55f14a8",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x55f6a7c",
+        "0x55f6b84",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x55f6b08",
+        "0x55f6b88",
+        "0x4283c4",
+        "code candidate"
+      ],
+      [
+        "0x55f6b34",
+        "0x55f6b8c",
+        "0x14e790",
+        "code candidate"
+      ],
+      [
+        "0x560be68",
+        "0x560becc",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560bf10",
+        "0x560bfb0",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560c0b8",
+        "0x560c134",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560c17c",
+        "0x560c1f0",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560c264",
+        "0x560c290",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560c384",
+        "0x560c408",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560c39c",
+        "0x560c408",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560c418",
+        "0x560c528",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560c41c",
+        "0x560c52c",
+        "0x428148",
+        "code candidate"
+      ],
+      [
+        "0x560c56c",
+        "0x560ce00",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560c604",
+        "0x560cdcc",
+        "0x163a18",
+        "code candidate"
+      ],
+      [
+        "0x560c610",
+        "0x560cdd0",
+        "0xc1514a1c",
+        "RAM"
+      ],
+      [
+        "0x560c634",
+        "0x560cdd8",
+        "0x14e790",
+        "code candidate"
+      ],
+      [
+        "0x560c700",
+        "0x560ce00",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560c968",
+        "0x560ce00",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560ca70",
+        "0x560ce3c",
+        "0x428148",
+        "code candidate"
+      ],
+      [
+        "0x560cf00",
+        "0x560cfb8",
+        "0x42fe3c",
+        "code candidate"
+      ],
+      [
+        "0x560cf20",
+        "0x560cfb8",
+        "0x42fe3c",
+        "code candidate"
+      ],
+      [
+        "0x560d0c4",
+        "0x560d11c",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560d414",
+        "0x560d614",
+        "0x18db50",
+        "code candidate"
+      ],
+      [
+        "0x560d6bc",
+        "0x560d7f4",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560d770",
+        "0x560d800",
+        "0x4283c4",
+        "code candidate"
+      ],
+      [
+        "0x560d7cc",
+        "0x560d804",
+        "0x14e790",
+        "code candidate"
+      ],
+      [
+        "0x560f208",
+        "0x560f3a8",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560f334",
+        "0x560f3a8",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x560f5b4",
+        "0x560f6a8",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x56106ac",
+        "0x5610858",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x561072c",
+        "0x5610858",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x56106d0",
+        "0x5610858",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x56109a4",
+        "0x5610a64",
+        "0x1967ac",
+        "code candidate"
+      ],
+      [
+        "0x5610cc0",
+        "0x5610dfc",
+        "0xc1559db4",
+        "RAM"
+      ],
+      [
+        "0x5610b7c",
+        "0x5610dfc",
+        "0xc1559db4",
+        "RAM"
+      ],
+      [
+        "0x5610cd0",
+        "0x5610e00",
+        "0xc1559f18",
+        "RAM"
+      ],
+      [
+        "0x5610b70",
+        "0x5610e00",
+        "0xc1559f18",
+        "RAM"
+      ],
+      [
+        "0x5610e1c",
+        "0x5610e6c",
+        "0xc1559db4",
+        "RAM"
+      ],
+      [
+        "0x5610e30",
+        "0x5610e70",
+        "0xc1559f18",
+        "RAM"
+      ],
+      [
+        "0x5610e78",
+        "0x5610ee4",
+        "0xc1559db4",
+        "RAM"
+      ],
+      [
+        "0x5610e8c",
+        "0x5610ee8",
+        "0xc1559f18",
+        "RAM"
+      ],
+      [
+        "0x5610f00",
+        "0x5611030",
+        "0xc1559ea8",
+        "RAM"
+      ],
+      [
+        "0x56110e8",
+        "0x56111ac",
+        "0xc1559db4",
+        "RAM"
+      ],
+      [
+        "0x56110fc",
+        "0x56111b0",
+        "0xc1559f18",
+        "RAM"
+      ],
+      [
+        "0x56111e8",
+        "0x561130c",
+        "0xc1559748",
+        "RAM"
+      ],
+      [
+        "0x56111fc",
+        "0x5611310",
+        "0xc1559db4",
+        "RAM"
+      ],
+      [
+        "0x5611210",
+        "0x5611314",
+        "0xc1559f18",
+        "RAM"
+      ],
+      [
+        "0x5611244",
+        "0x5611318",
+        "0x19d35c",
+        "code candidate"
+      ],
+      [
+        "0x5611248",
+        "0x561131c",
+        "0x1c9170",
+        "code candidate"
+      ]
+    ]
+  },
+  "scope": "isolated LDRs only; no arbitrary pointer alias proof"
+}

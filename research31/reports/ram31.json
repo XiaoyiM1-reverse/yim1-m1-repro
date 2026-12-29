@@ -1,0 +1,34 @@
+{
+  "31": {
+    "direct_words": [
+      [
+        "0x433dc4",
+        "0xc14c21dc"
+      ]
+    ],
+    "arm_literal_users": [
+      "0x433acc",
+      "0x433b30"
+    ]
+  },
+  "32": {
+    "direct_words": [
+      [
+        "0x433dec",
+        "0xc14c21dc"
+      ]
+    ],
+    "arm_literal_users": [
+      "0x433af4",
+      "0x433b58"
+    ]
+  },
+  "gaps": {
+    "main": 0,
+    "extension": 7640,
+    "overlay": 28,
+    "BSS": 0,
+    "MTA": 0
+  },
+  "scope": "Address literals and nominal partition intervals; not live hardware ownership."
+}

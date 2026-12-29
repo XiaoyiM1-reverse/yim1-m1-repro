@@ -1,0 +1,42 @@
+{
+  "overlay": "5dad05bdcb9c06b63da6e39826292502849cf7e39d55601664d00cf1478ba55f",
+  "cases": [
+    {
+      "site": "0x560cf1c",
+      "old": "0x42fe64",
+      "new": "0x42fe3c",
+      "destination": "0x42ff70",
+      "displacement": 308
+    },
+    {
+      "site": "0x560ca78",
+      "old": "0x428170",
+      "new": "0x428148",
+      "destination": "0x4283c4",
+      "displacement": 636
+    },
+    {
+      "site": "0x560c474",
+      "old": "0x428170",
+      "new": "0x428148",
+      "destination": "0x4281b0",
+      "displacement": 104
+    },
+    {
+      "site": "0x56111e0",
+      "old": "0x1b0860",
+      "new": "0x1b0820",
+      "destination": "0x1b079c",
+      "displacement": -132
+    },
+    {
+      "site": "0x560c444",
+      "old": "0x428170",
+      "new": "0x428148",
+      "destination": "0x4283c4",
+      "displacement": 636
+    }
+  ],
+  "scope": "synthetic input registers; original unmodified code; stop before target dispatch",
+  "stale_original_bases": 5
+}

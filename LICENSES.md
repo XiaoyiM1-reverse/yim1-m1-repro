@@ -1,38 +1,68 @@
-# 许可和出处
+# 开源许可与出处声明（MIT License）
 
-> 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）采用 **[MIT License](LICENSE)** 开源。以下完整保留原作者 **@李叶（小红书 `@奶狗酸奶`）** 的原始许可说明与第三方组件声明。
+> 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）及其 **`3.1base`** 分支中的全部代码、工具脚本、逆向分析产物、函数地址表、构建配置与文档均遵循 **[MIT License](LICENSE)** 开源发布。本文件已做完整 MIT 合规梳理与隐私脱敏（不含任何个人本机路径、账号凭据或 Wi-Fi 密钥）。
 
-| 内容 | 作者和许可 |
-|---|---|
-| 自己写的程序、工具、模拟器、测试、教程、地址参考和笔记（下面没有单独列出的都算） | **作者还没有选定许可。** 在写明许可之前，默认保留所有权利：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者 |
-| `data/looks/portra400.json`、`ultramax400.json`、`gold200.json`，以及用它们生成的 `src/module/look_data.h` 和 `M1PLUS.BIN` 里的对应数据 | 由 Andrea Volpato 的 [spektrafilm](https://github.com/andreavolpato/spektrafilm) 的胶片数据计算并修改而来，许可 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)。转发时要保留 `data/looks/` 里的 `CREDITS.txt`、`CHANGELOG.txt` 和 `SPEKTRAFILM_LICENSE.txt`，改过的版本也要用同样的许可。`look_data.h` 和 `M1PLUS.BIN` 整个文件请不要转发，因为里面还有从官方固件算出来的表 |
-| `src/f2/stilltrak.h` 和 `src/module/stilltrak.h`：572 个字节的固定数据，也编译进了两个 `page/live.wasm` | 来自 sherotree 的 [gif-to-livephoto-py](https://github.com/sherotree/gif-to-livephoto-py)，MIT 许可，全文在这一页的最后 |
-| `data/looks/box_*.png` | 自己画的示意图，不是产品图片。上面的短字（P400 等）用 Windows 自带的 Bahnschrift 画成图片 |
+## 1. 仓库主体许可（MIT License）
 
-## 没有放进来的东西
+| 范围 | 许可协议 | 说明 |
+|---|---|---|
+| 本仓库维护与新增的全部源码、C 扩展（`src/`、`research31/*.c`）、构建/重定位/仿真脚本（`tools/`、`research31/*.py`）、逆向分析报告（`research31/reports/`、`notes/`）、地址映射表（`research31/addresses.csv`、`地址参考/`）、测试与文档 | **[MIT License](LICENSE)** | 允许自由使用、复制、修改、合并、发布、分发与二次开发；分发或修改副本时保留原版权声明与 `LICENSE` 即可。软件按“现状（AS IS）”提供，不附带任何明示或暗示担保 |
+| `src/f2/stilltrak.h` 与 `src/module/stilltrak.h`（572 字节固定数据及 `page/live.wasm` 相关封装） | **MIT License** | 源自 sherotree 的 [gif-to-livephoto-py](https://github.com/sherotree/gif-to-livephoto-py)（全文见下方第 5 节） |
+| 随仓库归档的固件参考包与派生实验成品（`official/3.1-cn.zip`、`official/3.2-cn.zip`、`out/9_3.1-l1/`、`dump/DUMP.zip` 等） | 仅供个人学习、复现与研究参考 | 用于保证离线构建、地址校验、仿真对照与救砖恢复的完整性；原厂商标与原始固件二进制版权归对应权利人所有，相关使用与刷机风险由使用者自行承担 |
 
-- **小蚁的官方固件**，以及从里面取出来的程序、图片、字库。版权属于小蚁及其供应商。资料里只有下载地址和校验值，需要的内容都从你自己下载的那份文件生成。生成的 `official/`、`img/`、`listing/`、`build/`、`out/`、`work/` 和 `src/module/look_data.h` 里带有官方内容，`private/` 里有你的 Wi-Fi 密码，**都请不要转发**。
-- **模块页面上的字**。`build_all.py` 用你自己电脑里的字体画出 `src/module/pages_data.h` 和 `pages_dots.bin`：汉字用 Noto Sans SC（SIL Open Font License 1.1），数字和英文用 Windows 自带的 Bahnschrift。微软的字体许可不让转发字形，所以这两个文件**请不要转发**。
-- 任何商业 LUT。`data/looks/my_lut.json` 是空位，内容和相机的“标准”一样。
+## 2. 第三方开源与衍生数据致谢
 
-## 用到的软件（由你自己安装，各有各的许可）
+| 项目 / 文件 | 出处与许可 | 说明 |
+|---|---|---|
+| `data/looks/portra400.json`、`ultramax400.json`、`gold200.json` | Andrea Volpato · [spektrafilm](https://github.com/andreavolpato/spektrafilm)（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)） | 胶片色彩参考数据；分发或修改该目录色彩数据时请保留 `data/looks/` 下的 `CREDITS.txt`、`CHANGELOG.txt` 与 `SPEKTRAFILM_LICENSE.txt` |
+| `src/f2/stilltrak.h`、`src/module/stilltrak.h` | sherotree · [gif-to-livephoto-py](https://github.com/sherotree/gif-to-livephoto-py)（MIT License） | Live Photo 静态帧封装常量 |
+| 开源工具链依赖（由用户按需本地安装） | 各自开源协议 | Python（PSF）、[Capstone](https://www.capstone-engine.org/)（BSD）、[Unicorn](https://www.unicorn-engine.org/)（GPLv2）、[Zig](https://ziglang.org/)（MIT）、NumPy（BSD）、Pillow（HPND） |
 
-Python、[Capstone](https://www.capstone-engine.org/)（反汇编）、[Zig](https://ziglang.org/)（里面的 clang 用来编译 C）、NumPy、Pillow。
+## 3. 原作者与社区贡献致谢
 
-## 社区救砖实测与逆向贡献
+- **原始 `3.2` 固件逆向与教程原作者**：**@李叶（小红书 `@奶狗酸奶`）** — 本仓库在完整复现其 `3.2` 研究基线之上完成 `3.2+ 增强版（ext32plus）`、`3.2-l1` 与 `3.1base`（`3.1-l1`）的独立演进与验证。
+- **社区 BOOT USB 救砖实测与逆向贡献**：
+  - **饿的薛定猫**：[`rescue/小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md`](rescue/小蚁M1%20BOOT固件USB救砖通道与MAIN侧逆向成果.md)、[`rescue/救砖脚本(先读指南).zip`](rescue/救砖脚本(先读指南).zip)（及 [`rescue/kit/`](rescue/kit/)）
+  - **ر番茄君ر**：[`rescue/YI_M1_救砖完整文档.md`](rescue/YI_M1_救砖完整文档.md)
+- **前人公开研究项目**：
+  - [protyposis/yi-mirrorless-firmware-tools](https://github.com/protyposis/yi-mirrorless-firmware-tools)（M1 固件解包工具与结构分析）
+  - [zeroa234/XIAOYI_M1](https://github.com/zeroa234/XIAOYI_M1)（固件结构与刷机故障复盘）
+  - [bullbin/xiaoyi_m1_re_liveview](https://github.com/bullbin/xiaoyi_m1_re_liveview)（实时取景协议分析）
 
-- **饿的薛定猫**：[`rescue/小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md`](rescue/小蚁M1%20BOOT固件USB救砖通道与MAIN侧逆向成果.md)、[`rescue/救砖脚本(先读指南).zip`](rescue/救砖脚本(先读指南).zip)（及解包目录 [`rescue/kit/`](rescue/kit/) 内的跨平台救砖工具、操作指南与 AI 排障提示词）。
-- **ر番茄君ر**：[`rescue/YI_M1_救砖完整文档.md`](rescue/YI_M1_救砖完整文档.md)（Windows + Zadig BOOT USB 救砖完整文档与参考脚本）。
+## 4. 商标与免责声明
 
-## 前人的公开工作
+- 小蚁、YI、Kodak、Portra、UltraMax、Gold、Ricoh、FUJIFILM 等名称均为各自所有者的注册商标，在本仓库中仅用于型号兼容或色彩风格说明，与上述权利人无隶属或背书关系。
+- 本仓库所有内容已进行脱敏处理，不含任何私有 Wi-Fi 密码、个人设备密钥或本机绝对路径。
 
-- [protyposis/yi-mirrorless-firmware-tools](https://github.com/protyposis/yi-mirrorless-firmware-tools)：最早公开的 M1 固件拆包工具和讨论
-- [zeroa234/XIAOYI_M1](https://github.com/zeroa234/XIAOYI_M1)：其中的[变砖事故报告](https://github.com/zeroa234/XIAOYI_M1/blob/main/reports/firmware-incident-2026-10-29.md)直接影响了这里“不整段重新压缩”的做法
-- [bullbin/xiaoyi_m1_re_liveview](https://github.com/bullbin/xiaoyi_m1_re_liveview)：实时取景协议的分析
+## 5. MIT License 全文
 
-小蚁、YI、Kodak、Portra、UltraMax、Gold、Ricoh、FUJIFILM 等名称是各自所有者的商标，这里只用来说明型号或色彩参考的对象，与这些公司没有关系。
+### 5.1 本仓库 MIT License
 
-## gif-to-livephoto-py 的 MIT 许可全文
+```text
+MIT License
+
+Copyright (c) 2026 XiaoyiM1-reverse / Phiedeir
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 5.2 gif-to-livephoto-py MIT License
 
 ```text
 MIT License

@@ -1,0 +1,10 @@
+{
+  "module": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "firmware": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "cache_calls": 1824,
+  "workspace_writes": 16396,
+  "workspace": "34ec53f57ff4f04846c55c519131fe8492a74f8461cb8c0594275b5f9bd85a25",
+  "scope": "mock cache, MMIO, clock snapshot and milliseconds; stock microsecond wrapper executed",
+  "microseconds": 1000000,
+  "milliseconds": 1000
+}

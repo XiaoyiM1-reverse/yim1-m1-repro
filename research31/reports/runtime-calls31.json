@@ -1,0 +1,62 @@
+{
+  "module": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+  "tests": [
+    [
+      "0x15e93dc",
+      "known input only",
+      "0x185b8c"
+    ],
+    [
+      "0x15f9478",
+      "known input only",
+      "0x12d984"
+    ],
+    [
+      "0x16080ec",
+      "valid",
+      [
+        "0x5384",
+        "0x5394",
+        "0x2003900",
+        "0x5384",
+        "0x5394"
+      ]
+    ],
+    [
+      "0x16080ec",
+      "wrong-id",
+      [
+        "0x5384",
+        "0x5394"
+      ]
+    ],
+    [
+      "0x16080ec",
+      "busy",
+      [
+        "0x5384",
+        "0x5394"
+      ]
+    ],
+    [
+      "0x16080ec",
+      "replaced",
+      [
+        "0x5384",
+        "0x5394",
+        "0x2003900",
+        "0x5384",
+        "0x5394"
+      ]
+    ],
+    [
+      "0x1608d1c",
+      "object+16"
+    ],
+    [
+      "0x1608d1c",
+      "skipped"
+    ]
+  ],
+  "scope": "known inputs, mocked scheduler and synthetic objects; not exhaustive"
+}

@@ -1,0 +1,60 @@
+pc,thumb,via,status,candidate,pool_or_defining_instruction
+0x15e3ab0,0,blx r2,strict arithmetic,0x34e0,0x15e3aac
+0x15e6b3a,1,blx r7,AAPCS-dependent,0xa8d08,0x15e6b54
+0x15e6b40,1,blx r7,AAPCS-dependent,0xa8d08,0x15e6b54
+0x15e6b46,1,blx r7,AAPCS-dependent,0xa8d08,0x15e6b54
+0x15e91ac,0,blx r4,unresolved,,
+0x15e93dc,0,blx r4,unresolved,,
+0x15ea61c,1,blx r2,unresolved,,
+0x15ed45c,1,blx r1,unresolved,,
+0x15edc66,1,blx r0,unresolved,,
+0x15edc8a,1,blx r0,unresolved,,
+0x15efb7a,1,blx r4,AAPCS-dependent arithmetic,0x2152b8,0x15efb79
+0x15f2c50,1,blx r1,unresolved,,
+0x15f2d2c,1,blx r1,unresolved,,
+0x15f4906,1,blx r0,unresolved,,
+0x15f4d0c,1,blx r1,unresolved,,
+0x15f4d1a,1,blx r1,unresolved,,
+0x15f783e,1,blx r0,unresolved,,
+0x15f7896,1,blx r1,unresolved,,
+0x15f7930,1,blx r1,unresolved,,
+0x15f7998,1,blx r1,unresolved,,
+0x15f8528,0,blx r3,AAPCS-dependent,0x14983c,0x15f85d4
+0x15f858c,0,bx r3,strict,0x14983c,0x15f85d4
+0x15f9378,0,blx r1,strict,0x12d9bc,0x15f941c
+0x15f93a8,0,blx r1,unresolved,,
+0x15f9478,0,blx r2,unresolved,,
+0x15fac68,1,blx r7,AAPCS-dependent,0x15fa4bc,0x15facd8
+0x15fc494,1,blx r1,unresolved,,
+0x16068b8,1,blx r6,AAPCS-dependent,0x1606928,0x1606900
+0x16068be,1,blx r6,AAPCS-dependent,0x1606928,0x1606900
+0x1607f38,0,blx r7,strict arithmetic,0x23010,0x1607f34
+0x16081ac,0,blx r0,strict arithmetic,0x5384,0x16081a8
+0x16081dc,0,blx r1,strict arithmetic,0x5394,0x16081d8
+0x160821c,0,blx r2,AAPCS-dependent arithmetic,0x1957ec,0x1608214
+0x1608234,0,blx r3,strict arithmetic,0x198ecc,0x1608230
+0x1608260,0,blx r5,AAPCS-dependent,0x198d44,0x1608370
+0x1608294,0,blx r0,strict arithmetic,0x5384,0x1608290
+0x16082c8,0,blx r1,strict arithmetic,0x5394,0x16082c4
+0x16082e4,0,blx fp,AAPCS-dependent arithmetic,0x1959b4,0x1608280
+0x1608340,0,blx r1,strict arithmetic,0x5394,0x160833c
+0x1608494,0,blx r7,AAPCS-dependent arithmetic,0x4177d0,0x1608484
+0x160895c,0,blx r7,strict arithmetic,0x1e6a4,0x1608958
+0x1608970,0,blx r3,AAPCS-dependent arithmetic,0x1e7c8,0x1608964
+0x1608d1c,0,blx r3,unresolved,,
+0x1608ee4,0,blx r5,AAPCS-dependent,0x4127d0,0x1608f3c
+0x160919c,0,blx r0,strict arithmetic,0x1f454,0x1609198
+0x16091a8,0,blx r1,strict arithmetic,0x1efec,0x16091a4
+0x1609ae8,0,blx r5,strict arithmetic,0x88f90,0x1609ae4
+0x1609b28,0,blx r5,AAPCS-dependent arithmetic,0x88f90,0x1609ae4
+0x160a4a6,1,blx r6,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a4b8,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a4dc,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a4ea,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a4f2,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a4fa,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a502,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a50a,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a514,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a51c,1,blx r7,AAPCS-dependent,0x160a735,0x160a6bc
+0x160a8ae,1,blx r5,AAPCS-dependent,0xa5530,0x160ac40

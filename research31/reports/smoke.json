@@ -1,0 +1,57 @@
+{
+  "not-ready": [],
+  "missing": [
+    "work_post",
+    "file_open"
+  ],
+  "oversize": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "file_close"
+  ],
+  "short": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close"
+  ],
+  "old-tag": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close"
+  ],
+  "bad-sum": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close"
+  ],
+  "bad-entry": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close"
+  ],
+  "good": [
+    "work_post",
+    "file_open",
+    "file_size",
+    "dcache_clean",
+    "file_read",
+    "file_close",
+    "dcache_drop",
+    "dcache_drop",
+    "icache_flush",
+    "entry"
+  ]
+}

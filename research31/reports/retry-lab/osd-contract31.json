@@ -1,0 +1,66 @@
+{
+  "firmware": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "rows": [
+    {
+      "flag": 0,
+      "argument": 1,
+      "post_draw_mask": 1,
+      "lock_held": true
+    },
+    {
+      "flag": 0,
+      "argument": 2,
+      "post_draw_mask": 2,
+      "lock_held": true
+    },
+    {
+      "flag": 0,
+      "argument": 15,
+      "post_draw_mask": 15,
+      "lock_held": true
+    },
+    {
+      "flag": 0,
+      "argument": 2147483649,
+      "post_draw_mask": 2147483649,
+      "lock_held": true
+    },
+    {
+      "flag": 0,
+      "argument": 4294967295,
+      "post_draw_mask": 4294967295,
+      "lock_held": true
+    },
+    {
+      "flag": 1,
+      "argument": 1,
+      "post_draw_mask": 1,
+      "lock_held": true
+    },
+    {
+      "flag": 1,
+      "argument": 2,
+      "post_draw_mask": 2,
+      "lock_held": true
+    },
+    {
+      "flag": 1,
+      "argument": 15,
+      "post_draw_mask": 15,
+      "lock_held": true
+    },
+    {
+      "flag": 1,
+      "argument": 2147483649,
+      "post_draw_mask": 2147483649,
+      "lock_held": true
+    },
+    {
+      "flag": 1,
+      "argument": 4294967295,
+      "post_draw_mask": 4294967295,
+      "lock_held": true
+    }
+  ],
+  "scope": "sequential posts; semaphore, event and callback mocked; stopped before plane update"
+}

@@ -1,0 +1,40 @@
+{
+  "baseline": "13c034b7ff9291579495d666e171be3dff4f9a597d8e323e3a2eecb1e5fa6458",
+  "equivalent_events": [
+    "bad-initializer",
+    "old",
+    "playback",
+    "settings",
+    "tail-corrupt",
+    "timeout",
+    "worker"
+  ],
+  "firmware": "da94bd50708924e014e32751cc217bc75e28a5fc983f23b4c92f334de479b15b",
+  "model": "531d822eeb3af884f7e437e3b999f67be8cfce06b3228ce9951f7f29fdeb6f2d",
+  "overlay": "91a6c2999f598f8acb9ffda341e070c135980a826f591b422d1c4f9afbb260f8",
+  "reports": {
+    "guard-test31.json": "d03cea33cc11320d455924e115c79edafbe59982fb18ae9bce7d7949ac5080ea",
+    "overlay-cache31.json": "d272904f01b521cd2b84c73edcbb500bba499ca15f4cf7619110b183adef0e37",
+    "overlay-model31.json": "4b6ee897a0f36dd6499f6d2e536a0756385f40bf831ce9a8d2a60b6cbc17fa21",
+    "overlay-readers31.json": "d47be51a4228a2eae16f8c4b45baa434784436302b939774f43ea47dbb8f4202",
+    "overlay-recheck31.json": "cb43b0e52b18038d1b59f8b0d7fad27465f97c6c8b5e178a03b83f4e5056a94e",
+    "suite31.json": "3e45dd29ebedbc18dd349f04b711195a603ebefabea7c26cbba982dfd1a5c67e"
+  },
+  "scope": "paired mock regression only; incomplete hardware and overlay execution; HOLD",
+  "worker": "0x164e4cc",
+  "worker_cases": [
+    "0x2132c",
+    "0x559e0",
+    "header",
+    "magic",
+    "missing",
+    "not-ready",
+    "old-header",
+    "old-overlay",
+    "short",
+    "size",
+    "tail",
+    "truncated",
+    "valid"
+  ]
+}

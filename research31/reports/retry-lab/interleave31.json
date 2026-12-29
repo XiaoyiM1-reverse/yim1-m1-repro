@@ -1,0 +1,126 @@
+{
+  "candidate": "d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7",
+  "rows": [
+    {
+      "cut": "0x91ba40",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91ba40",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91ba90",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91ba90",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91baa0",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91baa0",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb24",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb24",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb28",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb28",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb34",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb34",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb44",
+      "cycle": false,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb44",
+      "cycle": true,
+      "before": "0100008000000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb48",
+      "cycle": false,
+      "before": "0100008001000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb48",
+      "cycle": true,
+      "before": "0100008001000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb4c",
+      "cycle": false,
+      "before": "0100008001000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb4c",
+      "cycle": true,
+      "before": "0100008001000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb50",
+      "cycle": false,
+      "before": "0400000001000000",
+      "duplicate_posts": 0
+    },
+    {
+      "cut": "0x91bb50",
+      "cycle": true,
+      "before": "0400000001000000",
+      "duplicate_posts": 0
+    }
+  ],
+  "scope": "manual preemption, simulated disk, serialized workers"
+}

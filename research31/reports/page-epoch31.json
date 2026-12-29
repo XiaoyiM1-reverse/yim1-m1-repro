@@ -1,0 +1,706 @@
+{
+  "code": "af396a5fc3c1b0ed7d44d25e2095c4c25f374a35ac0205441a024fa70d5f8703",
+  "rows": [
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000a8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000ac",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000b0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000b4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000b8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000bc",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000c0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000c4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000c8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000cc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000d0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000d4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000d8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000dc",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000e0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000e4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000e8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000ec",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000f0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000f4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x101000",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000f8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x1000fc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x100100",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 2,
+      "cut": "0x100104",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000a8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000ac",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000b0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000b4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000b8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000bc",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000c0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000c4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000c8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000cc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000d0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000d4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000d8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000dc",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000e0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000e4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000e8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000ec",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000f0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000f4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x101000",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000f8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x1000fc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x100100",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 2,
+      "new": 3,
+      "cut": "0x100104",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000a8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000ac",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000b0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000b4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000b8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000bc",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000c0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000c4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000c8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000cc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000d0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000d4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000d8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000dc",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000e0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000e4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000e8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000ec",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000f0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000f4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x101000",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000f8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x1000fc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x100100",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 2,
+      "cut": "0x100104",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000a8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000ac",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000b0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000b4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000b8",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000bc",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000c0",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000c4",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000c8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000cc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000d0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000d4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000d8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000dc",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000e0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000e4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000e8",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000ec",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000f0",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000f4",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x101000",
+      "deferred": true,
+      "late_old": true
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000f8",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x1000fc",
+      "deferred": true,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x100100",
+      "deferred": false,
+      "late_old": false
+    },
+    {
+      "old": 3,
+      "new": 3,
+      "cut": "0x100104",
+      "deferred": false,
+      "late_old": false
+    }
+  ],
+  "scope": "isolated serialized producer/worker; draining required before resource teardown; no actual queue ABI validation"
+}
