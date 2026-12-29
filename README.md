@@ -9,13 +9,13 @@
 > 4. **请勿用于主力拍摄设备！** 刷机风险完全由使用者自行承担。测试前强烈建议先阅读 [`rescue/`](rescue/README.md) 确认具备 **BOOT USB（`296b:0001`）救砖环境**，并提前做好全盘 NAND 备份。
 
 > [!IMPORTANT]
-> **开源协议合规声明（全量符合 MIT License，已完整脱敏）**
+> **开源协议合规声明（全量符合 MIT License）**
 >
-> - 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）及本分支 **`3.1base`** 中的 **全部源码、C 语言扩展（`research31/dump31.c` 等）、Python 逆向/重定位/构建/仿真验证脚本（`research31/`）、170 份脱敏逆向分析报告（`research31/reports/`）、函数地址映射表（`research31/addresses.csv`）与文档说明，均严格遵循并符合 [MIT License](LICENSE)**，完整许可与第三方致谢见已脱敏的 [LICENSES.md](LICENSES.md)。
-> - 为保证开箱复现、地址校验与对比分析的完整性，本分支 **`3.1base`** 随仓库一并分发 **原厂 `3.1-cn` 固件压缩包（[`official/3.1-cn.zip`](official/3.1-cn.zip)）**、**派生 `3.1-l1` 固件与模块两件套（[`out/9_3.1-l1/`](out/9_3.1-l1/)）** 及 **全部脱敏逆向分析文件（[`research31/reports/`](research31/reports/)）**。
+> - 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）及本分支 **`3.1base`** 中的 **全部源码、C 语言扩展（`research31/dump31.c` 等）、Python 逆向/重定位/构建/仿真验证脚本（`research31/`）、170 份完整逆向分析报告（`research31/reports/`）、函数地址映射表（`research31/addresses.csv`）与文档说明，均严格遵循并符合 [MIT License](LICENSE)**，完整许可与第三方致谢见 [LICENSES.md](LICENSES.md)。
+> - 为保证开箱复现、地址校验与对比分析的完整性，本分支 **`3.1base`** 随仓库一并分发 **原厂 `3.1-cn` 固件压缩包（[`official/3.1-cn.zip`](official/3.1-cn.zip)）**、**派生 `3.1-l1` 固件与模块两件套（[`out/9_3.1-l1/`](out/9_3.1-l1/)）** 及 **全部原始逆向分析文件（[`research31/reports/`](research31/reports/)）**。
 > - 本项目基于原作者 **@李叶（小红书 `@奶狗酸奶`）** 的 `3.2` 公开研究资料复现与二次开发，原 `3.2` 说明完整保留在 [README-3.2.md](README-3.2.md)。
 
-[3.1 函数地址表](research31/addresses.csv) · [逆向产出目录](research31/reports/) · [MIT 开源协议](LICENSE) · [许可与出处(脱敏)](LICENSES.md) · [3.2 主线说明](README-3.2.md) · [救砖指南](rescue/README.md) · [AI Agent 约束](AGENTS.md)
+[3.1 函数地址表](research31/addresses.csv) · [逆向产出目录](research31/reports/) · [MIT 开源协议](LICENSE) · [许可与出处](LICENSES.md) · [3.2 主线说明](README-3.2.md) · [救砖指南](rescue/README.md) · [AI Agent 约束](AGENTS.md)
 
 ---
 
@@ -26,7 +26,7 @@
 | [`official/3.1-cn.zip`](official/3.1-cn.zip) | `10,159,840 B` | `9ad49ba806894a41e94990812e1d17ed57b8355eb9d7d94801443c8bad5ef9c2` | 原厂 `3.1-cn` 固件压缩包（内置 `firmware.bin` SHA-256 `97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be`） |
 | [`out/9_3.1-l1/firmware.bin`](out/9_3.1-l1/firmware.bin) | `11,704,832 B` | `d975ad96468bcd7e080729607ebb1d5c792a6621cef6233853f4bbce6d1146a7` | 派生 `3.1-l1` 洁净室有限重试加载器底座（【真机已启动】） |
 | [`out/9_3.1-l1/M1PLUS.BIN`](out/9_3.1-l1/M1PLUS.BIN) | `833,764 B` | `21445ed4171971b90c79b6b1a8118a1d3836191e02f73531caaa4ae4bc0dfbf0` | 派生纯 `3.1-l1` 统一模块（含 70 处 3.1 地址修复、纯 3.1 `ADRP` 覆盖层、`dump31` 16 分区备份、追加写 `\EXTBOOT.LOG`；`sum_all == 0`、`sum_adrp == 0`） |
-| [`research31/reports/`](research31/reports/) | `170` 文件（约 `3.5 MB`） | — | 全量脱敏逆向分析产出：含 `ram-deltas31.csv`、`map.csv`、`relocation-plan.csv`、`stock.pseudo.c`、`trial.pseudo.c`、`retry-lab/`、`unified31/` 等 |
+| [`research31/reports/`](research31/reports/) | `170` 文件（约 `3.5 MB`） | — | 全量原始逆向分析产出：含 `ram-deltas31.csv`、`map.csv`、`relocation-plan.csv`、`stock.pseudo.c`、`trial.pseudo.c`、`retry-lab/`、`unified31/` 等 |
 | [`official/3.2-cn.zip`](official/3.2-cn.zip) / `out/4..8_*` | — | — | 继承自 `main` 的 3.2 对照原包与成品（**切勿与 3.1 混刷**） |
 
 ---
@@ -70,7 +70,7 @@
 |---|---|
 | 原厂 3.1-cn 固件与 3.1-l1 派生二进制 | [`official/3.1-cn.zip`](official/3.1-cn.zip)、[`out/9_3.1-l1/firmware.bin`](out/9_3.1-l1/firmware.bin)、[`out/9_3.1-l1/M1PLUS.BIN`](out/9_3.1-l1/M1PLUS.BIN) |
 | 核对 3.1 / 3.2 原厂镜像与函数地址 | [`research31/compare.py`](research31/compare.py)、[`research31/map31.py`](research31/map31.py)、[`research31/addresses.csv`](research31/addresses.csv) |
-| 脱敏逆向分析产出（伪代码 / 地址偏移 / 重定位计划 / 回归报告） | [`research31/reports/`](research31/reports/)（含 `ram-deltas31.csv`、`relocation-plan.csv`、`stock.pseudo.c`、`trial.pseudo.c`、`retry-lab/`、`unified31/`） |
+| 完整逆向分析产出（伪代码 / 地址偏移 / 重定位计划 / 回归报告） | [`research31/reports/`](research31/reports/)（含 `ram-deltas31.csv`、`relocation-plan.csv`、`stock.pseudo.c`、`trial.pseudo.c`、`retry-lab/`、`unified31/`） |
 | 3.1 加载器重建、审计与反编译对照 | [`research31/build31.py`](research31/build31.py)、[`research31/audit31.py`](research31/audit31.py)、[`research31/retry_tick31.inc`](research31/retry_tick31.inc)、[`research31/decomp_check31.py`](research31/decomp_check31.py) |
 | 扩展模块源码暂存、链接与 NAND 备份 | [`research31/stage31.py`](research31/stage31.py)、[`research31/link31.py`](research31/link31.py)、[`research31/dump31.c`](research31/dump31.c) |
 | 纯 3.1 `M1PLUS` 统一构建与 70 处地址修复 | [`research31/unified31.py`](research31/unified31.py)、[`research31/unified_extra31.py`](research31/unified_extra31.py)、[`research31/unified_rebuild31.py`](research31/unified_rebuild31.py) |
@@ -101,7 +101,7 @@ if ($LASTEXITCODE) { throw '原厂输入校验失败' }
 
 ## 6. 许可协议（MIT）与归属声明
 
-本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）全部自研源码、逆向脚本、地址表与文档均按 **[MIT License](LICENSE)** 开源发布，详见完整脱敏的 **[LICENSES.md](LICENSES.md)**：
+本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）全部自研源码、逆向脚本、地址表与文档均按 **[MIT License](LICENSE)** 开源发布，详见 **[LICENSES.md](LICENSES.md)**：
 
 - 允许自由使用、复制、修改、合并、发布、分发与二次开发，保留版权与 [LICENSE](LICENSE) 声明即可；
 - 软件按 **“现状（AS IS）”** 提供，不附带任何明示或暗示担保（硬件刷机、地址码兼容与数据安全风险由使用者自行承担）；

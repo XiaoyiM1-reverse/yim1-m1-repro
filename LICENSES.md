@@ -1,6 +1,6 @@
 # 开源许可与出处声明（MIT License）
 
-> 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）及其 **`3.1base`** 分支中的全部代码、工具脚本、逆向分析产物、函数地址表、构建配置与文档均遵循 **[MIT License](LICENSE)** 开源发布。本文件已做完整 MIT 合规梳理与隐私脱敏（不含任何个人本机路径、账号凭据或 Wi-Fi 密钥）。
+> 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）及其 **`3.1base`** 分支中的全部代码、工具脚本、逆向分析产物、函数地址表、构建配置与文档均遵循 **[MIT License](LICENSE)** 开源发布。本许可文件已按 MIT 合规要求整理。
 
 ## 1. 仓库主体许可（MIT License）
 
@@ -32,7 +32,7 @@
 ## 4. 商标与免责声明
 
 - 小蚁、YI、Kodak、Portra、UltraMax、Gold、Ricoh、FUJIFILM 等名称均为各自所有者的注册商标，在本仓库中仅用于型号兼容或色彩风格说明，与上述权利人无隶属或背书关系。
-- 本仓库所有内容已进行脱敏处理，不含任何私有 Wi-Fi 密码、个人设备密钥或本机绝对路径。
+- 本许可与出处文件已按 MIT 协议规范整理，不包含任何非 MIT 限制性条款或个人敏感信息。
 
 ## 5. MIT License 全文
 
