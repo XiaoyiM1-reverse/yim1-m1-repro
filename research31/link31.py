@@ -34,9 +34,11 @@ defines=dict(MTA_RAM=hex(b.MTA_RAM)+'u',EXT32PLUS='1',HAVE_MTA='1',BSS=hex(b.EXT
 from stage31 import stage
 sources=stage(b.SRC)
 # Separate link prevents additional long-call veneers from shifting author ABI slots.
-adapter=b.cc.build([str(p/'stop_result31.c')],base=0x164e800 if __import__('os').environ.get('M1_EPOCH31')=='1' else 0x164e400,symbols=dict(stop_msc31=0x30f8d8,mode_release31=0x3eae70,stream_release31=0x309ccc,ptp_cleanup31=0x2ffc40,dispatch_stop31=0x3eafb0),keep=['stop_result31'])
+adapter=b.cc.build([str(p/'stop_result31.c')],base=0x164fcc0 if __import__('os').environ.get('M1_EPOCH31')=='1' else 0x164e400,symbols=dict(stop_msc31=0x30f8d8,mode_release31=0x3eae70,stream_release31=0x309ccc,ptp_cleanup31=0x2ffc40,dispatch_stop31=0x3eafb0),keep=['stop_result31'])
 assert not adapter.bss[1] and adapter.base<=adapter.sym['stop_result31']<adapter.base+len(adapter.data)
 syms['stop_result31']=adapter.sym['stop_result31']
+sources=sources+[str(p/'dump31.c')]
+syms.update(blk_read=0x3121e0,blk_size=0x312228,clock_now=0x109f20,card_state=0x14e73c,file_folder=0x33374)
 epoch=__import__('os').environ.get('M1_EPOCH31')=='1'
 if epoch:
     assert __import__('os').environ.get('M1_WIFI_GUARD31')=='1'

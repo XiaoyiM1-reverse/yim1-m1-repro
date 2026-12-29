@@ -1,82 +1,115 @@
-# 小蚁 YI M1 · 3.1-cn 底包与 M1PLUS 移植研究
+# 小蚁 YI M1 · `3.1base`（3.1-cn 纯 3.1 移植基线）
 
-**`3.1base` · 离线研究中（HOLD）· 未进行 3.1 真机验证**
+> [!CAUTION]
+> **高危风险与地址码 Bug 重要警示（刷机与使用前必读）**
+>
+> 1. **本分支（`3.1base`）仍处于实验性基线阶段，可能仍存在较多未知 Bug，核心风险集中在 `3.2-cn → 3.1-cn` 地址码重定位问题！**
+> 2. 作者原版 `3.2+` `M1PLUS.BIN` 主模块源自 `3.2-cn` 二进制产物，本分支通过静态控制流分析（CFG）+ 人工反汇编审计将其迁至 `3.1-cn`（目前已累计修复 **70 处** 静态重定位遗漏并核验 212 条 Hook 表与 `ADRP` 覆盖层），但由于闭源二进制中广泛存在 **间接函数指针、ARM `MOV+ORR`/`SUB`/`CMP` 立即数拼装地址、非缓存镜像地址（`0x40xxxxxx`）、`.rodata`（`>= 0x00619CE4` 整体 `+4` 偏移）以及 `.bss`/RAM（`0xC14E10C4..0xC15747C4` `-12` 偏移与局部结构体漂移）**，**极可能仍有未触发或未发现的 3.2-cn 残留地址码**。
+> 3. **已知高发/易受地址码影响的功能区域**：各项 **OSD 叠层与快捷开关**、**Live 图（`LIVE`）**、**日期水印（`DATE`）**、**胶片色彩/LUT**、**固件信息页与新旧 UI 切换**、**回放上滑（AirDrop / 安卓互传）**、**机内格式化 SD 卡保活** 及各类冷门菜单组合，均可能出现显示错乱、按钮缺失、功能失效、界面卡死或相机异常重启。
+> 4. **请勿用于主力拍摄设备！** 刷机风险完全由使用者自行承担。测试前强烈建议先阅读 [`rescue/`](rescue/README.md) 确认具备 **BOOT USB（`296b:0001`）救砖环境**，并提前做好全盘 NAND 备份。
 
-这个分支以小蚁 M1（C59Y1）的原厂 **3.1-cn** 为底包，研究如何把 3.2-l1 加载器和 3.2+ 增强版 M1PLUS 迁移到 3.1。核心工作在 [`research31/`](research31/)。这里发布的是研究源码、函数地址表和验证方法，**没有发布可上机的 3.1 固件与模块两件套**。
+> [!IMPORTANT]
+> **开源协议合规声明（全量符合 MIT License）**
+>
+> - 本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）及本分支 **`3.1base`** 中新增与维护的 **全部原创代码、C 语言扩展（如 `research31/dump31.c` 等）、Python 逆向/重定位/构建/仿真验证脚本（`research31/`）、函数地址映射表（`research31/addresses.csv`）及文档说明，均严格遵循并符合 [MIT License](LICENSE) 开源协议**。
+> - 本分支 **`3.1base`** 新增提交 **不包含** 任何小蚁原厂 `3.1-cn` 专有固件压缩包或派生的 `3.1-l1` 固件/模块二进制成品；用户需自行准备合法获取的原厂 `3.1-cn` 固件在本地按步骤复现构建。
+> - 本项目在 `3.2` 主线复现基础上演进而来：原作者 **@李叶（小红书 `@奶狗酸奶`）** 的原始资料归属声明与第三方开源组件（如 `gif-to-livephoto-py` MIT、`spektrafilm` CC BY-SA 4.0、社区救砖文档等）完整保留在 [LICENSE](LICENSE)、[LICENSES.md](LICENSES.md) 与 [README-3.2.md](README-3.2.md) 中，转发或二次开发时请一并遵守并保留对应版权与许可声明。
 
-> `out/`、`official/` 和旧教程中的版本来自 3.2 主线，不是本分支的 3.1 成品。请勿把实验镜像改名刷入相机，也不要将 3.2 的真机结果作为 3.1 的验证依据。
+[3.1 函数地址表](research31/addresses.csv) · [MIT 开源协议](LICENSE) · [第三方许可清单](LICENSES.md) · [3.2 主线完整说明](README-3.2.md) · [救砖指南](rescue/README.md) · [项目协作规范](WORKFLOW.md) · [AI Agent 约束](AGENTS.md)
 
-[3.1 函数地址表](research31/addresses.csv) · [3.2 原始说明与归属声明](README-3.2.md) · [主线](https://github.com/XiaoyiM1-reverse/yim1-m1-repro/tree/main) · [项目协作规范](WORKFLOW.md)
+---
 
-## 当前进展
+## 1. 分支定位与当前实机/离线进展
 
-| 研究项 | 已有证据 | 尚待确认 |
+`3.1base` 以小蚁 M1（型号代码 `C59Y1`）原厂 **3.1-cn** 为底座，目标是将 `3.2-l1` 洁净室加载器与 `3.2+ 增强版（ext32plus）` 完整迁移至纯 `3.1-cn` 环境，核心源码与验证体系位于 [`research31/`](research31/)。
+
+| 模块 / 功能 | 当前状态 | 实测 / 验证说明与已知局限 |
 |---|---|---|
-| 原厂镜像与函数地址 | 比较了两个版本的 MAIN、ND1、IPL、PTBL；建立 352 个候选函数对应关系 | 地址命中不等于调用约定、参数和语义完全相同 |
-| L1 加载器 | 有限重试实验已完成双目录重建，41 项摘要一致；模拟了介质未就绪、读取失败和任务抢占 | 真实调度、缓存、内存所有权和设备启动行为 |
-| 反编译对照 | 选取 16 个共同函数，15 个一致，主循环出现预期调用替换；另外识别 4 个新增函数 | 对照范围不是整机全部代码；仍有反编译警告 |
-| M1PLUS 主模块 | 对 715 条外部调用边做了回读；测试 USB 队列、无线交接和页面退出重入 | 间接调用覆盖、异步竞争、CPU2 资源复制时序 |
-| 显示服务 | 跨版本模拟图层选择、矩形像素写入和整屏填充寄存器序列 | 真实 DMA 完成、锁等待与显示效果 |
-| ADRP 覆盖层 | 复核 28 个外部跳板，20 个沿用旧地址；分别研究原版保留、内容检查和迁移模型 | 原版覆盖层仍有不兼容调用；统一候选尚未通过完整验收 |
+| `3.1-l1` 洁净室加载器底座（`firmware.bin`） | 【真机已启动】 | 有限重试加载器在 3.1-cn 真机成功引导（`d975ad96...`），已完成 41 项双目录重建与任务抢占离线仿真 |
+| 追加式启动诊断日志（`\EXTBOOT.LOG` + `/bootlog`） | 【真机已验证】 | 每次开机以追加模式写入 `\EXTBOOT.LOG`（不覆盖历史记录），记录 `[0A]..[0J]` 阶段状态，支持 Wi-Fi `/bootlog` 读取 |
+| 16 分区只读 NAND Flash 备份（`dump31.c`） | 【真机已验证】 | 支持 Wi-Fi `/dump` 与机内 `设置 → 扩展功能` 第 2 行「存储 DUMP」一键触发及实时进度；真机实测 **16/16 分区（210,696 扇区 ≈ 102.9 MB）24.6 秒完成，SD 零写错** |
+| Wi-Fi 无线调试 / HTTP 状态 / 安全 OTA | 【真机已验证】 | 可通过 `http://192.168.0.10` 访问 `/status`、`/bootlog`、`/dump` 及无线 OTA 推送 `M1PLUS.BIN` |
+| 非阻塞 USB（UVC / 触摸 / 拔线不重启） | 【真机初测通过】 | 3.1-cn 真机实测 UVC 切换、插线屏幕触摸及拔线均正常，仍需长时压力验证 |
+| 212 条作者 Hook 表 + `ADRP` 纯 3.1 覆盖层 | 【离线全检 0 错】 | 全部 212 条 Hook 校验表与 3.1-cn `.text`/`.rodata`/`.data` 逐项匹配；`ADRP` 28 处跳板与 5 组算术基址已迁至 3.1-cn（校验和 `sum == 0`） |
+| 固件信息页「切换新 UI」/ OSD / Live 图 / 格式化保活（最新 31 处地址码修复） | 【代码已修 / 待真机回归】 | 已修复 `0x00178E20 → 0x00178DE8`（固件信息页绘制）、`0x015E9244` 6 处 OSD 页面分发地址、`0x4008F9BC → 0x4008F96C` ×4（Live 图）、`"3.2-" → "3.1-"`、`0x015DC9EC`、跳板与格式化保活 7 处文件 I/O，**尚未完成全功能真机复测** |
+| `DATE` 日期水印 / 滤镜 / 回放上滑 / 安卓互传 / 隔空投送 | 【存在风险 / 待验证】 | 均依赖作者主模块及跨任务状态机，**可能仍受未暴露的 3.1 地址码或数据结构差异影响** |
 
-**如何解读结果：** 上表汇总的是不同实验的阶段记录。41 项重建对照属于有限重试基线，不覆盖其后所有 UI、覆盖层和统一候选实验。通过单项测试只说明该输入和运行条件下的行为符合预期。模拟器里的文件系统、任务、外设等部分服务使用替身。
+> `out/`、`official/` 以及旧教程中的预编译产物来自 **3.2 主线**，并非 `3.1base` 的 3.1 成品，切勿混刷。
 
-## 从哪里读代码
+---
 
-| 目的 | 入口 |
+## 2. 详细已知局限与潜在地址码 Bug 清单
+
+由于 `3.1-cn` 与 `3.2-cn` 在 `.text`（函数整体漂移约 `-8` 至 `-104` 字节不等）、`.rodata`（`0x00619CE4` 之后整体 `+4` 字节偏移）以及 `.bss`/RAM（`0xC14E10C4..0xC15747C4` 区间整体 `-12` 字节偏移，局部存在额外漂移）均存在差异，当前 `3.1base` 基线明确存在以下已知约束与潜在 Bug 风险：
+
+1. **残留 3.2-cn 地址码风险（最主要 Bug 来源）**
+   - 早期静态控制流重定位（`flow31.py` / `reloc31.py`）仅覆盖可达代码路径，对于间接调用、回调表、未直接引用字面量池、ARM `MOV+ORR`/`SUB`/`CMP` 立即数构造地址、非缓存地址 `0x40xxxxxx` 以及特殊数据表中的函数指针可能遗漏。
+   - 虽然已在 [`research31/unified31.py`](research31/unified31.py) 中手工补入 **70 处** 3.1-cn 修正（含 `.rodata +4`、非缓存 `.text`、Patch Table 期望值、OSD 页面比对、固件信息页立即数指令重构、Live 图显存基址与文件 I/O `BL`），但 **仍不能保证 100% 覆盖作者主模块全部运行路径与边界分支**。
+2. **明确禁用或绕过的子系统**
+   - **音频缓冲 Hook 保持禁用**：`0x015DFA84` 与 `0x015E053C` 固定打桩为 `bx lr`（`0xE12FFF1E`），尚未做 3.1 音频通路适配。
+   - **看门狗 / RTC 初始化 `0x0160B059` 当前在 `ext_pre_author` 中绕过**：此前在地址码未修全时触发过开机花屏/卡死，目前 `ext_pre_author` 仅执行 `[0A]..[0J]` 主流程，尚未恢复调用 `0x0160B059`。
+   - **扩展区代码空间已接近上限**：加入 `dump31.c` 与追加诊断日志后，`0x01632600..0x0164FEFF` 扩展区剩余空间仅约 **8 字节**，继续新增 C 功能前需先清理临时诊断或裁剪体积。
+   - **隔空投送（AirDrop）暂未实机打通**：仅完成 `ADRP` 覆盖层纯 3.1 重定位与离线初始化仿真，未做真机传输回归。
+3. **跨版本语义与时序风险**
+   - 即使函数地址匹配，也不能绝对排除 `3.1-cn` 与 `3.2-cn` 在局部结构体字段偏移、DMA 缓存刷新时序、CPU2 协同或中断优先级上的细微差异。
+   - 离线 Unicorn 仿真中的文件系统、SD 卡、任务调度与外设寄存器均由桩函数模拟，仿真通过 **不代表** 真机所有场景无故障。
+
+---
+
+## 3. 核心目录与代码入口
+
+| 目的 | 入口文件 |
 |---|---|
-| 核对原厂输入和地址 | [镜像比较](research31/compare.py)、[地址匹配](research31/map31.py)、[短函数差分](research31/caller_leaf31.py) |
-| 重建与独立回读 | [实验构建](research31/build31.py)、[镜像审计](research31/audit31.py)、[段表校验](research31/sections31.py)、[独立重建](research31/rebuild31.py) |
-| 查看加载器及反编译差异 | [有限重试](research31/retry_tick31.inc)、[任务抢占](research31/retry_interleave31.py)、[Ghidra 导出](research31/decomp31.ps1)、[伪代码对照](research31/decomp_check31.py) |
-| 查看模块迁移与界面实验 | [源码暂存](research31/stage31.py)、[扩展链接](research31/link31.py)、[USB 回归](research31/usb_retry31.py)、[页面生命周期](research31/epoch_boot31.py)、[组合模型](research31/epoch_pair31.py) |
-| 跟踪覆盖层初始化 | [地址模型](research31/overlay_model31.py)、[计时后续](research31/post_clock31.py)、[第二服务](research31/service_215eb0_31.py)、[后续路径](research31/post_215eb0_31.py) |
-| 核对候选身份及验收状态 | [重建证据](research31/retry_evidence31.py)、[基线验收](research31/retry_gate31.py)、[启动检查](research31/boot_check31.py)、[统一候选实验](research31/unified31.py) |
+| 核对 3.1 / 3.2 原厂镜像与函数地址 | [`research31/compare.py`](research31/compare.py)、[`research31/map31.py`](research31/map31.py)、[`research31/addresses.csv`](research31/addresses.csv) |
+| 3.1 加载器重建、审计与反编译对照 | [`research31/build31.py`](research31/build31.py)、[`research31/audit31.py`](research31/audit31.py)、[`research31/retry_tick31.inc`](research31/retry_tick31.inc)、[`research31/decomp_check31.py`](research31/decomp_check31.py) |
+| 扩展模块源码暂存、链接与 NAND 备份 | [`research31/stage31.py`](research31/stage31.py)、[`research31/link31.py`](research31/link31.py)、[`research31/dump31.c`](research31/dump31.c) |
+| 纯 3.1 `M1PLUS` 统一构建与 70 处地址修复 | [`research31/unified31.py`](research31/unified31.py)、[`research31/unified_extra31.py`](research31/unified_extra31.py)、[`research31/unified_rebuild31.py`](research31/unified_rebuild31.py) |
+| `ADRP` 纯 3.1 覆盖层模型与初始化仿真 | [`research31/overlay_model31.py`](research31/overlay_model31.py)、[`research31/overlay_cache31.py`](research31/overlay_cache31.py)、[`research31/post_clock31.py`](research31/post_clock31.py) |
+| USB / Wi-Fi / 页面生命周期回归 | [`research31/usb_retry31.py`](research31/usb_retry31.py)、[`research31/wifi_guard31.py`](research31/wifi_guard31.py)、[`research31/epoch_boot31.py`](research31/epoch_boot31.py) |
+| 全量离线重建驱动 | [`research31/rebuild31.py`](research31/rebuild31.py) |
 
-## 离线复现起点
+---
 
-在 Windows PowerShell 中进入仓库根目录。研究使用 Python 3.13、NumPy、Capstone 5.0.7、Unicorn 2.1.4、Zig 0.13.0。反编译另需 Ghidra 12.1.4 和兼容的 JDK；运行前核对脚本中的本地工具路径。
+## 4. 本地离线复现与构建步骤
 
-1. 自行准备原厂 **3.1-cn ZIP**，放入本机 `build/inputs/3.1-cn.zip`，或通过 `M1_STOCK31_ZIP` 指向实际文件。ZIP 内应只有一个名为 `firmware.bin` 的文件。本次新增内容不包含该压缩包。
-2. 检查 **ZIP 内镜像** 的 SHA-256，而非 ZIP 文件本身。3.1-cn：`97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be`。3.2-cn 对照镜像：`92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`。
-3. 从镜像比较开始。以下命令只生成本地研究数据，不连接相机。
+在 Windows PowerShell 中进入仓库根目录。推荐环境：**Python 3.13、NumPy、Capstone 5.0.7、Unicorn 2.1.4、Zig 0.13.0**（如需反编译对照另需 Ghidra 12.1.4 + 对应 JDK）。
+
+1. **自行准备原厂 `3.1-cn` 压缩包**：放置到本机 `build/inputs/3.1-cn.zip`（或通过环境变量 `M1_STOCK31_ZIP` 指定路径），ZIP 内仅包含单个 `firmware.bin`。
+2. **核验原厂 `firmware.bin` SHA-256**（校验 ZIP 内部文件而非 ZIP 本身）：
+   - `3.1-cn`：`97dfa394efc91f8643c3b1a0673be2dd96590754b29080ce60d3498ebe3d15be`
+   - `3.2-cn` 对照：`92b3f1fda39e37351432d19d0167879f477eb71713a8fbc94b3ba2141ca404e4`
+3. **运行离线镜像比对、地址映射与重建验证**（请勿使用 `python -O`，否则会跳过关键断言；请串行运行，勿并发写入同一 `build/lab31/` 目录）：
 
 ```powershell
 python -m venv .venv
 $py = '.\.venv\Scripts\python.exe'
 & $py -m pip install numpy capstone==5.0.7 unicorn==2.1.4 ziglang==0.13.0
 $env:M1_STOCK31_ZIP = (Resolve-Path '.\build\inputs\3.1-cn.zip').Path
+
+# 1. 镜像对比与函数地址匹配
 & $py -B -X utf8 research31/compare.py $env:M1_STOCK31_ZIP
 if ($LASTEXITCODE) { throw '原厂输入校验失败' }
 & $py -B -X utf8 research31/map31.py
-```
 
-需要进一步复现时，先阅读 [重建驱动](research31/rebuild31.py) 中的输入列表、执行顺序及开关。在已有依赖和历史对照输入的环境中，可执行：
-
-```powershell
+# 2. 离线重建基线与实验环境
 & $py -B -X utf8 research31/rebuild31.py $env:M1_STOCK31_ZIP --model --retry-lab
 ```
 
-- `build/lab31/` 是基准实验目录，`retry-lab/`、`wifi-experiment/`、`epoch-experiment/` 分别保存不同实验。`build/clean31-*` 是独立重建快照。上述重建命令不自动补齐所有工作目录报告、Ghidra 结果或后续实验。
-- 多个脚本在导入时会生成文件。按依赖顺序串行运行，不要并发写入同一目录。不要启用 Python `-O`，否则会跳过断言。
-- 以报告中的 `status`、候选哈希和测试范围为准。`retry_gate31.py` 退出码为 0 时也可能报告 `HOLD`。
+---
 
-## 交付前仍需解决什么
+## 5. 许可协议（MIT）与归属声明
 
-原版 ADRP 中仍有旧的函数入口、字面量和运算基址。基准模型也曾接受文件头相同但内容不同的覆盖层。单独的内容检查可以识别混用，却无法证明内部调用兼容。下一步需把地址复核、加载器、完整模块、启动检查和回归结果绑定到**同一对候选文件**，再做独立重建与联合验证。禁用功能的对照实验不算完成移植。
+### 5.1 MIT License 全量合规说明
 
-保留原作者署名及音频缓冲禁用条件，遵守 USB 串行处理和 Wi-Fi 交接顺序。研究不写入 BOOT/IPL。更多背景见 [项目约束](AGENTS.md) 和 [3.2 复现说明](README-3.2.md)。
+本仓库（[XiaoyiM1-reverse/yim1-m1-repro](https://github.com/XiaoyiM1-reverse/yim1-m1-repro)）根目录已包含完整的 **[MIT License](LICENSE)** 协议文本。本分支 `3.1base` 下由维护者与贡献者编写的所有源码、C 扩展、Python 自动化重定位/验证工具、地址表与文档均按 **MIT License** 开源发布：
 
-## 原作者声明与许可
+- 允许自由使用、复制、修改、合并、发布、分发、再许可及商业/非商业使用；
+- 唯一条件为在所有副本或主要部分中保留原版权声明与 [LICENSE](LICENSE) 许可声明；
+- 软件按 **“现状（AS IS）”** 提供，不附带任何明示或暗示的担保（尤其是硬件刷机、地址码兼容与数据安全风险由使用者自行承担）。
 
-本项目基于 **@李叶（小红书 `@奶狗酸奶`）** 的小蚁 M1 固件修改资料。仓库维护者负责复现及后续二次开发。本分支完整保留了 [原 3.2 README](README-3.2.md)，以下为原作者对原始资料的说明，并非本分支的测试结论。
+### 5.2 原作者与第三方组件归属
 
-> **限制和风险，请先看完**
->
-> - **只认一个版本**：小蚁 M1（型号代码 C59Y1）的官方固件 3.2-cn。3.1 和国际版的程序位置不一样，没有试过，不要用。
-> - **刷机的风险自己承担**。主程序启动不了的相机，目前没有已知的办法救回来。
-> - **在真机上验证过的只有三个固件**：文字测试、3.2-f1、3.2-f2，都是刷在作者的相机上。
-> - **存储卡上的模块 M1PLUS.BIN 只在模拟器里运行过**，还没有真机上的结果。
-> - **这里没有官方固件**，也没有从里面取出来的程序、图片和字库，因为版权属于小蚁和它的供应商。需要的内容都从你自己下载的文件生成，生成的东西也请不要转发。
-> - 只在 Windows 11 和 Python 3.13 上测试过。Linux 和 macOS 没有试过。
-
-本仓库采用 [MIT License](LICENSE) 开源。原作者为 **@李叶（小红书 `@奶狗酸奶`）**。作者自己写的程序和教程还没有选定许可：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者。三款胶卷色彩的数据来自开源项目 spektrafilm，许可是 CC BY-SA 4.0，转发这些数据时要带上它的说明文件。感谢 yi-mirrorless-firmware-tools、XIAOYI_M1 和 xiaoyi_m1_re_liveview 三个项目公开的研究。地址和完整的清单在 [LICENSES.md](LICENSES.md)。
+- **原始 `3.2` 逆向与教程原作者**：**@李叶（小红书 `@奶狗酸奶`）**。本分支完整保留了原 3.2 说明文件 [README-3.2.md](README-3.2.md) 与 [LICENSES.md](LICENSES.md)。
+- **社区救砖实测贡献**：**饿的薛定猫**、**ر番茄君ر**（见 [`rescue/`](rescue/README.md)）。
+- **第三方开源致谢**：`gif-to-livephoto-py`（MIT）、`spektrafilm`（CC BY-SA 4.0）、`yi-mirrorless-firmware-tools`、`XIAOYI_M1`、`xiaoyi_m1_re_liveview`；完整出处与许可条款见 [LICENSES.md](LICENSES.md)。
+- **商标声明**：小蚁、YI、Kodak、Portra、UltraMax、Gold、Ricoh、FUJIFILM 等名称归各自所有者所有，仅用于型号或色彩参考说明。

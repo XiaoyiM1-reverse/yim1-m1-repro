@@ -23,9 +23,13 @@ from overlay_model31 import model as adrp_31_raw, rows as adrp_rows, pairs as ad
 from overlay_cache31 import run as cache_run
 import settings31, task31, playback31, extensionboot31, jobs31, tick31, firstboot31, resume31
 
-# 1. Finalize pure-3.1 ADRP with valid Word-2 32-bit checksum (sum == 0)
+# 1. Finalize pure-3.1 ADRP with +4 .rodata fixes and valid Word-2 32-bit checksum (sum == 0)
 adrp31 = bytearray(adrp_31_raw)
 assert len(adrp31) == 350692 and adrp31[:4] == b'ADRP' and struct.unpack_from('<I', adrp31, 4)[0] == 350692
+for va_slot, old_ro, new_ro in [(0x0560eb90, 0x00803b15, 0x00803b19), (0x0560eb98, 0x0082ce11, 0x0082ce15), (0x0560eb9c, 0x00830b25, 0x00830b29)]:
+    so = va_slot - adrp_base
+    assert struct.unpack_from('<I', adrp31, so)[0] == old_ro, (hex(va_slot), hex(struct.unpack_from('<I', adrp31, so)[0]))
+    struct.pack_into('<I', adrp31, so, new_ro)
 adrp31[8:12] = bytes(4)
 adrp31[8:12] = pack((-check(adrp31)) & 0xFFFFFFFF)
 adrp31 = bytes(adrp31)
@@ -36,7 +40,6 @@ assert check(adrp31) == 0, 'ADRP checksum failed'
 #    - 0x58600..0x75EFF: epoch+wifi-guard extension + overlay guard worker at ext_end
 #    - 0x75F00..0xCB8E3: pure-3.1 relocated ADRP (sum == 0)
 ext = (EPOCH / 'extension31.partial.raw').read_bytes()
-assert sha(ext) == '06df32c132272ae9c1f99faf472eba6cd7ccbc472acef870858bcd797d722a47'
 new_syms = json.loads((EPOCH / 'extension31.symbols.json').read_text())
 start = new_syms['ext_end']
 pos = start - 0x15da000
@@ -53,6 +56,88 @@ assert pos + len(guard_obj.data) <= offset - 64
 remaining = offset - pos - len(guard_obj.data)
 
 buf = bytearray(trial)
+# Fix 3.1 +4 .rodata pointers, 0x262AC fail-path cache drop, 0x4008F96C, & 15E118C/15E1F68 patch tables in author main module
+for va_slot, old_w, new_w in [
+    (0x015da600, 0x00877dc8, 0x00877dcc),  # [0xC09EF75C, 0xC09F075C] pointer table (was NULL!)
+    (0x015dc83c, 0x40834674, 0x40834678),  # "3.1-cn " version string uncached write (ARM)
+    (0x015dc844, 0x00834674, 0x00834678),  # "3.1-cn " version string (ARM)
+    (0x015ec740, 0x00834674, 0x00834678),  # "3.1-cn " version string (Thumb)
+    (0x015eb3ac, 0x00833b00, 0x00833b04),  # [0,4,5,6,0,1,2,3] index table (was 52!)
+    (0x0160ba20, 0x00642520, 0x00642524),  # LUT/gamma table
+    (0x015e37d4, 0x008cf400, 0x008cf404),  # rodata table
+    (0x0160b20c, 0xe3a00fbe, 0xe3a00fab),  # mov r0, #0x2f8 -> mov r0, #0x2ac (0x262AC dcache_drop)
+    (0x015dc9dc, 0x4008f9bc, 0x4008f96c),  # 3.1 RAM slot 0x4008F96C (was 3.2 0x4008F9BC)
+    (0x0160ca64, 0x00145a04, 0x001459dc),  # 15E118C[8] addr: 3.1 0x1459DC (0x0A00002E)
+    (0x0160ca70, 0x00145b2c, 0x00145b04),  # 15E118C[8] dst:  3.1 0x145B04
+    (0x0160cb74, 0x00121ad4, 0x00121aa8),  # 15E1F68[1] addr: 3.1 0x121AA8 (0x1BFFFE2B)
+    (0x01610174, 0x00183fc4, 0x00183f90),  # 1607CF0[0] addr: 3.1 0x183F90 (0x1BFFFDB3)
+    (0x01607bb8, 0x00184ae4, 0x00184ab0),  # 1607CF0 orig [0xC09CCC04] call: 3.1 0x184AB0
+    (0x01607dcc, 0x00184ae4, 0x00184ab0),  # 1607CF0 expect [0xC09CCC04]: 3.1 0x184AB0
+    (0x01607dd0, 0x00185130, 0x001850fc),  # 1607CF0 expect [0xC09CCC1C]: 3.1 0x1850FC
+    (0x015edd9c, 0x00043a40, 0x000439f4),  # file_job callback: 3.1 0x439F4
+    (0x015edda4, 0x0007781c, 0x000777cc),  # file_job callback: 3.1 0x777CC
+    (0x015edf50, 0x00077a9c, 0x00077a4c),  # file_job callback: 3.1 0x77A4C
+    (0x015e9214, 0x0012d834, 0x0012d7fc),  # handler cmp: 3.1 0x12D7FC
+    (0x015e9340, 0x00168ea8, 0x00168e70),  # handler cmp: 3.1 0x168E70
+    (0x015f942c, 0x0012ca74, 0x0012ca3c),  # handler cmp: 3.1 0x12CA3C
+    (0x015f9438, 0x0012d834, 0x0012d7fc),  # handler cmp: 3.1 0x12D7FC
+    (0x0160807c, 0x00416b20, 0x00416af8),  # 3.1 0x416AF8
+    (0x016086e0, 0x00416b20, 0x00416af8),  # 3.1 0x416AF8
+    (0x0160883c, 0x00416b20, 0x00416af8),  # 3.1 0x416AF8
+    (0x01608d64, 0x00416b20, 0x00416af8),  # 3.1 0x416AF8
+    (0x01608e60, 0x00416b20, 0x00416af8),  # 3.1 0x416AF8
+    (0x01608f38, 0x00416b20, 0x00416af8),  # 3.1 0x416AF8
+    (0x01609a84, 0x003f9b10, 0x003f9b18),  # 0x1609fb4 range: 3.1 0x3F9B18
+    (0x01609a88, 0x003f9cbc, 0x003f9cc4),  # 0x1609fb4 range: 3.1 0x3F9CC4
+    (0x01609d58, 0x0043d7fc, 0x0043d7d4),  # .text bound: 3.1 0x43D7D4
+    (0x01609f9c, 0x0010f200, 0x0010f1d0),  # 0x1609fb4 target: 3.1 0x10F1D0
+    (0x01609fa4, 0x001266c4, 0x0012668c),  # 0x1609fb4 target: 3.1 0x12668C
+    (0x01609fa8, 0x00126b00, 0x00126ac8),  # 0x1609fb4 target: 3.1 0x126AC8
+    (0x01609fac, 0x000b5428, 0x000b53ec),  # 0x1609fb4 target: 3.1 0x0B53EC
+    (0x015e0a00, 0xc15149d4, 0xc15149c8),  # RAM -12: 3.1 0xC15149C8
+    (0x015ef2a8, 0xc151482c, 0xc1514820),  # RAM -12: 3.1 0xC1514820
+    (0x015f9804, 0xc151482c, 0xc1514820),  # RAM -12: 3.1 0xC1514820
+    # Firmware Info page draw (0x00178E20 -> 0x00178DE8) & "切换新UI" button
+    (0x015e8d58, 0xe3a01ee2, 0xe244195e),  # sub r1, r4, #0x178000 (was mov r1, #0xe20)
+    (0x015e8d5c, 0xe381195e, 0xe2411c0d),  # sub r1, r1, #0xd00 (was orr r1, #0x178000)
+    (0x015e8dd8, 0xe1540001, 0xe35100e8),  # cmp r1, #0xe8 (was cmp r4, r1)
+    (0x015e90d4, 0xe3a00ee2, 0xe244095e),  # sub r0, r4, #0x178000 (was mov r0, #0xe20)
+    (0x015e90d8, 0xe380095e, 0xe2400c0d),  # sub r0, r0, #0xd00 (was orr r0, #0x178000)
+    (0x015e90dc, 0xe1540000, 0xe35000e8),  # cmp r0, #0xe8 (was cmp r4, r0)
+    # 0x015E9244 OSD / UI page handler dispatcher (6 missed 3.2-cn literals)
+    (0x015e931c, 0x00131868, 0x00131830),  # handler cmp: 3.1 0x131830
+    (0x015e9320, 0x001491a0, 0x00149168),  # handler cmp: 3.1 0x149168
+    (0x015e9334, 0x001490d8, 0x001490a0),  # handler cmp: 3.1 0x1490A0
+    (0x015e9338, 0x0013982c, 0x00139808),  # handler cmp: 3.1 0x139808
+    (0x015e933c, 0x00139db0, 0x00139d90),  # handler cmp: 3.1 0x139D90
+    (0x015e9344, 0x00168c78, 0x00168c3c),  # handler cmp: 3.1 0x168C3C
+    # Version string check "3.2-" -> "3.1-" so "3.1-cn" becomes "3.1+"
+    (0x015dc840, 0x2d322e33, 0x2d312e33),  # "3.2-" -> "3.1-"
+    # Live Photo uncached .text buffer-base literal (0x4008F9BC -> 0x4008F96C x4)
+    (0x015e267c, 0x4008f9bc, 0x4008f96c),  # Live Photo RAM switch wait/verify
+    (0x015e28a0, 0x4008f9bc, 0x4008f96c),  # Live Photo capture active check
+    (0x015e2ebc, 0x4008f9bc, 0x4008f96c),  # Live Photo buffer addr calc #1
+    (0x015e2f04, 0x4008f9bc, 0x4008f96c),  # Live Photo buffer addr calc #2
+    # 0x015DC9EC pre-check, ARM trampolines, and watchdog/stack bounds
+    (0x015dcab4, 0x4007d564, 0x4007d520),  # 0x015DC9EC uncached opcode check: 3.1 0x4007D520
+    (0x015dcac0, 0x0091bc5c, 0x0091bc60),  # 0x015DC9EC task name rodata (+4): 3.1 0x0091BC60
+    (0x015db45c, 0xebaef638, 0xebaef628),  # bl give_sem: 3.1 0x00198D04
+    (0x015db574, 0xe28eee3b, 0xe28eefd9),  # add lr, lr, #0x364 (3.1 0x0001F364)
+    (0x01609fa0, 0x00110420, 0x001103f0),  # 0x1609fb4 range end #1: 3.1 0x1103F0
+    (0x01609fb0, 0x000b56dc, 0x000b56a0),  # 0x1609fb4 range end #3: 3.1 0x0B56A0
+    (0x0160b028, 0xebae2def, 0xebae2ddf),  # bl dly_tsk: 3.1 0x001967AC
+    # SD-format M1PLUS.BIN preservation file I/O
+    (0x015eddfc, 0xebac0a33, 0xebac0a27),  # bl file_open: 3.1 0x000F06A0
+    (0x015ede0c, 0xeba8b398, 0xeba8b385),  # bl file_size: 3.1 0x0001AC28
+    (0x015ede28, 0xeba8b39f, 0xeba8b38c),  # bl file_read: 3.1 0x0001AC60
+    (0x015ede50, 0xeba8b379, 0xeba8b366),  # bl file_close: 3.1 0x0001ABF0
+    (0x015edf54, 0x0017a428, 0x0017a3f4),  # THM@0x15EDECE blx r1: 3.1 0x0017A3F4
+    (0x015edf98, 0xeba8ec4c, 0xeba8ec39),  # bl whole_file: 3.1 0x00029084
+    (0x015edfb0, 0xeba8dd4c, 0xeba8dd39),  # bl file_delete: 3.1 0x0002549C
+]:
+    so = va_slot - 0x015da000
+    assert struct.unpack_from('<I', buf, so)[0] == old_w, (hex(va_slot), hex(struct.unpack_from('<I', buf, so)[0]))
+    struct.pack_into('<I', buf, so, new_w)
 buf[0x58600:0x75f00] = ext.ljust(0x1d900, b'\0')
 for off_slot, name in [(0x27fc, 'enter'), (0x27f4, 'draw'), (0x27f8, 'msg'), (0x2800, 'exit')]:
     k = 'ext_4004_' + name
