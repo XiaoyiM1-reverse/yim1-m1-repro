@@ -347,6 +347,8 @@ Live 图是带一小段动态画面的照片。3.2-f1 和 3.2-f2 是作者给这
 
 ## 许可和感谢
 
+新增自主开发源码适用 MIT 许可；具体适用范围及原始资料、第三方组件的许可例外，以 [LICENSES.md](LICENSES.md) 为准。
+
 本仓库采用 [MIT License](LICENSE) 开源。原作者为 **@李叶（小红书 `@奶狗酸奶`）**。作者自己写的程序和教程还没有选定许可：可以阅读和自己使用，转发或发布之前，请先在你得到这份资料的地方问作者。三款胶卷色彩的数据来自开源项目 spektrafilm，许可是 CC BY-SA 4.0，转发这些数据时要带上它的说明文件。感谢 yi-mirrorless-firmware-tools、XIAOYI_M1 和 xiaoyi_m1_re_liveview 三个项目公开的研究。地址和完整的清单在 [LICENSES.md](LICENSES.md)。
 
 ## 贡献与问题
