@@ -2,7 +2,7 @@
  *
  * Relocated BEFORE author's untouched "ADRP" AirDrop overlay:
  *   EXT_BASE = 0x01632600 (entry = 0xC1632604, preceded by "3-f3" magic)
- *   ADRP     = 0x01648000 (file offset hdr[7] = 0x6E000, size 0x559E4, sum==0)
+ *   ADRP     = 0x0164FF00 (file offset hdr[7] = 0x75F00, size 0x559E4, sum==0)
  *
  * Live View stays 100% untouched author 3.2+ UI.
  * USB / HDMI / Android MTA (互传联盟) is integrated as a dedicated full-width

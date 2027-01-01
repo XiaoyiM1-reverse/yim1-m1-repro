@@ -17,6 +17,9 @@ import shutil
 import struct
 import sys
 
+if not __debug__:
+    raise RuntimeError("firmware integrity checks cannot be disabled with python -O")
+
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import cc
 import fwsym

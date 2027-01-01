@@ -3,7 +3,7 @@
 1. ECDH P-256 + AES-256-CTR DeviceInfo/P2pInfo encryption round-trip (matching est/mtapy).
 2. Real Python ssl.SSLContext TLS 1.2 handshake with C mta_tls server (0xC02B).
 3. Real RFC 6455 WebSocket upgrade + MTA versionNegotiation + sendRequest + status ACK.
-4. Concurrent HTTPS /download?taskId=123456 chunked ZIP Store extraction & SHA-256 check.
+4. Concurrent HTTPS /download?taskId=123456 Content-Length ZIP Store extraction and byte-for-byte check.
 """
 import base64
 import hashlib
@@ -78,31 +78,19 @@ def read_http_headers(sock):
     return buf[:i].decode("latin1"), buf[i:]
 
 
-def read_chunked(sock, initial):
-    buf = initial
-    out = bytearray()
-
-    def need(n):
-        nonlocal buf
-        while len(buf) < n:
-            d = sock.recv(4096)
-            assert d, "EOF in chunked"
-            buf += d
-
-    while True:
-        while b"\r\n" not in buf:
-            d = sock.recv(4096)
-            assert d, "EOF waiting chunk size"
-            buf += d
-        i = buf.index(b"\r\n")
-        sz = int(buf[:i].decode("ascii"), 16)
-        buf = buf[i + 2:]
-        if sz == 0:
+def read_content_length(sock, headers, initial):
+    length = None
+    for line in headers.splitlines():
+        if line.lower().startswith("content-length:"):
+            length = int(line.split(":", 1)[1].strip())
             break
-        need(sz + 2)
-        out.extend(buf[:sz])
-        buf = buf[sz + 2:]
-    return bytes(out)
+    assert length is not None, headers
+    buf = initial
+    while len(buf) < length:
+        d = sock.recv(4096)
+        assert d, "EOF waiting response body"
+        buf += d
+    return buf[:length]
 
 
 def test_p2p_crypto():
@@ -199,7 +187,7 @@ def test_tls_ws_zip():
         dl.sendall(f"GET /download?taskId=123456 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode("ascii"))
         dhdr, drest = read_http_headers(dl)
         assert "200 OK" in dhdr and "application/zip" in dhdr, dhdr
-        zbytes = read_chunked(dl, drest)
+        zbytes = read_content_length(dl, dhdr, drest)
         dl.close()
 
         zf = zipfile.ZipFile(io.BytesIO(zbytes))

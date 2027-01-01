@@ -9,7 +9,7 @@ python run_tests.py
 | 命令 | 作用 |
 |---|---|
 | `python run_tests.py` | 主要的测试 |
-| `python run_tests.py full` | 全部 185 个，同时跑 4 个时大约 11 分钟 |
+| `python run_tests.py full` | 全部 186 个，同时跑 4 个时大约 11 分钟 |
 | `python run_tests.py only=roll` | 只跑名字里有 roll 的，`only=` 后面是正则表达式 |
 | `python run_tests.py list` | 列出每个测试的名字和命令，复制出来就能单独运行 |
 | `jobs=4` | 加在后面：同时跑 4 个。默认是处理器核心数的一半，最多 10 个。有几个测试自己还会开 2 个进程 |
@@ -38,6 +38,9 @@ python run_tests.py
 | refuse.py | 模块遇到不是 3.2-f2 的固件：入口表里只要有一处不一样，就一处都不改 | modscr |
 | realtouch.py | 从触摸屏的原始数据开始：官方的触摸驱动和手势程序真的运行，手指点和滑都落到该去的地方 | touchsim、modscr |
 | window_walk.py | 能点的模拟器：自动走一遍所有页面、拍照、换模式，截图在 `work/test/walk_*.png` | window |
+| test_dump.py | 设置页中的 NAND dump 拒绝条件、分区导出、BOOT 拒读、DEBUG 单扇区错误和中途停止 | modscr |
+
+MTA 的原生互操作测试不在这组模拟器测试中。安装 `requirements.txt` 后单独运行 `python tests/test_mta_proto.py`，它会编译本地测试服务器并执行 TLS、WebSocket、P2P 和 ZIP 互操作检查。该测试不连接相机。
 
 ## 三个“已知”的结果
 

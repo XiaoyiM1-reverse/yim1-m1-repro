@@ -100,6 +100,7 @@ j("window_nomodule", "tests/window_walk.py CHS nomodule")
 for k in range(5):
     j("labels_%d" % k, "tests/t_labels.py %d" % k, "main" if k == 0 else "full")
 j("refuse", "tests/refuse.py", "main"); j("look_registers", "tests/t_regs.py 0", "main"); j("look_safe", "tests/t_safe.py 0", "main"); j("letters_CHS", "tests/t_letter.py CHS", "main"); j("letters_CHT", "tests/t_letter.py CHT")
+j("dump", "tests/test_dump.py", "full")
 
 
 # results that are not "ok" and are known; every failing line must be one of these, otherwise the test counts as failed
@@ -139,9 +140,13 @@ def main():
         for n, c, g in J:
             print("%-5s %-20s python %s" % (g, n, " ".join(c)))
         return 0
+    if not todo:
+        sys.exit("没有匹配的测试，请检查 only=REGEX")
     if not os.path.exists("build/3_live/firmware.bin") or not os.path.exists("build/4_module/M1PLUS.BIN"):
         sys.exit("先运行 build_all.py")
     n = int(opt.get("jobs", max(1, min(10, (os.cpu_count() or 4) // 2))))
+    if n < 1:
+        sys.exit("jobs 必须大于 0")
     os.makedirs("work/test/log", exist_ok=True)
     q, lock, t0, bad, known = queue.Queue(), threading.Lock(), time.time(), [], []
     env = dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", M1_POOL=os.environ.get("M1_POOL", "2"))
