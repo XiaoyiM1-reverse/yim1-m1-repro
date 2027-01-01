@@ -19,6 +19,9 @@ import struct
 import sys
 import zipfile
 
+if not __debug__:
+    raise RuntimeError("firmware integrity checks cannot be disabled with python -O")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE]

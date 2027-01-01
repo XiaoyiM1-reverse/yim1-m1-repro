@@ -207,7 +207,6 @@ def compare(make):
 
 # ------------------------------------------------------------------ 5 放到存储卡上的文件
 def output():
-    shutil.rmtree("out", ignore_errors=True)
     for a, b in ((OFFICIAL, "3_恢复官方/firmware.bin"), (OFFICIAL, "3_恢复官方/FIRMWARE/FIRMWARE.BIN"), ("build/1_text_test/firmware.bin", "1_文字测试/firmware.bin"),
                  ("build/2_film/firmware.bin", "2_胶片模拟/firmware.bin"), ("build/3_live/firmware.bin", "4_Live图版/firmware.bin"), ("build/4_module/M1PLUS.BIN", "5_新功能文件/M1PLUS.BIN"),
                  ("data/looks/SPEKTRAFILM_LICENSE.txt", "5_新功能文件/SPEKTRAFILM_LICENSE.txt"), ("data/looks/CREDITS.txt", "5_新功能文件/CREDITS.txt"), ("data/looks/CHANGELOG.txt", "5_新功能文件/CHANGELOG.txt")):
@@ -232,7 +231,7 @@ def main():
     if "--quick" in opt:
         print("这次跳过了模拟刷机。刷机之前请不带 --quick 再运行一次。")
     print("生成的东西请不要转发：official/、img/、listing/、build/、out/、work/，还有 src/module/ 里的 look_data.h、pages_data.h、pages_dots.bin。private/ 里有你的 Wi-Fi 密码。")
-    print("刷机有风险：主程序启动不了的相机，目前没有已知的办法救回来。请先读 教程/ 里关于刷机和恢复的一章。")
+    print("刷机有风险：请先读 教程/ 里关于刷机和恢复的一章；若设备能枚举 296b:0001，可查看 rescue/README.md 的 BOOT USB 救援入口。")
     sys.exit(1 if odd else 0)
 
 

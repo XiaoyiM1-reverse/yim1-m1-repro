@@ -2,6 +2,8 @@
 
 本文件面向所有接手 `XiaoyiM1-reverse/yim1-m1-repro` 的 AI Coding Agent（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）。**修改代码、构建固件或执行真机 OTA 之前请先通读本文件。**
 
+当前项目地图、文档来源层级和离线文档校验见 [`docs/current-project-guide.md`](docs/current-project-guide.md)。新增或改动文档后运行 `pwsh tools/task.ps1 verify -Only docs`，不要手工编辑生成的 `docs/TREE.md`。
+
 ---
 
 ## 1. 仓库定位与归属纪律

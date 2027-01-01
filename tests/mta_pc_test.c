@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
         strncpy(peer.key_b64, argv[2], sizeof(peer.key_b64) - 1);
         peer.has_key = 1;
         char out[1024];
-        int rc = mta_build_p2p_info(&rng, &peer, "abcd", "DIRECT-M1-YIM1", "12345678", "AA:BB:CC:DD:EE:FF", 8443, out, sizeof(out));
+        int rc = mta_build_p2p_info(&rng, &peer, "abcd", "DIRECT-M1-YIM1", "12345678", "AA:BB:CC:DD:EE:FF", 8443, 2412, "YI M1", 2, out, sizeof(out));
         if (rc < 0) return 1;
         printf("%s\n", out);
         return 0;
@@ -134,6 +134,8 @@ int main(int argc, char **argv) {
     listen(srv, 4);
     printf("READY %d\n", port); fflush(stdout);
 
+    HANDLE workers[2] = {0};
+    int worker_count = 0;
     for (int i = 0; i < 2; i++) {
         SOCKET cli = accept(srv, NULL, NULL);
         if (cli == INVALID_SOCKET) break;
@@ -142,9 +144,12 @@ int main(int argc, char **argv) {
         uint8_t seed[16];
         sprintf((char *)seed, "srv-%d-%lu", i, (unsigned long)GetTickCount());
         mta_rng_seed(&a->rng, seed, 16);
-        CreateThread(NULL, 0, handle_client, a, 0, NULL);
+        workers[worker_count++] = CreateThread(NULL, 0, handle_client, a, 0, NULL);
     }
-    Sleep(1500);
+    if (worker_count > 0)
+        WaitForMultipleObjects((DWORD)worker_count, workers, TRUE, 10000);
+    for (int i = 0; i < worker_count; i++)
+        CloseHandle(workers[i]);
     closesocket(srv);
     WSACleanup();
     return 0;

@@ -9,11 +9,11 @@ placed BETWEEN orig_main and orig_adrp, with hdr[7] updated to ADRP_OFF!
 
 Memory layout inside PLUSMAX = 0xFD000 (1,036,288 B):
   0x015DA000..0x016325FF  Author's 3.2+ main module (361,984 B, 0x58600)
-  0x01632600..0x01647FFF  Our chained extension (code + rodata + 2bpp ZH font, <= 86.5 KB)
+  0x01632600..0x0164FEFF  Our chained extension (code + rodata + 2bpp ZH font, <= 121,088 B)
                           header entry = 0xC1632604, preceded by "3-f3" at 0x01632600
-  0x01648000..0x0169D9E3  Author's untouched "ADRP" overlay (350,692 B, hdr[7]=0x6E000)
-  0x4169DC00..0x4169FFFF  Our .bss (9,216 B, strictly past ADRP end 0x4169D9E4!)
-  0x416A0000..0x416AFFFF  Our MTA scratch RAM (log 16KB + ZIP 16KB + TLS 16KB + EXT.LOG 12KB + OTA 4KB = 64KB, < 0x416B0000)
+  0x0164FF00..0x016A58E3  Author's untouched "ADRP" overlay (350,692 B, hdr[7]=0x75F00)
+  0x416A5900..0x416A77FF  Our extension .bss
+  0x416A7800..0x416AFFFF  Our MTA scratch RAM (< 0x416B0000)
   0x416B0000..0x416D1A4F  Author's upper copy (untouched!)
   0x416D3000..0x416D6FFF  Author's .bss (untouched!)
 
@@ -29,6 +29,9 @@ import shutil
 import struct
 import sys
 import zipfile
+
+if not __debug__:
+    raise RuntimeError("firmware integrity checks cannot be disabled with python -O")
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import build_mta
@@ -114,7 +117,15 @@ def verify_32f3_image(img: bytes):
 def ensure_orig_files():
     orig_path = ORIG_DIR + "M1PLUS.BIN"
     fw_path = ORIG_DIR + "firmware.bin"
-    if os.path.exists(orig_path) and os.path.exists(fw_path):
+    def valid(path, expected):
+        if not os.path.exists(path):
+            return False
+        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if digest != expected:
+            raise RuntimeError(f"cached base file has unexpected SHA-256: {path}")
+        return True
+
+    if valid(orig_path, ORIG_M1PLUS_SHA) and valid(fw_path, ORIG_FW_SHA):
         return orig_path, fw_path
     assert os.path.exists(ORIG_ZIP), f"missing {ORIG_DIR} and archive {ORIG_ZIP}"
     os.makedirs(ORIG_DIR, exist_ok=True)
@@ -130,8 +141,10 @@ def ensure_orig_files():
             elif digest == ORIG_FW_SHA and not os.path.exists(fw_path):
                 with open(fw_path, "wb") as f:
                     f.write(data)
-    assert os.path.exists(orig_path), f"M1PLUS.BIN ({ORIG_M1PLUS_SHA[:12]}...) not found in {ORIG_ZIP}"
-    assert os.path.exists(fw_path), f"firmware.bin ({ORIG_FW_SHA[:12]}...) not found in {ORIG_ZIP}"
+    if not valid(orig_path, ORIG_M1PLUS_SHA):
+        raise RuntimeError(f"M1PLUS.BIN ({ORIG_M1PLUS_SHA[:12]}...) not found in {ORIG_ZIP}")
+    if not valid(fw_path, ORIG_FW_SHA):
+        raise RuntimeError(f"firmware.bin ({ORIG_FW_SHA[:12]}...) not found in {ORIG_ZIP}")
     print(f"Auto-extracted author 3.2+ base files from {ORIG_ZIP} -> {ORIG_DIR}")
     return orig_path, fw_path
 
@@ -263,7 +276,7 @@ def main():
     print(f"  ext code+ro: {len(ext_bin)} B (code {code} B, consts {len(ext_bin)-code} B) / {EXT_MAX} B ({EXT_MAX-len(ext_bin)} B free)")
     print(f"  ADRP ovl   : {len(orig_adrp)} B at off 0x{ADRP_OFF:X} (VA 0x{PLUS_LOW+ADRP_OFF:X}..0x{PLUS_LOW+ADRP_OFF+len(orig_adrp)-1:X}, hdr[7] updated & sum==0 OK)")
     print(f"  ext .bss   : {o.bss[1]} B / {EXT_BSS_SZ} B (at 0x{EXT_BSS:X})")
-    print(f"  MTA RAM    : 0x{MTA_RAM:X}..0x{MTA_RAM+0x10000:X} (author .bss at 0x416D3000)")
+    print(f"  MTA RAM    : 0x{MTA_RAM:X}..0x{MTA_RAM+0x8800-1:X} (author .bss at 0x416D3000)")
     print(f"  entry      : 0x{new_entry:08X} (pre-tag '3-f3' verified, csum OK)")
     print(f"  copied to  : {FINAL}M1PLUS.BIN & firmware.bin")
 

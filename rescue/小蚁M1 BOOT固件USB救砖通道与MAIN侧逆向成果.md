@@ -6,6 +6,8 @@
 > **路径约定**：本文引用路径一律相对 `m1-usb-rescue-portable/`；例如 `_extract/usb_notes/event12.md:100` 指 `m1-usb-rescue-portable/_extract/usb_notes/event12.md` 第 100 行，`HANDOFF.md`、`README.md` 同理。外部官方包路径固定为
 > `/home/liang/.reasonix/global-workspace/yi-firmware/official_3.2-cn/firmware.bin`（故意不放进仓库，见 `README.md:67-72`）。
 >
+> 这些路径来自便携包和历史交接环境。当前仓库不保证 `_extract/usb_notes/`、`HANDOFF.md`、`disasm0.py` 或该绝对路径存在。它们只用于追溯原始证据。当前救砖操作请以 [`rescue/README.md`](README.md) 和 [`kit/救砖指南.md`](kit/救砖指南.md) 为入口，使用 `kit/救砖工具.py`。
+>
 > **来源标签**（全文每条结论都带标签）：
 >
 > | 标签 | 含义 |

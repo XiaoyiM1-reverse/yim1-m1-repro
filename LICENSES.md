@@ -11,7 +11,7 @@
 
 ## 没有放进来的东西
 
-- **小蚁的官方固件**，以及从里面取出来的程序、图片、字库。版权属于小蚁及其供应商。资料里只有下载地址和校验值，需要的内容都从你自己下载的那份文件生成。生成的 `official/`、`img/`、`listing/`、`build/`、`out/`、`work/` 和 `src/module/look_data.h` 里带有官方内容，`private/` 里有你的 Wi-Fi 密码，**都请不要转发**。
+- **小蚁的官方固件**，以及从里面取出来的程序、图片、字库。版权属于小蚁及其供应商。当前仓库为复现和恢复参考归档了 `official/3.2-cn.zip` 与 `official/小蚁M1_3.2+_安装包.zip`。资料里的官方内容不能据此获得 MIT 授权，`official/`、`img/`、`listing/`、`build/`、`out/`、`work/` 和 `src/module/look_data.h` 里带有官方内容，`private/` 里有你的 Wi-Fi 密码，**都请不要转发**。
 - **模块页面上的字**。`build_all.py` 用你自己电脑里的字体画出 `src/module/pages_data.h` 和 `pages_dots.bin`：汉字用 Noto Sans SC（SIL Open Font License 1.1），数字和英文用 Windows 自带的 Bahnschrift。微软的字体许可不让转发字形，所以这两个文件**请不要转发**。
 - 任何商业 LUT。`data/looks/my_lut.json` 是空位，内容和相机的“标准”一样。
 
