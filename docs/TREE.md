@@ -97,6 +97,19 @@
 | [`rescue/kit/救砖套件总览.md`](../rescue/kit/%E6%95%91%E7%A0%96%E5%A5%97%E4%BB%B6%E6%80%BB%E8%A7%88.md) | `rescue/kit/救砖套件总览.md` |
 | [`rescue/kit/救砖指南.md`](../rescue/kit/%E6%95%91%E7%A0%96%E6%8C%87%E5%8D%97.md) | `rescue/kit/救砖指南.md` |
 | [`rescue/小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md`](../rescue/%E5%B0%8F%E8%9A%81M1%20BOOT%E5%9B%BA%E4%BB%B6USB%E6%95%91%E7%A0%96%E9%80%9A%E9%81%93%E4%B8%8EMAIN%E4%BE%A7%E9%80%86%E5%90%91%E6%88%90%E6%9E%9C.md) | `rescue/小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md` |
+| [`rescue/usb_notes/HANDOFF.md`](../rescue/usb_notes/HANDOFF.md) | `rescue/usb_notes/HANDOFF.md` |
+| [`rescue/usb_notes/README.md`](../rescue/usb_notes/README.md) | `rescue/usb_notes/README.md` |
+| [`rescue/usb_notes/data_path.md`](../rescue/usb_notes/data_path.md) | `rescue/usb_notes/data_path.md` |
+| [`rescue/usb_notes/event12.md`](../rescue/usb_notes/event12.md) | `rescue/usb_notes/event12.md` |
+| [`rescue/usb_notes/flash_attempt.md`](../rescue/usb_notes/flash_attempt.md) | `rescue/usb_notes/flash_attempt.md` |
+| [`rescue/usb_notes/host_plan.md`](../rescue/usb_notes/host_plan.md) | `rescue/usb_notes/host_plan.md` |
+| [`rescue/usb_notes/hostcomm.md`](../rescue/usb_notes/hostcomm.md) | `rescue/usb_notes/hostcomm.md` |
+| [`rescue/usb_notes/main_boot_rgb.md`](../rescue/usb_notes/main_boot_rgb.md) | `rescue/usb_notes/main_boot_rgb.md` |
+| [`rescue/usb_notes/rehearsal_result.md`](../rescue/usb_notes/rehearsal_result.md) | `rescue/usb_notes/rehearsal_result.md` |
+| [`rescue/usb_notes/review_independent.md`](../rescue/usb_notes/review_independent.md) | `rescue/usb_notes/review_independent.md` |
+| [`rescue/usb_notes/rgb_and_sd_update.md`](../rescue/usb_notes/rgb_and_sd_update.md) | `rescue/usb_notes/rgb_and_sd_update.md` |
+| [`rescue/usb_notes/upgrade_plan.md`](../rescue/usb_notes/upgrade_plan.md) | `rescue/usb_notes/upgrade_plan.md` |
+| [`rescue/usb_notes/usb_desc.md`](../rescue/usb_notes/usb_desc.md) | `rescue/usb_notes/usb_desc.md` |
 
 ## 测试说明
 

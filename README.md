@@ -37,8 +37,8 @@
   - 原作者 `3.2+ (3.2-f3)` 完整安装包：[`official/小蚁M1_3.2+_安装包.zip`](official/小蚁M1_3.2+_安装包.zip)（17.59 MB，SHA-256 `2ba4117687c2532f2d5337a9c6a284be1bfe64891e420b4100d6c97ccbd10024`，含原版 `3.2-f3` `firmware.bin`、`M1PLUS.BIN`、`M1Live-1.0.ipa` 等；`build_32plus_mta.py` 可自动解压构建底包）
   - 真机 16 分区 NAND Dump 备份：[`dump/DUMP.zip`](dump/README.md)（8.11 MB，SHA-256 `8E28E3B2F360CABDC829E6468D4D41B9593105B624EDC03B12DE52C0D223AB54`，含 `dump/PROBE.LOG` 与 [`dump/README.md`](dump/README.md)，长期保留在本公开仓库中）
   - 编译产物：`out/4_Live图版/firmware.bin`（`3.2-f2`）、`out/5_新功能文件/M1PLUS.BIN`、`out/6_互传版/M1PLUS.BIN`、`out/7_3.2+增强版/firmware.bin`（`3.2-f3`）、`out/7_3.2+增强版/M1PLUS.BIN`（**`833,764 B`**）、`out/8_3.2-l1/firmware.bin`（`3.2-l1` 洁净室源码重编等价底座，【真机】已验证）
-  - 救砖实测套件与逆向文档：[`rescue/`](rescue/README.md)（BOOT USB `296b:0001` 救援工具、逆向报告与排障指南，来自社区贡献者 **饿的薛定猫**、**ر番茄君ر**）
-- **开源协议**：本仓库采用 [MIT License](LICENSE) 开源（第三方依赖与原作者原始声明见下方「许可和感谢」与 [LICENSES.md](LICENSES.md)）。
+  - 救砖实测套件与逆向文档：[`rescue/`](rescue/README.md)（BOOT USB `296b:0001` 救援工具、逆向报告、[`usb_notes/`](rescue/usb_notes/README.md) 原始笔记与排障指南，来自社区贡献者 **饿的薛定猫**、**ر番茄君ر**）
+- **开源协议**：本仓库新增自主开发源码采用 [MIT License](LICENSE) 开源（具体 MIT 适用范围、原作者原始声明与第三方组件许可例外见下方「许可和感谢」与 [LICENSES.md](LICENSES.md)）。
 
 本仓库绝大部分 commit 围绕 **`3.2+ 增强版（ext32plus）`** 链式扩展展开，核心源码见 [`src/mta/ext32plus.c`](src/mta/ext32plus.c)，构建脚本见 [`tools/build_32plus_mta.py`](tools/build_32plus_mta.py)，无线调试与 OTA 工具见 [`tools/m1_wifi_dbg.py`](tools/m1_wifi_dbg.py)。完整技术说明见 [`notes/ext32plus_mta_uvc.md`](notes/ext32plus_mta_uvc.md)，`3.2-f3` 与 `3.2-f2` 对照见 [`notes/fw_32f3_vs_32f2.md`](notes/fw_32f3_vs_32f2.md)，全过程记录见 [`notes/session_log_2026_12.md`](notes/session_log_2026_12.md)。
 
@@ -144,7 +144,7 @@ python tools/m1_wifi_dbg.py push out/7_3.2+增强版/M1PLUS.BIN
 | `out/4_Live图版/firmware.bin`、`out/7_3.2+增强版/firmware.bin` | `3.2-f2` 与 `3.2-f3` 主固件成品 |
 | `out/8_3.2-l1/firmware.bin` | `3.2-l1` 洁净室源码重编底座，真机已验证 |
 | [`dump/DUMP.zip`](dump/README.md) | 真机 16 分区 NAND Dump 备份，配套 `PROBE.LOG`，长期保留在公开仓库 |
-| [`rescue/`](rescue/README.md) | `296b:0001` BOOT USB 救援工具、逆向报告与排障指南 |
+| [`rescue/`](rescue/README.md) | `296b:0001` BOOT USB 救援工具、逆向报告、[`usb_notes/`](rescue/usb_notes/README.md) 原始笔记与排障指南 |
 
 ## 刷机与救援
 
@@ -327,7 +327,7 @@ Live 图是带一小段动态画面的照片。3.2-f1 和 3.2-f2 是作者给这
 | `data/` | 色彩数据和函数名字表 |
 | `notes/` | 原始逆向笔记与 ext32plus 记录，见 [笔记说明](notes/README.md) |
 | `dump/` | 真机 NAND Dump 与 `PROBE.LOG`，见 [备份说明](dump/README.md) |
-| `rescue/` | BOOT USB 救援工具和逆向报告，见 [救砖说明](rescue/README.md) |
+| `rescue/` | BOOT USB 救援工具、逆向报告与原始笔记归档（`usb_notes/`），见 [救砖说明](rescue/README.md) |
 | `AGENTS.md` | 面向 Coding Agent 的防变砖边界、内存布局和构建规范 |
 | `WORKFLOW.md` | 协作分工、验证、OTA 与 GitHub 同步规范 |
 | `official/`（除 `3.2-cn.zip` 外）、`img/`、`listing/`、`build/`、`out/`、`private/`、`work/`，以及 `src/module/` 中的生成文件 | 运行 `build_all.py` 后才会出现，**不要转发**，原因见第 1 章 1.8 节 |

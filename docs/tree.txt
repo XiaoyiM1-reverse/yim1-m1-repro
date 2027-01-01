@@ -71,4 +71,17 @@
 救砖与恢复	rescue/kit/救砖套件总览.md
 救砖与恢复	rescue/kit/救砖指南.md
 救砖与恢复	rescue/小蚁M1 BOOT固件USB救砖通道与MAIN侧逆向成果.md
+救砖与恢复	rescue/usb_notes/HANDOFF.md
+救砖与恢复	rescue/usb_notes/README.md
+救砖与恢复	rescue/usb_notes/data_path.md
+救砖与恢复	rescue/usb_notes/event12.md
+救砖与恢复	rescue/usb_notes/flash_attempt.md
+救砖与恢复	rescue/usb_notes/host_plan.md
+救砖与恢复	rescue/usb_notes/hostcomm.md
+救砖与恢复	rescue/usb_notes/main_boot_rgb.md
+救砖与恢复	rescue/usb_notes/rehearsal_result.md
+救砖与恢复	rescue/usb_notes/review_independent.md
+救砖与恢复	rescue/usb_notes/rgb_and_sd_update.md
+救砖与恢复	rescue/usb_notes/upgrade_plan.md
+救砖与恢复	rescue/usb_notes/usb_desc.md
 测试说明	tests/README.md

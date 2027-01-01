@@ -1,0 +1,5 @@
+# Xacti DSC (for BOOT) / 小蚁 M1 BOOT USB 模式：VID 0x296B, PID 0x0001
+# 让 /dev/bus/usb/BBB/DDD 对当前用户可读写（只读探测用；写入权限仅用于后续显式操作）
+# 安装（需用户自行执行，非本工作区）：
+#   sudo install -m 0644 m1-usb-rescue-portable/_extract/usb_notes/99-xacti-296b.rules /etc/udev/rules.d/99-xacti-296b.rules && sudo udevadm control --reload-rules && sudo udevadm trigger
+SUBSYSTEM=="usb", ATTR{idVendor}=="296b", ATTR{idProduct}=="0001", MODE="0666"
